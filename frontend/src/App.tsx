@@ -27,6 +27,8 @@ import {
   Award,
   Lightbulb,
 } from "lucide-react";
+
+import { generateInterviewQuestion } from "./lib/api";
 import "./App.css";
 
 type Page =
@@ -37,15 +39,26 @@ type Page =
   | "Career Roadmap"
   | "Achievements";
 
-type InterviewType = "HR Interview" | "Technical Interview" | "Mock Interview";
+type InterviewType =
+  | "HR Interview"
+  | "Technical Interview"
+  | "Mock Interview";
 
-const navItems = [
-  { name: "Overview" as Page, icon: LayoutDashboard },
-  { name: "My Syllabus" as Page, icon: BookOpen },
-  { name: "AI Tutor" as Page, icon: Brain },
-  { name: "InterviewIQ" as Page, icon: Mic },
-  { name: "Career Roadmap" as Page, icon: Map },
-  { name: "Achievements" as Page, icon: Trophy },
+type InterviewAnswer = {
+  question: string;
+  answer: string;
+};
+
+const navigation: {
+  name: Page;
+  icon: typeof LayoutDashboard;
+}[] = [
+  { name: "Overview", icon: LayoutDashboard },
+  { name: "My Syllabus", icon: BookOpen },
+  { name: "AI Tutor", icon: Brain },
+  { name: "InterviewIQ", icon: Mic },
+  { name: "Career Roadmap", icon: Map },
+  { name: "Achievements", icon: Trophy },
 ];
 
 const topics = [
@@ -104,9 +117,16 @@ function App() {
 
   const [interviewType, setInterviewType] =
     useState<InterviewType | "">("");
+
   const [interviewRole, setInterviewRole] = useState("");
   const [interviewLevel, setInterviewLevel] = useState("Fresher");
+
   const [interviewStarted, setInterviewStarted] = useState(false);
+  const [interviewLoading, setInterviewLoading] = useState(false);
+  const [interviewError, setInterviewError] = useState("");
+  const [currentQuestion, setCurrentQuestion] = useState("");
+  const [answer, setAnswer] = useState("");
+  const [answerHistory, setAnswerHistory] = useState<InterviewAnswer[]>([]);
 
   function navigate(page: Page) {
     setActivePage(page);
@@ -120,25 +140,61 @@ function App() {
 
     setQuestions((previous) => [...previous, value]);
     setQuestion("");
-    setActivePage("AI Tutor");
   }
 
   function selectInterview(type: InterviewType) {
     setInterviewType(type);
     setInterviewStarted(false);
+    setCurrentQuestion("");
+    setInterviewError("");
+    setAnswer("");
   }
 
-  function startInterview() {
-    if (!interviewType) {
-      setInterviewType("Mock Interview");
-    }
-
+  async function loadInterviewQuestion() {
+    setInterviewLoading(true);
+    setInterviewError("");
+    setCurrentQuestion("");
+    setAnswer("");
     setInterviewStarted(true);
+
+    try {
+      const result = await generateInterviewQuestion({
+        interview_type: interviewType || "Mock Interview",
+        role: interviewRole.trim() || "Software Engineer",
+        experience_level: interviewLevel,
+      });
+
+      setCurrentQuestion(result.question);
+    } catch (error: unknown) {
+      setInterviewError(
+        error instanceof Error
+          ? error.message
+          : "Could not connect to the interview server."
+      );
+    } finally {
+      setInterviewLoading(false);
+    }
+  }
+
+  function saveAnswer() {
+    if (!answer.trim() || !currentQuestion) return;
+
+    setAnswerHistory((previous) => [
+      ...previous,
+      {
+        question: currentQuestion,
+        answer: answer.trim(),
+      },
+    ]);
+
+    setAnswer("");
+    setInterviewError(
+      "Your answer was saved in this browser session. AI evaluation is not connected yet."
+    );
   }
 
   return (
     <div className={`app ${dark ? "dark" : ""}`}>
-      {/* Sidebar */}
       <aside className={`sidebar ${menuOpen ? "sidebar-open" : ""}`}>
         <div className="brand">
           <div className="brand-logo">
@@ -161,7 +217,7 @@ function App() {
         <p className="nav-caption">YOUR LEARNING SPACE</p>
 
         <nav className="navigation">
-          {navItems.map(({ name, icon: Icon }) => (
+          {navigation.map(({ name, icon: Icon }) => (
             <button
               key={name}
               className={`nav-item ${
@@ -187,7 +243,6 @@ function App() {
             </div>
 
             <h3>7 days 🔥</h3>
-
             <p>Small steps make a big difference.</p>
 
             <div className="week">
@@ -223,7 +278,6 @@ function App() {
         />
       )}
 
-      {/* Main application */}
       <main className="main-area">
         <header className="topbar">
           <button
@@ -241,8 +295,8 @@ function App() {
           <button
             className="icon-button"
             onClick={() => setDark((previous) => !previous)}
-            aria-label="Toggle light and dark mode"
-            title="Toggle theme"
+            aria-label="Toggle theme"
+            title="Toggle light and dark mode"
           >
             {dark ? <Sun size={19} /> : <Moon size={19} />}
           </button>
@@ -314,16 +368,11 @@ function App() {
                   <div className="stat-icon purple">
                     <BookOpen size={21} />
                   </div>
-
                   <p>Topics completed</p>
-                  <h2>
-                    12 <small>/ 30</small>
-                  </h2>
-
+                  <h2>12 <small>/ 30</small></h2>
                   <div className="progress">
                     <span style={{ width: "40%" }} />
                   </div>
-
                   <small>40% of your study plan</small>
                 </article>
 
@@ -331,12 +380,8 @@ function App() {
                   <div className="stat-icon blue">
                     <Clock size={21} />
                   </div>
-
                   <p>Study time</p>
-                  <h2>
-                    8.5 <small>hrs</small>
-                  </h2>
-
+                  <h2>8.5 <small>hrs</small></h2>
                   <small>This week</small>
                 </article>
 
@@ -344,12 +389,8 @@ function App() {
                   <div className="stat-icon orange">
                     <Target size={21} />
                   </div>
-
                   <p>Quiz accuracy</p>
-                  <h2>
-                    86<small>%</small>
-                  </h2>
-
+                  <h2>86<small>%</small></h2>
                   <small>Great progress!</small>
                 </article>
 
@@ -357,12 +398,8 @@ function App() {
                   <div className="stat-icon green">
                     <Trophy size={21} />
                   </div>
-
                   <p>Achievements</p>
-                  <h2>
-                    4 <small>earned</small>
-                  </h2>
-
+                  <h2>4 <small>earned</small></h2>
                   <small>Keep reaching milestones</small>
                 </article>
               </section>
@@ -395,9 +432,7 @@ function App() {
                       <small>{topic.category}</small>
 
                       <div className="progress">
-                        <span
-                          style={{ width: `${topic.progress}%` }}
-                        />
+                        <span style={{ width: `${topic.progress}%` }} />
                       </div>
                     </div>
 
@@ -416,7 +451,6 @@ function App() {
                       Set a small, achievable learning goal.
                     </p>
                   </div>
-
                   <Target size={22} />
                 </div>
 
@@ -429,7 +463,7 @@ function App() {
 
                 <p className="goal-status">
                   {goal
-                    ? "Your goal is ready to save!"
+                    ? `Your goal: ${goal}`
                     : "What would you like to learn today?"}
                 </p>
               </section>
@@ -442,8 +476,7 @@ function App() {
                 <div>
                   <h3>Ready for your next interview?</h3>
                   <p className="muted">
-                    Practice with InterviewIQ, your personal AI interview
-                    coach.
+                    Practice with InterviewIQ, your personal interview coach.
                   </p>
                 </div>
 
@@ -461,8 +494,7 @@ function App() {
           {activePage === "My Syllabus" && (
             <section className="page-content">
               <p className="eyebrow">
-                <BookOpen size={15} />
-                YOUR STUDY MATERIAL
+                <BookOpen size={15} /> YOUR STUDY MATERIAL
               </p>
 
               <h1>
@@ -482,22 +514,19 @@ function App() {
 
                 <p className="muted">
                   Upload functionality will be connected to the backend
-                  in a later development phase.
+                  in a future phase.
                 </p>
 
                 <button
                   className="primary-button"
                   onClick={() =>
                     window.alert(
-                      "Syllabus upload will be enabled when the backend is connected."
+                      "Syllabus upload is planned for a future phase."
                     )
                   }
                 >
-                  <Plus size={18} />
-                  Upload syllabus
+                  <Plus size={18} /> Upload syllabus
                 </button>
-
-                <p className="muted">PDF, DOCX and TXT support planned.</p>
               </div>
 
               <div className="panel">
@@ -508,12 +537,10 @@ function App() {
                     <div className="topic-icon">
                       <BookOpen size={20} />
                     </div>
-
                     <div className="topic-info">
                       <strong>{topic.name}</strong>
                       <small>{topic.category}</small>
                     </div>
-
                     <strong className="percentage">
                       {topic.progress}%
                     </strong>
@@ -527,8 +554,7 @@ function App() {
           {activePage === "AI Tutor" && (
             <section className="page-content">
               <p className="eyebrow">
-                <Brain size={15} />
-                YOUR PERSONAL AI COMPANION
+                <Brain size={15} /> YOUR PERSONAL AI COMPANION
               </p>
 
               <h1>
@@ -554,10 +580,7 @@ function App() {
                 </div>
 
                 {questions.map((item, index) => (
-                  <div
-                    className="question-bubble"
-                    key={`${item}-${index}`}
-                  >
+                  <div className="question-bubble" key={index}>
                     {item}
                   </div>
                 ))}
@@ -576,13 +599,12 @@ function App() {
                     className="primary-button"
                     onClick={askQuestion}
                   >
-                    <Send size={16} />
-                    Send
+                    <Send size={16} /> Send
                   </button>
                 </div>
 
                 <p className="muted chat-note">
-                  UI preview only. AI responses are not connected yet.
+                  AI responses are not connected yet.
                 </p>
               </div>
             </section>
@@ -592,8 +614,7 @@ function App() {
           {activePage === "InterviewIQ" && (
             <section className="page-content interview-page">
               <p className="eyebrow">
-                <Mic size={15} />
-                YOUR PERSONAL AI INTERVIEW COACH
+                <Mic size={15} /> YOUR PERSONAL AI INTERVIEW COACH
               </p>
 
               <h1>
@@ -608,8 +629,7 @@ function App() {
               <div className="interview-hero">
                 <div>
                   <span className="interview-badge">
-                    <Sparkles size={14} />
-                    YOUR CAREER ADVANTAGE
+                    <Sparkles size={14} /> YOUR CAREER ADVANTAGE
                   </span>
 
                   <h2>
@@ -639,15 +659,12 @@ function App() {
                     <Users size={24} />
                   </div>
 
-                  <span className="interview-tag">
-                    FOR EVERY CAREER
-                  </span>
-
+                  <span className="interview-tag">FOR EVERY CAREER</span>
                   <h3>HR Interview</h3>
 
                   <p className="muted">
-                    Practice introductions, strengths, weaknesses,
-                    teamwork, and recruiter questions.
+                    Practice introductions, strengths, teamwork, and recruiter
+                    questions.
                   </p>
 
                   <button
@@ -663,22 +680,17 @@ function App() {
                     <Code2 size={24} />
                   </div>
 
-                  <span className="interview-tag">
-                    TEST YOUR KNOWLEDGE
-                  </span>
-
+                  <span className="interview-tag">TEST YOUR KNOWLEDGE</span>
                   <h3>Technical Interview</h3>
 
                   <p className="muted">
-                    Practice programming fundamentals, coding concepts,
-                    and role-specific technical questions.
+                    Practice programming, technical concepts, and role-specific
+                    questions.
                   </p>
 
                   <button
                     className="primary-button"
-                    onClick={() =>
-                      selectInterview("Technical Interview")
-                    }
+                    onClick={() => selectInterview("Technical Interview")}
                   >
                     Practice technical <ArrowRight size={16} />
                   </button>
@@ -689,15 +701,11 @@ function App() {
                     <MessageSquare size={24} />
                   </div>
 
-                  <span className="interview-tag">
-                    BUILD CONFIDENCE
-                  </span>
-
+                  <span className="interview-tag">BUILD CONFIDENCE</span>
                   <h3>Mock Interview</h3>
 
                   <p className="muted">
-                    Prepare for a simulated interview and review
-                    your responses.
+                    Practice a simulated interview and review your answers.
                   </p>
 
                   <button
@@ -724,10 +732,7 @@ function App() {
                   <Mic size={23} />
                 </div>
 
-                <label
-                  className="interview-label"
-                  htmlFor="interview-role"
-                >
+                <label className="interview-label" htmlFor="interview-role">
                   Target job role
                 </label>
 
@@ -735,16 +740,11 @@ function App() {
                   id="interview-role"
                   className="text-input"
                   value={interviewRole}
-                  onChange={(event) =>
-                    setInterviewRole(event.target.value)
-                  }
+                  onChange={(event) => setInterviewRole(event.target.value)}
                   placeholder="e.g. Junior Software Engineer"
                 />
 
-                <label
-                  className="interview-label"
-                  htmlFor="interview-level"
-                >
+                <label className="interview-label" htmlFor="interview-level">
                   Experience level
                 </label>
 
@@ -752,9 +752,7 @@ function App() {
                   id="interview-level"
                   className="text-input"
                   value={interviewLevel}
-                  onChange={(event) =>
-                    setInterviewLevel(event.target.value)
-                  }
+                  onChange={(event) => setInterviewLevel(event.target.value)}
                 >
                   <option value="Fresher">Fresher / Student</option>
                   <option value="Entry-level">Entry level</option>
@@ -764,33 +762,91 @@ function App() {
 
                 <button
                   className="primary-button interview-start"
-                  onClick={startInterview}
+                  onClick={loadInterviewQuestion}
+                  disabled={interviewLoading}
                 >
                   <Play size={16} />
-                  Start interview session
+                  {interviewLoading
+                    ? "Preparing question..."
+                    : "Start interview session"}
                 </button>
 
-                {interviewStarted && (
-                  <div className="interview-feedback">
-                    <CheckCircle size={20} />
-
+                {interviewError && (
+                  <div className="interview-feedback" role="alert">
+                    <X size={20} />
                     <div>
-                      <strong>
-                        Your practice session is configured!
-                      </strong>
-
-                      <p>
-                        Type: {interviewType || "Mock Interview"} ·
-                        Role: {interviewRole || "General"} ·
-                        Level: {interviewLevel}
-                      </p>
-
-                      <small>
-                        The AI interview engine and answer feedback
-                        will be connected through the backend in the
-                        next development phase.
-                      </small>
+                      <strong>Interview status</strong>
+                      <p>{interviewError}</p>
                     </div>
+                  </div>
+                )}
+
+                {interviewStarted &&
+                  !interviewLoading &&
+                  !interviewError && (
+                    <div className="interview-feedback">
+                      <CheckCircle size={20} />
+                      <div>
+                        <strong>Practice session started</strong>
+                        <p>
+                          {interviewType || "Mock Interview"} ·{" "}
+                          {interviewRole.trim() || "Software Engineer"} ·{" "}
+                          {interviewLevel}
+                        </p>
+                      </div>
+                    </div>
+                  )}
+
+                {currentQuestion && (
+                  <div className="question-card">
+                    <div className="question-card-heading">
+                      <MessageSquare size={20} />
+                      <strong>Your interview question</strong>
+                    </div>
+
+                    <p>{currentQuestion}</p>
+
+                    <label
+                      className="interview-label"
+                      htmlFor="interview-answer"
+                    >
+                      Your answer
+                    </label>
+
+                    <textarea
+                      id="interview-answer"
+                      className="text-input answer-input"
+                      value={answer}
+                      onChange={(event) => setAnswer(event.target.value)}
+                      placeholder="Write your answer here..."
+                      rows={5}
+                    />
+
+                    <button
+                      className="primary-button"
+                      onClick={saveAnswer}
+                      disabled={!answer.trim()}
+                    >
+                      Save answer <CheckCircle size={16} />
+                    </button>
+
+                    <p className="muted chat-note">
+                      AI answer evaluation will be added next.
+                    </p>
+                  </div>
+                )}
+
+                {answerHistory.length > 0 && (
+                  <div className="answer-history">
+                    <h3>Answers in this session</h3>
+
+                    {answerHistory.map((item, index) => (
+                      <div className="answer-history-item" key={index}>
+                        <strong>Question {index + 1}</strong>
+                        <p>{item.question}</p>
+                        <small>{item.answer}</small>
+                      </div>
+                    ))}
                   </div>
                 )}
               </div>
@@ -813,8 +869,7 @@ function App() {
           {activePage === "Career Roadmap" && (
             <section className="page-content">
               <p className="eyebrow">
-                <Map size={15} />
-                YOUR FUTURE, MAPPED OUT
+                <Map size={15} /> YOUR FUTURE, MAPPED OUT
               </p>
 
               <h1>
@@ -829,14 +884,9 @@ function App() {
                 {careers.map((career) => (
                   <article className="panel career-card" key={career.title}>
                     <div className="career-emoji">{career.icon}</div>
-
                     <h3>{career.title}</h3>
-
                     <p className="muted">{career.description}</p>
-
-                    <div className="career-skills">
-                      {career.skills}
-                    </div>
+                    <div className="career-skills">{career.skills}</div>
 
                     <button
                       className="text-button"
@@ -851,9 +901,7 @@ function App() {
               {goal && (
                 <div className="panel">
                   <h3>Selected career goal</h3>
-                  <p className="muted">
-                    Your current selection: {goal}
-                  </p>
+                  <p className="muted">{goal}</p>
                 </div>
               )}
             </section>
@@ -863,8 +911,7 @@ function App() {
           {activePage === "Achievements" && (
             <section className="page-content">
               <p className="eyebrow">
-                <Trophy size={15} />
-                YOUR PROGRESS
+                <Trophy size={15} /> YOUR PROGRESS
               </p>
 
               <h1>
