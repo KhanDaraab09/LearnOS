@@ -19,6 +19,36 @@ export interface InterviewQuestionResponse {
   note: string;
 }
 
+export interface InterviewEvaluationRequest {
+  question: string;
+  answer: string;
+}
+
+export interface InterviewEvaluationResponse {
+  score: number;
+  relevance: number;
+  accuracy: number;
+  communication: number;
+  completeness: number;
+  strengths: string[];
+  improvements: string[];
+  model_answer: string;
+}
+
+async function readError(response: Response): Promise<string> {
+  try {
+    const data = await response.json();
+
+    if (typeof data.detail === "string") {
+      return data.detail;
+    }
+
+    return `Request failed with status ${response.status}`;
+  } catch {
+    return `Request failed with status ${response.status}`;
+  }
+}
+
 export async function generateInterviewQuestion(
   request: InterviewQuestionRequest
 ): Promise<InterviewQuestionResponse> {
@@ -34,10 +64,30 @@ export async function generateInterviewQuestion(
   );
 
   if (!response.ok) {
-    throw new Error(
-      `Interview API failed with status ${response.status}`
-    );
+    throw new Error(await readError(response));
   }
 
   return (await response.json()) as InterviewQuestionResponse;
 }
+
+export async function evaluateInterviewAnswer(
+  request: InterviewEvaluationRequest
+): Promise<InterviewEvaluationResponse> {
+  const response = await fetch(
+    `${API_BASE_URL}/api/interview/evaluate`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(request),
+    }
+  );
+
+  if (!response.ok) {
+    throw new Error(await readError(response));
+  }
+
+  return (await response.json()) as InterviewEvaluationResponse;
+}
+
