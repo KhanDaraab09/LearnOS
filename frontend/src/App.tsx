@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   BookOpen,
   Brain,
@@ -20,6 +20,16 @@ import {
   RotateCcw,
   TrendingUp,
   Clock,
+  ChevronRight,
+  Menu,
+  Bell,
+  ArrowUpRight,
+  Zap,
+  CalendarDays,
+  Flame,
+  Star,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from "lucide-react";
 
 import {
@@ -53,13 +63,41 @@ const interviewTypes: InterviewType[] = [
   "Mock Interview",
 ];
 
-const navigation: { name: Page; icon: typeof LayoutDashboard }[] = [
-  { name: "Overview", icon: LayoutDashboard },
-  { name: "My Syllabus", icon: BookOpen },
-  { name: "AI Tutor", icon: Brain },
-  { name: "InterviewIQ", icon: Mic },
-  { name: "Career Roadmap", icon: Target },
-  { name: "Achievements", icon: Trophy },
+const navigation: {
+  name: Page;
+  icon: typeof LayoutDashboard;
+  description: string;
+}[] = [
+  {
+    name: "Overview",
+    icon: LayoutDashboard,
+    description: "Your learning dashboard",
+  },
+  {
+    name: "My Syllabus",
+    icon: BookOpen,
+    description: "Subjects and study plans",
+  },
+  {
+    name: "AI Tutor",
+    icon: Brain,
+    description: "Learn with your AI tutor",
+  },
+  {
+    name: "InterviewIQ",
+    icon: Mic,
+    description: "Practise for interviews",
+  },
+  {
+    name: "Career Roadmap",
+    icon: Target,
+    description: "Plan your career",
+  },
+  {
+    name: "Achievements",
+    icon: Trophy,
+    description: "Your learning milestones",
+  },
 ];
 
 function getPerformance(score: number) {
@@ -91,8 +129,23 @@ function getPerformance(score: number) {
 }
 
 function App() {
-  const [dark, setDark] = useState(false);
+  const [dark, setDark] = useState(() => {
+    try {
+      const savedTheme = localStorage.getItem("learnos-theme");
+
+      if (savedTheme) {
+        return savedTheme === "dark";
+      }
+    } catch {
+      // Use the default theme if browser storage is unavailable.
+    }
+
+    return true;
+  });
+
   const [page, setPage] = useState<Page>("Overview");
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
   const [interviewType, setInterviewType] =
     useState<InterviewType>("HR Interview");
@@ -112,12 +165,31 @@ function App() {
   const [loadingEvaluation, setLoadingEvaluation] = useState(false);
   const [error, setError] = useState("");
 
+  useEffect(() => {
+    document.documentElement.style.colorScheme = dark ? "dark" : "light";
+
+    try {
+      localStorage.setItem("learnos-theme", dark ? "dark" : "light");
+    } catch {
+      // The selected theme still works for the current session.
+    }
+  }, [dark]);
+
+  useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [page]);
+
   const averageScore =
     history.length > 0
       ? Math.round(
           history.reduce((total, attempt) => total + attempt.score, 0) /
             history.length
         )
+      : 0;
+
+  const bestScore =
+    history.length > 0
+      ? Math.max(...history.map((attempt) => attempt.score))
       : 0;
 
   async function startInterview() {
@@ -201,227 +273,652 @@ function App() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  return (
-    <div className={`app ${dark ? "dark" : ""}`}>
-      <aside className="sidebar">
-        <div className="brand">
-          <div className="brand-logo">
-            <GraduationCap size={25} />
-          </div>
+  function navigateTo(nextPage: Page) {
+    setPage(nextPage);
+    setMobileMenuOpen(false);
+  }
 
-          <span>
+  return (
+    <div className={`app ${dark ? "dark" : "light"}`}>
+      <div
+        className={`mobile-overlay ${mobileMenuOpen ? "visible" : ""}`}
+        onClick={() => setMobileMenuOpen(false)}
+        aria-hidden="true"
+      />
+
+      <aside
+        className={`sidebar ${mobileMenuOpen ? "mobile-open" : ""} ${
+          sidebarCollapsed ? "sidebar-collapsed" : ""
+        }`}
+      >
+        <button
+          className="brand"
+          onClick={() => navigateTo("Overview")}
+          aria-label="Go to LearnOS overview"
+        >
+          <span className="brand-logo">
+            <GraduationCap size={25} strokeWidth={2.2} />
+          </span>
+
+          <span className="brand-name">
             Learn<span className="accent">OS</span>
           </span>
+
+          <span className="brand-status" />
+        </button>
+
+        <div className="workspace-label">
+          <span>WORKSPACE</span>
+          <span className="workspace-dot" />
         </div>
 
-        <p className="nav-caption">YOUR LEARNING SPACE</p>
-
-        <nav className="navigation">
-          {navigation.map(({ name, icon: Icon }) => (
+        <nav className="navigation" aria-label="Main navigation">
+          {navigation.map(({ name, icon: Icon, description }) => (
             <button
               key={name}
               className={`nav-item ${page === name ? "selected" : ""}`}
-              onClick={() => setPage(name)}
+              onClick={() => navigateTo(name)}
+              title={sidebarCollapsed ? name : description}
+              aria-current={page === name ? "page" : undefined}
             >
-              <Icon size={19} />
-              <span>{name}</span>
+              <span className="nav-icon">
+                <Icon size={19} strokeWidth={1.9} />
+              </span>
+
+              <span className="nav-text">{name}</span>
+
               {name === "InterviewIQ" && history.length > 0 && (
                 <span className="nav-badge">{history.length}</span>
               )}
+
+              {page === name && <span className="nav-active-indicator" />}
             </button>
           ))}
         </nav>
 
+        <div className="sidebar-spacer" />
+
+        <div className="sidebar-promo">
+          <div className="promo-orb">
+            <Sparkles size={21} />
+          </div>
+
+          <strong>Learning, upgraded.</strong>
+
+          <p>Your next breakthrough starts with one small step.</p>
+
+          <button
+            onClick={() => navigateTo("AI Tutor")}
+            className="promo-link"
+          >
+            Explore AI Tutor <ArrowUpRight size={15} />
+          </button>
+        </div>
+
         <div className="sidebar-bottom">
-          <div className="streak-card">
-            <strong>🔥 Learning streak</strong>
-            <h3>Keep going!</h3>
-            <p>Small steps make a big difference.</p>
+          <div className="sidebar-streak">
+            <div className="streak-icon">
+              <Flame size={19} />
+            </div>
+
+            <div className="streak-copy">
+              <strong>Keep your streak alive</strong>
+              <span>Consistency beats intensity.</span>
+            </div>
           </div>
 
           <div className="user-profile">
             <div className="avatar">S</div>
-            <div>
+
+            <div className="user-details">
               <strong>Student account</strong>
-              <small>LearnOS learner</small>
+              <small>Free learner plan</small>
             </div>
+
+            <button
+              className="profile-more"
+              title="Student account"
+              aria-label="Student account"
+            >
+              <span />
+              <span />
+              <span />
+            </button>
           </div>
         </div>
       </aside>
 
       <main className="main-area">
         <header className="topbar">
-          <div className="breadcrumb">
-            LearnOS <span>/</span> {page}
+          <div className="topbar-left">
+            <button
+              className="icon-button mobile-menu-button"
+              onClick={() => setMobileMenuOpen(true)}
+              aria-label="Open navigation"
+            >
+              <Menu size={20} />
+            </button>
+
+            <button
+              className="icon-button desktop-sidebar-button"
+              onClick={() => setSidebarCollapsed((previous) => !previous)}
+              aria-label={
+                sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"
+              }
+              title={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+            >
+              {sidebarCollapsed ? (
+                <PanelLeftOpen size={19} />
+              ) : (
+                <PanelLeftClose size={19} />
+              )}
+            </button>
+
+            <div className="breadcrumb">
+              <span className="breadcrumb-root">LearnOS</span>
+              <ChevronRight size={15} />
+              <span className="breadcrumb-current">{page}</span>
+            </div>
           </div>
 
-          <button
-            className="icon-button"
-            onClick={() => setDark((previous) => !previous)}
-            aria-label="Toggle theme"
-          >
-            {dark ? <Sun size={19} /> : <Moon size={19} />}
-          </button>
+          <div className="topbar-actions">
+            <div className="topbar-date">
+              <CalendarDays size={16} />
+              <span>
+                {new Date().toLocaleDateString(undefined, {
+                  month: "short",
+                  day: "numeric",
+                })}
+              </span>
+            </div>
+
+            <div className="topbar-divider" />
+
+            <button
+              className="icon-button notification-button"
+              aria-label="Notifications"
+              title="Notifications"
+              onClick={() =>
+                window.alert("You're all caught up! No new notifications.")
+              }
+            >
+              <Bell size={19} />
+              <span className="notification-dot" />
+            </button>
+
+            <button
+              className="theme-toggle"
+              onClick={() => setDark((previous) => !previous)}
+              aria-label={`Switch to ${dark ? "light" : "dark"} mode`}
+              title={`Switch to ${dark ? "light" : "dark"} mode`}
+              aria-pressed={!dark}
+            >
+              <span className="theme-toggle-track">
+                <span className="theme-toggle-icon moon-icon">
+                  <Moon size={15} />
+                </span>
+
+                <span className="theme-toggle-icon sun-icon">
+                  <Sun size={15} />
+                </span>
+
+                <span className="theme-toggle-thumb">
+                  {dark ? (
+                    <Moon size={15} />
+                  ) : (
+                    <Sun size={15} />
+                  )}
+                </span>
+              </span>
+            </button>
+
+            <button
+              className="topbar-avatar"
+              onClick={() => window.alert("You're using your student account.")}
+              aria-label="Open student profile"
+              title="Student profile"
+            >
+              S
+            </button>
+          </div>
         </header>
 
         <div className="content">
           {page === "Overview" && (
-            <>
+            <div className="overview-page page-enter">
               <section className="welcome">
-                <div>
-                  <p className="eyebrow">
+                <div className="welcome-copy">
+                  <div className="eyebrow">
                     <Sparkles size={15} />
                     YOUR PERSONAL LEARNING HUB
-                  </p>
+                  </div>
 
                   <h1>
                     Make today <span className="accent">count.</span>
                   </h1>
 
                   <p className="muted">
-                    Your learning journey starts with one small step.
+                    Every expert was once a beginner. Let's make progress today.
                   </p>
                 </div>
 
                 <button
-                  className="primary-button"
-                  onClick={() => setPage("InterviewIQ")}
+                  className="primary-button welcome-button"
+                  onClick={() => navigateTo("InterviewIQ")}
                 >
-                  <Mic size={18} />
+                  <Mic size={17} />
                   Practise interviews
+                  <ChevronRight size={17} />
                 </button>
               </section>
 
               <section className="hero">
+                <div className="hero-glow hero-glow-one" />
+                <div className="hero-glow hero-glow-two" />
+
                 <div className="hero-copy">
-                  <span className="hero-label">
-                    <Sparkles size={14} />
-                    YOUR AI LEARNING COMPANION
-                  </span>
+                  <div className="hero-label">
+                    <span className="hero-label-icon">
+                      <Sparkles size={14} />
+                    </span>
+                    YOUR AI-POWERED LEARNING SPACE
+                  </div>
 
                   <h2>
-                    Learn smarter.
+                    Turn your
                     <br />
-                    Go further.
+                    <span>potential into progress.</span>
                   </h2>
 
                   <p>
-                    Build skills, practise interviews, and prepare for your
-                    future with LearnOS.
+                    Learn at your pace, sharpen your skills, and build the
+                    confidence to achieve more.
                   </p>
 
-                  <button
-                    className="hero-button"
-                    onClick={() => setPage("InterviewIQ")}
-                  >
-                    Try InterviewIQ
-                  </button>
+                  <div className="hero-actions">
+                    <button
+                      className="hero-button"
+                      onClick={() => navigateTo("InterviewIQ")}
+                    >
+                      <Play size={16} fill="currentColor" />
+                      Start learning
+                    </button>
+
+                    <button
+                      className="hero-secondary-button"
+                      onClick={() => navigateTo("Career Roadmap")}
+                    >
+                      Explore your path <ArrowUpRight size={16} />
+                    </button>
+                  </div>
+
+                  <div className="hero-trust">
+                    <span className="trust-avatars">
+                      <span>S</span>
+                      <span>L</span>
+                      <span>A</span>
+                    </span>
+
+                    <span>
+                      <strong>Your future</strong> starts with what you learn today.
+                    </span>
+                  </div>
                 </div>
 
                 <div className="hero-art">
-                  <Brain size={90} strokeWidth={1.3} />
+                  <div className="hero-art-ring hero-art-ring-one" />
+                  <div className="hero-art-ring hero-art-ring-two" />
+
+                  <div className="hero-brain-card">
+                    <div className="hero-brain-top">
+                      <span className="hero-live-dot" />
+                      <span>LEARNING ENGINE</span>
+                    </div>
+
+                    <div className="hero-brain">
+                      <Brain size={88} strokeWidth={1.2} />
+                      <div className="brain-spark brain-spark-one">
+                        <Sparkles size={18} />
+                      </div>
+                      <div className="brain-spark brain-spark-two">
+                        <Zap size={17} />
+                      </div>
+                    </div>
+
+                    <div className="hero-brain-bottom">
+                      <div>
+                        <strong>LearnOS AI</strong>
+                        <span>Your learning companion</span>
+                      </div>
+
+                      <span className="brain-status">READY</span>
+                    </div>
+                  </div>
+
+                  <div className="floating-badge floating-badge-top">
+                    <span className="floating-badge-icon">
+                      <TrendingUp size={17} />
+                    </span>
+
+                    <span>
+                      <strong>Keep growing</strong>
+                      <small>One step at a time</small>
+                    </span>
+                  </div>
+
+                  <div className="floating-badge floating-badge-bottom">
+                    <span className="floating-star">
+                      <Star size={18} fill="currentColor" />
+                    </span>
+
+                    <span>
+                      <strong>You've got this!</strong>
+                      <small>Make it count today</small>
+                    </span>
+                  </div>
                 </div>
               </section>
 
+              <section className="section-heading overview-section-heading">
+                <div>
+                  <span className="section-kicker">YOUR JOURNEY</span>
+                  <h2>Your learning at a glance</h2>
+                  <p className="muted">
+                    Small wins add up to remarkable progress.
+                  </p>
+                </div>
+
+                <span className="overview-date">
+                  <Clock size={15} /> Your dashboard
+                </span>
+              </section>
+
               <section className="stats-grid">
-                {[
-                  { icon: "📚", title: "Topics completed", value: "12" },
-                  { icon: "⏱️", title: "Study time", value: "8.5 hrs" },
-                  { icon: "🎯", title: "Quiz accuracy", value: "86%" },
-                  { icon: "🏆", title: "Achievements", value: "4" },
-                ].map((stat) => (
-                  <article className="stat-card" key={stat.title}>
-                    <h3>
-                      {stat.icon} {stat.title}
-                    </h3>
-                    <h2>{stat.value}</h2>
-                  </article>
-                ))}
+                <article className="stat-card">
+                  <div className="stat-card-top">
+                    <span className="stat-icon stat-purple">
+                      <BookOpen size={20} />
+                    </span>
+
+                    <span className="stat-chip">Learning</span>
+                  </div>
+
+                  <p>Topics completed</p>
+                  <div className="stat-value-row">
+                    <h3>12</h3>
+                    <span className="stat-note">topics</span>
+                  </div>
+
+                  <div className="stat-mini-progress">
+                    <span style={{ width: "65%" }} />
+                  </div>
+
+                  <small>Keep building your knowledge</small>
+                </article>
+
+                <article className="stat-card">
+                  <div className="stat-card-top">
+                    <span className="stat-icon stat-blue">
+                      <Clock size={20} />
+                    </span>
+
+                    <span className="stat-chip">Study time</span>
+                  </div>
+
+                  <p>Total learning time</p>
+                  <div className="stat-value-row">
+                    <h3>8.5</h3>
+                    <span className="stat-note">hours</span>
+                  </div>
+
+                  <div className="stat-mini-progress">
+                    <span style={{ width: "48%" }} />
+                  </div>
+
+                  <small>Every minute moves you forward</small>
+                </article>
+
+                <article className="stat-card">
+                  <div className="stat-card-top">
+                    <span className="stat-icon stat-green">
+                      <Target size={20} />
+                    </span>
+
+                    <span className="stat-chip">Performance</span>
+                  </div>
+
+                  <p>Quiz accuracy</p>
+                  <div className="stat-value-row">
+                    <h3>86%</h3>
+                    <span className="stat-note">accuracy</span>
+                  </div>
+
+                  <div className="stat-mini-progress">
+                    <span style={{ width: "86%" }} />
+                  </div>
+
+                  <small>Keep sharpening your skills</small>
+                </article>
+
+                <article className="stat-card">
+                  <div className="stat-card-top">
+                    <span className="stat-icon stat-orange">
+                      <Trophy size={20} />
+                    </span>
+
+                    <span className="stat-chip">Milestones</span>
+                  </div>
+
+                  <p>Achievements</p>
+                  <div className="stat-value-row">
+                    <h3>4</h3>
+                    <span className="stat-note">unlocked</span>
+                  </div>
+
+                  <div className="stat-mini-progress">
+                    <span style={{ width: "40%" }} />
+                  </div>
+
+                  <small>More milestones await</small>
+                </article>
               </section>
 
-              <section className="panel">
-                <h3>Ready for your next interview?</h3>
+              <section className="dashboard-bottom-grid">
+                <article className="panel next-step-card">
+                  <div className="panel-heading">
+                    <div>
+                      <span className="section-kicker">YOUR NEXT MOVE</span>
+                      <h3>Ready to level up?</h3>
+                    </div>
 
-                <p className="muted">
-                  Get AI feedback on your answers and improve your confidence.
-                </p>
+                    <span className="panel-heading-icon">
+                      <Zap size={20} />
+                    </span>
+                  </div>
 
-                <button
-                  className="primary-button"
-                  onClick={() => setPage("InterviewIQ")}
-                >
-                  Start practising
-                </button>
+                  <p className="muted">
+                    Practise real interview questions, get personalised
+                    feedback, and become more confident with every attempt.
+                  </p>
+
+                  <div className="next-step-features">
+                    <div>
+                      <CheckCircle size={17} />
+                      Realistic questions
+                    </div>
+
+                    <div>
+                      <CheckCircle size={17} />
+                      Instant AI feedback
+                    </div>
+
+                    <div>
+                      <CheckCircle size={17} />
+                      Track your scores
+                    </div>
+                  </div>
+
+                  <button
+                    className="primary-button"
+                    onClick={() => navigateTo("InterviewIQ")}
+                  >
+                    Open InterviewIQ <ArrowUpRight size={16} />
+                  </button>
+                </article>
+
+                <article className="panel quick-actions-card">
+                  <div className="panel-heading">
+                    <div>
+                      <span className="section-kicker">EXPLORE LEARNOS</span>
+                      <h3>Quick access</h3>
+                    </div>
+                  </div>
+
+                  <button
+                    className="quick-action-row"
+                    onClick={() => navigateTo("AI Tutor")}
+                  >
+                    <span className="quick-action-icon quick-purple">
+                      <Brain size={19} />
+                    </span>
+
+                    <span className="quick-action-copy">
+                      <strong>AI Tutor</strong>
+                      <small>Get help with what you're learning</small>
+                    </span>
+
+                    <ChevronRight size={18} />
+                  </button>
+
+                  <button
+                    className="quick-action-row"
+                    onClick={() => navigateTo("My Syllabus")}
+                  >
+                    <span className="quick-action-icon quick-blue">
+                      <BookOpen size={19} />
+                    </span>
+
+                    <span className="quick-action-copy">
+                      <strong>My Syllabus</strong>
+                      <small>Organise your subjects and topics</small>
+                    </span>
+
+                    <ChevronRight size={18} />
+                  </button>
+
+                  <button
+                    className="quick-action-row"
+                    onClick={() => navigateTo("Career Roadmap")}
+                  >
+                    <span className="quick-action-icon quick-orange">
+                      <Target size={19} />
+                    </span>
+
+                    <span className="quick-action-copy">
+                      <strong>Career Roadmap</strong>
+                      <small>Explore your next career steps</small>
+                    </span>
+
+                    <ChevronRight size={18} />
+                  </button>
+                </article>
               </section>
-            </>
+            </div>
           )}
 
           {page === "InterviewIQ" && (
-            <section className="page-content interview-page">
-              <p className="eyebrow">
+            <section className="page-content interview-page page-enter">
+              <div className="eyebrow">
                 <Mic size={15} />
                 YOUR PERSONAL AI INTERVIEW COACH
-              </p>
+              </div>
 
-              <h1>
-                Meet <span className="accent">InterviewIQ.</span>
-              </h1>
+              <div className="page-title-row">
+                <div>
+                  <h1>
+                    Meet <span className="accent">InterviewIQ.</span>
+                  </h1>
 
-              <p className="muted">
-                Practise interview questions and receive personalised AI feedback.
-              </p>
+                  <p className="muted">
+                    Practise interview questions and receive personalised AI feedback.
+                  </p>
+                </div>
+
+                <div className="powered-badge">
+                  <span className="powered-dot" />
+                  AI-POWERED PRACTICE
+                </div>
+              </div>
 
               <div className="interview-hero">
-                <div>
+                <div className="interview-hero-glow" />
+
+                <div className="interview-hero-copy">
                   <span className="interview-badge">
                     <Sparkles size={14} />
-                    POWERED BY GEMINI
+                    YOUR NEXT OPPORTUNITY STARTS HERE
                   </span>
 
                   <h2>
                     Prepare better.
                     <br />
-                    Interview confidently.
+                    <span>Interview confidently.</span>
                   </h2>
 
                   <p>
-                    Answer a question and let your AI coach evaluate your
-                    performance.
+                    Build confidence one answer at a time. Practise, learn, and
+                    improve with AI-powered feedback.
                   </p>
                 </div>
 
                 <div className="interview-hero-icon">
-                  <Brain size={70} />
+                  <div className="interview-icon-ring" />
+                  <Brain size={72} strokeWidth={1.25} />
+                  <Sparkles className="interview-sparkle" size={22} />
                 </div>
               </div>
 
               <div className="practice-summary">
                 <article className="panel practice-stat">
-                  <TrendingUp size={22} />
+                  <span className="practice-stat-icon stat-purple">
+                    <TrendingUp size={20} />
+                  </span>
+
                   <span>Attempts completed</span>
                   <strong>{history.length}</strong>
+                  <small>Your practice sessions</small>
                 </article>
 
                 <article className="panel practice-stat">
-                  <Target size={22} />
+                  <span className="practice-stat-icon stat-blue">
+                    <Target size={20} />
+                  </span>
+
                   <span>Average score</span>
                   <strong>{history.length ? `${averageScore}/100` : "—"}</strong>
+                  <small>Across evaluated answers</small>
                 </article>
 
                 <article className="panel practice-stat">
-                  <Trophy size={22} />
+                  <span className="practice-stat-icon stat-orange">
+                    <Trophy size={20} />
+                  </span>
+
                   <span>Best score</span>
-                  <strong>
-                    {history.length
-                      ? `${Math.max(...history.map((item) => item.score))}/100`
-                      : "—"}
-                  </strong>
+                  <strong>{history.length ? `${bestScore}/100` : "—"}</strong>
+                  <small>Your personal best</small>
                 </article>
               </div>
 
-              <h3 className="interview-section-title">
-                Choose your interview
-              </h3>
+              <div className="section-heading interview-section-heading">
+                <div>
+                  <span className="section-kicker">CHOOSE YOUR SESSION</span>
+                  <h2>How would you like to practise?</h2>
+                  <p className="muted">
+                    Select an interview format to customise your practice.
+                  </p>
+                </div>
+              </div>
 
               <div className="interview-options">
                 {interviewTypes.map((type) => {
@@ -432,6 +929,13 @@ function App() {
                         ? Code2
                         : MessageSquare;
 
+                  const description =
+                    type === "HR Interview"
+                      ? "Practise introductions, behavioural questions, and telling your story."
+                      : type === "Technical Interview"
+                        ? "Test your technical knowledge and problem-solving skills."
+                        : "Experience a mix of questions in a realistic mock interview.";
+
                   return (
                     <article
                       className={`panel interview-option ${
@@ -439,25 +943,33 @@ function App() {
                       }`}
                       key={type}
                     >
-                      <div className="interview-option-icon purple">
-                        <Icon size={24} />
+                      <div className="interview-option-top">
+                        <span className="interview-option-icon purple">
+                          <Icon size={23} />
+                        </span>
+
+                        {interviewType === type && (
+                          <span className="selected-check">
+                            <CheckCircle size={17} />
+                          </span>
+                        )}
                       </div>
 
                       <h3>{type}</h3>
-
-                      <p className="muted">
-                        {type === "HR Interview"
-                          ? "Practise introductions and behavioural questions."
-                          : type === "Technical Interview"
-                            ? "Test your technical knowledge and problem-solving."
-                            : "Simulate an interview and review your answers."}
-                      </p>
+                      <p className="muted">{description}</p>
 
                       <button
-                        className="primary-button"
+                        className={
+                          interviewType === type
+                            ? "primary-button"
+                            : "secondary-button"
+                        }
                         onClick={() => chooseInterview(type)}
                       >
-                        {interviewType === type ? "Selected" : "Choose"}
+                        {interviewType === type ? "Selected" : "Choose format"}
+                        {interviewType !== type && (
+                          <ChevronRight size={16} />
+                        )}
                       </button>
                     </article>
                   );
@@ -465,44 +977,81 @@ function App() {
               </div>
 
               <section className="panel interview-practice">
-                <h3>Your practice room</h3>
-                <p className="muted">{interviewType}</p>
+                <div className="practice-room-heading">
+                  <div>
+                    <span className="section-kicker">YOUR PRACTICE ROOM</span>
+                    <h2>Let's get you ready.</h2>
+                    <p className="muted">
+                      Personalise your session before generating a question.
+                    </p>
+                  </div>
 
-                <label className="interview-label" htmlFor="role">
-                  Target job role
-                </label>
+                  <div className="practice-room-icon">
+                    <Mic size={25} />
+                  </div>
+                </div>
 
-                <input
-                  id="role"
-                  className="text-input"
-                  value={role}
-                  onChange={(event) => setRole(event.target.value)}
-                  placeholder="e.g. Junior Software Engineer"
-                />
+                <div className="practice-form-grid">
+                  <div className="form-field">
+                    <label className="interview-label" htmlFor="role">
+                      Target job role
+                    </label>
 
-                <label className="interview-label" htmlFor="level">
-                  Experience level
-                </label>
+                    <input
+                      id="role"
+                      className="text-input"
+                      value={role}
+                      onChange={(event) => setRole(event.target.value)}
+                      placeholder="e.g. Junior Software Engineer"
+                    />
+                  </div>
 
-                <select
-                  id="level"
-                  className="text-input"
-                  value={level}
-                  onChange={(event) => setLevel(event.target.value)}
-                >
-                  <option value="Fresher">Fresher / Student</option>
-                  <option value="Entry-level">Entry level</option>
-                  <option value="Intermediate">Intermediate</option>
-                  <option value="Experienced">Experienced</option>
-                </select>
+                  <div className="form-field">
+                    <label className="interview-label" htmlFor="level">
+                      Experience level
+                    </label>
+
+                    <select
+                      id="level"
+                      className="text-input"
+                      value={level}
+                      onChange={(event) => setLevel(event.target.value)}
+                    >
+                      <option value="Fresher">Fresher / Student</option>
+                      <option value="Entry-level">Entry level</option>
+                      <option value="Intermediate">Intermediate</option>
+                      <option value="Experienced">Experienced</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className="practice-selection-note">
+                  <span className="practice-selection-icon">
+                    <CheckCircle size={17} />
+                  </span>
+
+                  <span>
+                    <strong>{interviewType}</strong>
+                    <small>
+                      Questions tailored for your selected interview format.
+                    </small>
+                  </span>
+                </div>
 
                 <button
                   className="primary-button interview-start"
                   onClick={startInterview}
                   disabled={loadingQuestion || loadingEvaluation}
                 >
-                  <Play size={16} />
-                  {loadingQuestion ? "Loading question..." : "Start interview"}
+                  {loadingQuestion ? (
+                    <span className="button-spinner" />
+                  ) : (
+                    <Play size={16} fill="currentColor" />
+                  )}
+
+                  {loadingQuestion ? "Generating your question..." : "Generate interview question"}
+
+                  {!loadingQuestion && <ArrowUpRight size={16} />}
                 </button>
 
                 {error && (
@@ -518,39 +1067,61 @@ function App() {
                 {question && (
                   <div className="question-card">
                     <div className="question-card-heading">
-                      <MessageSquare size={20} />
-                      <strong>Your interview question</strong>
+                      <span className="question-heading-icon">
+                        <MessageSquare size={20} />
+                      </span>
+
+                      <div>
+                        <strong>Your interview question</strong>
+                        <small>
+                          Take your time. A thoughtful answer is better than a rushed one.
+                        </small>
+                      </div>
                     </div>
 
-                    <p>{question}</p>
+                    <div className="question-prompt">{question}</div>
 
-                    <label className="interview-label" htmlFor="answer">
-                      Your answer
-                    </label>
+                    <div className="form-field">
+                      <label className="interview-label" htmlFor="answer">
+                        Your answer
+                      </label>
 
-                    <textarea
-                      id="answer"
-                      className="text-input answer-input"
-                      rows={5}
-                      value={answer}
-                      onChange={(event) => {
-                        setAnswer(event.target.value);
-                        setResult(null);
-                        setError("");
-                      }}
-                      placeholder="Write your answer here..."
-                      disabled={loadingEvaluation}
-                    />
+                      <textarea
+                        id="answer"
+                        className="text-input answer-input"
+                        rows={6}
+                        value={answer}
+                        onChange={(event) => {
+                          setAnswer(event.target.value);
+                          setResult(null);
+                          setError("");
+                        }}
+                        placeholder="Structure your thoughts and write your answer here..."
+                        disabled={loadingEvaluation}
+                      />
+
+                      <div className="answer-footer">
+                        <span>{answer.trim() ? answer.trim().split(/\s+/).length : 0} words</span>
+                        <span>Be clear, specific, and authentic.</span>
+                      </div>
+                    </div>
 
                     <button
-                      className="primary-button"
+                      className="primary-button evaluate-button"
                       onClick={evaluateAnswer}
                       disabled={!answer.trim() || loadingEvaluation}
                     >
-                      <Sparkles size={16} />
+                      {loadingEvaluation ? (
+                        <span className="button-spinner" />
+                      ) : (
+                        <Sparkles size={17} />
+                      )}
+
                       {loadingEvaluation
-                        ? "Gemini is evaluating..."
+                        ? "Your AI coach is evaluating..."
                         : "Evaluate my answer"}
+
+                      {!loadingEvaluation && <ArrowUpRight size={16} />}
                     </button>
 
                     {result && (
@@ -558,9 +1129,12 @@ function App() {
                         <div className="evaluation-header">
                           <div>
                             <span className="interview-tag">
+                              <Sparkles size={13} />
                               AI EVALUATION
                             </span>
-                            <h3>Your results</h3>
+
+                            <h3>Your results are in.</h3>
+
                             <p className="muted">
                               {getPerformance(result.score).message}
                             </p>
@@ -569,9 +1143,9 @@ function App() {
                           <div
                             className="score-gauge"
                             style={{
-                              background: `conic-gradient(#7657e8 ${
+                              background: `conic-gradient(var(--accent) ${
                                 Math.max(0, Math.min(100, result.score)) * 3.6
-                              }deg, #ece8f7 0deg)`,
+                              }deg, var(--border) 0deg)`,
                             }}
                           >
                             <div className="score-gauge-inner">
@@ -662,7 +1236,7 @@ function App() {
                           <p>{result.model_answer}</p>
 
                           <button
-                            className="primary-button"
+                            className="secondary-button"
                             onClick={() => {
                               setAnswer(result.model_answer);
                               setResult(null);
@@ -690,12 +1264,16 @@ function App() {
                 <section className="panel interview-history">
                   <div className="section-heading">
                     <div>
+                      <span className="section-kicker">YOUR PROGRESS</span>
                       <h3>Recent interview attempts</h3>
                       <p className="muted">
-                        Your scores from this browser session.
+                        Your results from the current browser session.
                       </p>
                     </div>
-                    <Clock size={21} />
+
+                    <span className="history-heading-icon">
+                      <Clock size={21} />
+                    </span>
                   </div>
 
                   {history.map((attempt) => (
@@ -719,12 +1297,15 @@ function App() {
               )}
 
               <div className="interview-tip">
-                <Lightbulb size={20} />
+                <span className="interview-tip-icon">
+                  <Lightbulb size={20} />
+                </span>
+
                 <div>
-                  <strong>Interview tip</strong>
+                  <strong>A tip from your AI coach</strong>
                   <p>
-                    Use real examples and explain what you did and what you
-                    learned from the experience.
+                    Use real examples and explain what you did, why it mattered,
+                    and what you learned. Specific stories make stronger answers.
                   </p>
                 </div>
               </div>
@@ -732,31 +1313,73 @@ function App() {
           )}
 
           {page !== "Overview" && page !== "InterviewIQ" && (
-            <section className="page-content">
-              <p className="eyebrow">
-                <GraduationCap size={15} /> LEARNOS
-              </p>
+            <section className="page-content placeholder-page page-enter">
+              <div className="eyebrow">
+                <GraduationCap size={15} />
+                YOUR LEARNOS WORKSPACE
+              </div>
 
               <h1>{page}</h1>
 
-              <div className="panel">
-                <h3>{page}</h3>
+              <p className="muted placeholder-description">
+                Your next step towards learning smarter starts here.
+              </p>
+
+              <div className="placeholder-hero panel">
+                <div className="placeholder-illustration">
+                  {page === "My Syllabus" && <BookOpen size={45} />}
+                  {page === "AI Tutor" && <Brain size={45} />}
+                  {page === "Career Roadmap" && <Target size={45} />}
+                  {page === "Achievements" && <Trophy size={45} />}
+                </div>
+
+                <span className="section-kicker">COMING TO YOUR WORKSPACE</span>
+
+                <h2>
+                  {page === "My Syllabus" && "Your studies, organised."}
+                  {page === "AI Tutor" && "Meet your personal AI tutor."}
+                  {page === "Career Roadmap" && "Build a future that's yours."}
+                  {page === "Achievements" && "Every milestone matters."}
+                </h2>
+
                 <p className="muted">
-                  This section will be developed in the next phase.
+                  {page === "My Syllabus" &&
+                    "Organise subjects, track topics, and build a study plan that works for you."}
+
+                  {page === "AI Tutor" &&
+                    "Get help understanding difficult concepts, explore ideas, and learn at your own pace."}
+
+                  {page === "Career Roadmap" &&
+                    "Explore career paths, identify skills to develop, and plan your next steps."}
+
+                  {page === "Achievements" &&
+                    "Celebrate your progress, build consistent habits, and recognise how far you've come."}
                 </p>
 
                 <button
                   className="primary-button"
-                  onClick={() => setPage("InterviewIQ")}
+                  onClick={() => navigateTo("InterviewIQ")}
                 >
-                  Try InterviewIQ
+                  <Mic size={17} />
+                  Explore InterviewIQ
+                  <ChevronRight size={17} />
                 </button>
               </div>
             </section>
           )}
 
-          <footer>
-            LearnOS · Learn smarter. Build confidence. Shape your future.
+          <footer className="app-footer">
+            <div className="footer-brand">
+              <GraduationCap size={17} />
+              <span>Learn<span className="accent">OS</span></span>
+            </div>
+
+            <span>Learn smarter. Build confidence. Shape your future.</span>
+
+            <span className="footer-status">
+              <span />
+              Your learning space
+            </span>
           </footer>
         </div>
       </main>
