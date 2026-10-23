@@ -2895,8 +2895,7 @@ footer > span {
   .app:not(.dark) .stat-card,
   .app:not(.dark) .panel,
   .app:not(.dark) .placeholder-card,
-  .app:not(.dark) .interview-hero,
-  .app:not(.dark) .interview-option,
+   .app:not(.dark) .interview-option,
   .app:not(.dark) .interview-practice,
   .app:not(.dark) .practice-stat,
   .app:not(.dark) .evaluation-feedback-card,
@@ -2913,8 +2912,7 @@ footer > span {
   .app:not(.dark) .stat-card,
   .app:not(.dark) .panel,
   .app:not(.dark) .placeholder-card,
-  .app:not(.dark) .interview-hero,
-  .app:not(.dark) .interview-option,
+   .app:not(.dark) .interview-option,
   .app:not(.dark) .interview-practice,
   .app:not(.dark) .practice-stat,
   .app:not(.dark) .evaluation-feedback-card,
@@ -2922,5 +2920,1031 @@ footer > span {
   .app:not(.dark) .interview-tip,
   .app:not(.dark) .theme-toggle {
     transition: none !important;
+  }
+}
+/* ======================================================
+   LEARNOS — INTERVIEWIQ LIVING BRAIN EXPERIENCE
+   ====================================================== */
+
+/* Typewriter heading */
+.interview-title-typewriter {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.05em;
+
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto 12px;
+
+  overflow: hidden;
+  white-space: nowrap;
+
+  animation: iq-title-appear 1.6s steps(12, end) both;
+}
+
+@keyframes iq-title-appear {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* Main hero */
+.ai-hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  min-height: 690px;
+  padding: 36px 24px 24px;
+
+  overflow: hidden;
+  isolation: isolate;
+  text-align: center;
+}
+
+/* Center the hero heading */
+.ai-hero .interview-hero-copy {
+  position: relative;
+  z-index: 5;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  width: 100%;
+  max-width: 800px;
+}
+
+.ai-hero .interview-hero-copy h2 {
+  margin: 13px 0 12px;
+
+  font-size: clamp(29px, 4vw, 44px);
+  line-height: 1.2;
+  letter-spacing: -1.2px;
+}
+
+.ai-hero .interview-hero-copy p {
+  max-width: 650px;
+  margin: 0 auto;
+
+  font-size: 13px;
+  line-height: 1.85;
+}
+
+/* ======================================================
+   BRAIN STAGE
+   ====================================================== */
+
+.ai-hero .ai-orb-stage {
+  position: relative;
+  z-index: 2;
+
+  display: grid;
+  place-items: center;
+
+  width: min(100%, 850px);
+  height: 390px;
+
+  margin: 0 auto;
+  isolation: isolate;
+}
+
+/* Soft energy field */
+.ai-energy-field {
+  position: absolute;
+  z-index: 0;
+
+  width: 240px;
+  height: 240px;
+
+  border-radius: 50%;
+
+  background: rgba(72, 165, 255, 0.06);
+  filter: blur(55px);
+
+  animation: iq-energy-breathe 4s ease-in-out infinite;
+
+  pointer-events: none;
+}
+
+/* ======================================================
+   BRAIN BUTTON
+   ====================================================== */
+
+.ai-hero .ai-brain-button {
+  position: relative;
+  z-index: 5;
+
+  display: grid;
+  place-items: center;
+
+  width: 164px;
+  height: 164px;
+
+  padding: 0;
+
+  border: 1px solid rgba(87, 179, 255, 0.5);
+  border-radius: 50%;
+
+  background: var(--surface-secondary);
+  color: #49b3ff;
+
+  cursor: pointer;
+  isolation: isolate;
+
+  animation: iq-brain-float 4s ease-in-out infinite;
+
+  transition:
+    transform 350ms ease,
+    border-color 350ms ease,
+    box-shadow 350ms ease;
+}
+
+.ai-brain-core {
+  position: relative;
+  z-index: 3;
+
+  display: grid;
+  place-items: center;
+
+  width: 100%;
+  height: 100%;
+
+  border-radius: 50%;
+}
+
+.ai-brain-core svg {
+  filter: drop-shadow(0 0 12px rgba(73, 179, 255, 0.35));
+
+  transition:
+    filter 300ms ease,
+    transform 300ms ease;
+}
+
+.ai-brain-aura {
+  position: absolute;
+  z-index: -1;
+
+  inset: -12px;
+  border-radius: 50%;
+
+  background: rgba(73, 179, 255, 0.13);
+  filter: blur(25px);
+
+  animation: iq-aura-breathe 3s ease-in-out infinite;
+}
+
+.ai-brain-pulse {
+  position: absolute;
+  z-index: -2;
+
+  inset: -10px;
+
+  border: 1px solid rgba(87, 179, 255, 0.3);
+  border-radius: 50%;
+
+  animation: iq-brain-pulse 3s ease-out infinite;
+  pointer-events: none;
+}
+
+/* ======================================================
+   CONTINUOUS EXPANDING RINGS
+   ====================================================== */
+
+.ai-hero .ai-orb-rings {
+  position: absolute;
+  z-index: 1;
+
+  inset: 0;
+
+  display: grid;
+  place-items: center;
+
+  pointer-events: none;
+}
+
+.ai-hero .ai-ring {
+  position: absolute;
+
+  width: 164px;
+  height: 164px;
+
+  border: 1px solid rgba(90, 175, 245, 0.3);
+  border-radius: 50%;
+
+  opacity: 0;
+
+  animation: iq-ring-expand 4.8s ease-out infinite;
+}
+
+.ai-hero .ai-ring-one {
+  animation-delay: 0s;
+}
+
+.ai-hero .ai-ring-two {
+  animation-delay: 1.2s;
+}
+
+.ai-hero .ai-ring-three {
+  animation-delay: 2.4s;
+}
+
+.ai-hero .ai-ring-four {
+  animation-delay: 3.6s;
+}
+
+/* ======================================================
+   THOUGHT BUBBLES
+   Thoughts travel outwards from the brain.
+   ====================================================== */
+
+.ai-thought-clouds {
+  position: absolute;
+  z-index: 4;
+
+  inset: 0;
+
+  pointer-events: none;
+}
+
+.ai-hero .ai-thought {
+  position: absolute;
+
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  width: max-content;
+  max-width: min(245px, 38%);
+
+  min-height: 38px;
+  padding: 10px 14px;
+
+  border: 1px solid var(--border);
+  border-radius: 18px;
+
+  background: var(--surface-secondary);
+  color: var(--text-secondary);
+
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.45;
+
+  white-space: normal;
+  text-align: left;
+
+  opacity: 0;
+  transform: translate(0, 0) scale(0.35);
+
+  animation: iq-thought-emerge 16s ease-in-out infinite;
+}
+
+/* Thought bubble tail */
+.ai-hero .ai-thought::after {
+  content: "";
+
+  position: absolute;
+  bottom: -5px;
+  left: 23px;
+
+  width: 9px;
+  height: 9px;
+
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+
+  background: var(--surface-secondary);
+
+  transform: rotate(45deg);
+}
+
+/* Thought dot */
+.ai-hero .thought-dot {
+  flex: 0 0 auto;
+
+  width: 6px;
+  height: 6px;
+
+  border-radius: 50%;
+
+  background: #49b3ff;
+  box-shadow: 0 0 10px rgba(73, 179, 255, 0.5);
+}
+
+/* Eight thought trajectories */
+.ai-hero .thought-one {
+  top: 7%;
+  left: 12%;
+
+  --thought-x: -145px;
+  --thought-y: -72px;
+
+  animation-delay: 0s;
+}
+
+.ai-hero .thought-two {
+  top: 10%;
+  right: 8%;
+
+  --thought-x: 145px;
+  --thought-y: -65px;
+
+  animation-delay: 2s;
+}
+
+.ai-hero .thought-three {
+  top: 34%;
+  left: 1%;
+
+  --thought-x: -210px;
+  --thought-y: -10px;
+
+  animation-delay: 4s;
+}
+
+.ai-hero .thought-four {
+  top: 34%;
+  right: 1%;
+
+  --thought-x: 210px;
+  --thought-y: -10px;
+
+  animation-delay: 6s;
+}
+
+.ai-hero .thought-five {
+  bottom: 27%;
+  left: 6%;
+
+  --thought-x: -180px;
+  --thought-y: 75px;
+
+  animation-delay: 8s;
+}
+
+.ai-hero .thought-six {
+  right: 5%;
+  bottom: 27%;
+
+  --thought-x: 180px;
+  --thought-y: 75px;
+
+  animation-delay: 10s;
+}
+
+.ai-hero .thought-seven {
+  bottom: 9%;
+  left: 18%;
+
+  --thought-x: -115px;
+  --thought-y: 115px;
+
+  animation-delay: 12s;
+}
+
+.ai-hero .thought-eight {
+  right: 14%;
+  bottom: 9%;
+
+  --thought-x: 115px;
+  --thought-y: 115px;
+
+  animation-delay: 14s;
+}
+
+/* ======================================================
+   STATUS AND FOOTER
+   ====================================================== */
+
+.ai-hero .ai-orb-caption {
+  position: absolute;
+  z-index: 6;
+
+  bottom: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+
+  max-width: 100%;
+  padding: 10px;
+
+  color: var(--text-muted);
+
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 1.2px;
+
+  text-align: center;
+}
+
+.ai-hero .ai-status-dot {
+  width: 7px;
+  height: 7px;
+
+  flex-shrink: 0;
+
+  border-radius: 50%;
+  background: #3ac99a;
+
+  box-shadow: 0 0 10px rgba(58, 201, 154, 0.45);
+}
+
+.ai-hero .ai-hero-footer {
+  position: relative;
+  z-index: 6;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 22px;
+
+  width: 100%;
+
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.ai-hero .ai-hero-footer span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+/* ======================================================
+   LIGHT THEME ONLY
+   ====================================================== */
+
+.app:not(.dark) .ai-hero {
+  background:
+    radial-gradient(
+      ellipse at 50% 55%,
+      rgba(100, 185, 255, 0.13),
+      transparent 43%
+    ),
+    radial-gradient(
+      ellipse at 50% 0%,
+      rgba(157, 215, 255, 0.18),
+      transparent 62%
+    ),
+    var(--surface);
+
+  box-shadow:
+    0 10px 30px rgba(54, 104, 158, 0.06),
+    0 20px 50px rgba(89, 169, 235, 0.07);
+}
+
+.app:not(.dark) .ai-hero .ai-brain-button {
+  background:
+    radial-gradient(
+      circle at 50% 40%,
+      rgba(117, 201, 255, 0.2),
+      transparent 70%
+    ),
+    linear-gradient(145deg, #ffffff, #edf7ff);
+
+  border-color: rgba(85, 175, 250, 0.6);
+
+  box-shadow:
+    inset 0 0 30px rgba(92, 180, 255, 0.12),
+    0 0 22px rgba(100, 185, 255, 0.22),
+    0 0 48px rgba(100, 185, 255, 0.14);
+}
+
+.app:not(.dark) .ai-hero .ai-brain-aura {
+  background: rgba(68, 165, 255, 0.22);
+}
+
+.app:not(.dark) .ai-hero .ai-ring {
+  border-color: rgba(72, 165, 245, 0.36);
+}
+
+.app:not(.dark) .ai-hero .ai-thought {
+  background: rgba(255, 255, 255, 0.94);
+  border-color: rgba(102, 185, 245, 0.35);
+
+  color: #365675;
+
+  box-shadow: 0 5px 20px rgba(77, 144, 204, 0.09);
+
+  backdrop-filter: blur(12px);
+}
+
+.app:not(.dark) .ai-hero .ai-thought::after {
+  background: #ffffff;
+  border-color: rgba(102, 185, 245, 0.35);
+}
+
+/* ======================================================
+   DARK THEME
+   Retain the existing dark surface and avoid new glow.
+   ====================================================== */
+
+.app.dark .ai-hero {
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.app.dark .ai-hero .ai-brain-button {
+  background: var(--surface-secondary);
+  border-color: var(--border);
+  color: #49b3ff;
+  box-shadow: none;
+}
+
+.app.dark .ai-hero .ai-brain-aura {
+  background: transparent;
+  opacity: 0.25;
+}
+
+.app.dark .ai-hero .ai-ring {
+  border-color: rgba(90, 175, 245, 0.24);
+}
+
+.app.dark .ai-hero .ai-thought {
+  background: var(--surface-secondary);
+  border-color: var(--border);
+  color: var(--text-secondary);
+  box-shadow: none;
+}
+
+.app.dark .ai-hero .ai-thought::after {
+  background: var(--surface-secondary);
+  border-color: var(--border);
+}
+
+/* ======================================================
+   CLICK — CIRCULAR OPENING EFFECT
+   ====================================================== */
+
+.ai-hero.ai-orb-opening .ai-brain-button {
+  animation: iq-brain-awaken 1.1s ease-in forwards;
+  pointer-events: none;
+}
+
+.ai-hero.ai-orb-opening .ai-ring {
+  animation-duration: 0.65s;
+  animation-iteration-count: 1;
+}
+
+.ai-hero.ai-orb-opening .ai-brain-aura {
+  animation: iq-awakening-flash 1.1s ease-out forwards;
+}
+
+.ai-hero.ai-orb-opening .ai-opening-burst {
+  position: absolute;
+  z-index: 7;
+
+  inset: -8px;
+
+  border: 2px solid #67c1ff;
+  border-radius: 50%;
+
+  pointer-events: none;
+
+  animation: iq-opening-circle 1.1s ease-out forwards;
+}
+
+.ai-hero.ai-orb-opening .ai-opening-burst-two {
+  animation-delay: 0.12s;
+}
+
+.ai-hero.ai-orb-opening .ai-brain-core {
+  animation: iq-core-flash 1.1s ease-out forwards;
+}
+
+/* Reveal main interview controls */
+.ai-unlocked-content {
+  animation: iq-interface-reveal 850ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes iq-interface-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(28px) scale(0.985);
+    clip-path: inset(0 0 30% 0 round 18px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    clip-path: inset(0 0 0 0 round 0);
+  }
+}
+
+/* ======================================================
+   ACTIVE AI
+   ====================================================== */
+
+.ai-hero.agent-thinking .ai-brain-button {
+  animation-duration: 1.1s;
+}
+
+.ai-hero.agent-thinking .ai-brain-aura {
+  animation-duration: 1s;
+}
+
+.ai-hero.agent-thinking .ai-ring {
+  animation-duration: 2s;
+}
+
+.ai-hero.agent-thinking .ai-status-dot {
+  background: #60baff;
+
+  animation: iq-status-thinking 0.8s ease-in-out infinite alternate;
+}
+
+/* ======================================================
+   KEYFRAMES
+   ====================================================== */
+
+@keyframes iq-ring-expand {
+  0% {
+    transform: scale(0.8);
+    opacity: 0;
+  }
+
+  12% {
+    opacity: 0.7;
+  }
+
+  75% {
+    opacity: 0.25;
+  }
+
+  100% {
+    transform: scale(2.45);
+    opacity: 0;
+  }
+}
+
+@keyframes iq-brain-pulse {
+  0% {
+    transform: scale(0.92);
+    opacity: 0.6;
+  }
+
+  75% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+@keyframes iq-brain-float {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+
+  50% {
+    translate: 0 -8px;
+  }
+}
+
+@keyframes iq-aura-breathe {
+  0%,
+  100% {
+    transform: scale(0.88);
+    opacity: 0.45;
+  }
+
+  50% {
+    transform: scale(1.18);
+    opacity: 0.95;
+  }
+}
+
+@keyframes iq-energy-breathe {
+  0%,
+  100% {
+    transform: scale(0.82);
+    opacity: 0.45;
+  }
+
+  50% {
+    transform: scale(1.2);
+    opacity: 0.95;
+  }
+}
+
+/* Each thought starts near the brain, travels outward,
+   stays visible briefly, then fades away. */
+@keyframes iq-thought-emerge {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.3);
+  }
+
+  5% {
+    opacity: 1;
+    transform: translate(
+      calc(var(--thought-x) * 0.55),
+      calc(var(--thought-y) * 0.55)
+    ) scale(0.9);
+  }
+
+  12%,
+  18% {
+    opacity: 1;
+    transform: translate(
+      var(--thought-x),
+      var(--thought-y)
+    ) scale(1);
+  }
+
+  24% {
+    opacity: 0;
+    transform: translate(
+      calc(var(--thought-x) * 1.08),
+      calc(var(--thought-y) * 1.08)
+    ) scale(0.95);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.3);
+  }
+}
+
+@keyframes iq-brain-awaken {
+  0% {
+    transform: scale(1);
+  }
+
+  35% {
+    transform: scale(1.15);
+  }
+
+  60% {
+    transform: scale(0.92);
+  }
+
+  100% {
+    transform: scale(1.8);
+    opacity: 0.1;
+  }
+}
+
+@keyframes iq-opening-circle {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.9;
+  }
+
+  100% {
+    transform: scale(5.5);
+    opacity: 0;
+  }
+}
+
+@keyframes iq-awakening-flash {
+  0% {
+    opacity: 0.5;
+    transform: scale(0.8);
+  }
+
+  45% {
+    opacity: 1;
+    transform: scale(1.5);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(2.5);
+  }
+}
+
+@keyframes iq-core-flash {
+  0% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.7;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes iq-status-thinking {
+  from {
+    opacity: 0.45;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* ======================================================
+   MOBILE
+   ====================================================== */
+
+@media (max-width: 800px) {
+  .ai-hero {
+    min-height: 650px;
+    padding: 30px 18px 22px;
+  }
+
+  .ai-hero .ai-orb-stage {
+    height: 360px;
+  }
+
+  .ai-hero .ai-brain-button {
+    width: 140px;
+    height: 140px;
+  }
+
+  .ai-hero .ai-ring {
+    width: 140px;
+    height: 140px;
+  }
+
+  .ai-hero .ai-thought {
+    max-width: 180px;
+    font-size: 10px;
+  }
+
+  .ai-hero .thought-one {
+    --thought-x: -90px;
+    --thought-y: -85px;
+  }
+
+  .ai-hero .thought-two {
+    --thought-x: 90px;
+    --thought-y: -85px;
+  }
+
+  .ai-hero .thought-three {
+    --thought-x: -130px;
+    --thought-y: -15px;
+  }
+
+  .ai-hero .thought-four {
+    --thought-x: 130px;
+    --thought-y: -15px;
+  }
+
+  .ai-hero .thought-five {
+    --thought-x: -110px;
+    --thought-y: 80px;
+  }
+
+  .ai-hero .thought-six {
+    --thought-x: 110px;
+    --thought-y: 80px;
+  }
+
+  .ai-hero .thought-seven {
+    --thought-x: -70px;
+    --thought-y: 105px;
+  }
+
+  .ai-hero .thought-eight {
+    --thought-x: 70px;
+    --thought-y: 105px;
+  }
+}
+
+@media (max-width: 520px) {
+  .ai-hero {
+    min-height: 620px;
+    padding: 25px 12px 20px;
+  }
+
+  .ai-hero .interview-hero-copy h2 {
+    font-size: 27px;
+    letter-spacing: -0.6px;
+  }
+
+  .ai-hero .interview-hero-copy p {
+    font-size: 12px;
+  }
+
+  .ai-hero .ai-orb-stage {
+    height: 350px;
+  }
+
+  .ai-hero .ai-brain-button {
+    width: 115px;
+    height: 115px;
+  }
+
+  .ai-hero .ai-brain-core svg {
+    width: 60px;
+    height: 60px;
+  }
+
+  .ai-hero .ai-ring {
+    width: 115px;
+    height: 115px;
+  }
+
+  .ai-hero .ai-thought {
+    max-width: 135px;
+    padding: 8px 9px;
+    gap: 6px;
+    font-size: 9px;
+  }
+
+  .ai-hero .thought-one {
+    left: 0;
+    --thought-x: -58px;
+    --thought-y: -95px;
+  }
+
+  .ai-hero .thought-two {
+    right: 0;
+    --thought-x: 58px;
+    --thought-y: -95px;
+  }
+
+  .ai-hero .thought-three {
+    left: 0;
+    --thought-x: -90px;
+    --thought-y: -20px;
+  }
+
+  .ai-hero .thought-four {
+    right: 0;
+    --thought-x: 90px;
+    --thought-y: -20px;
+  }
+
+  .ai-hero .thought-five {
+    left: 0;
+    --thought-x: -75px;
+    --thought-y: 65px;
+  }
+
+  .ai-hero .thought-six {
+    right: 0;
+    --thought-x: 75px;
+    --thought-y: 65px;
+  }
+
+  .ai-hero .thought-seven {
+    left: 2%;
+    --thought-x: -45px;
+    --thought-y: 100px;
+  }
+
+  .ai-hero .thought-eight {
+    right: 2%;
+    --thought-x: 45px;
+    --thought-y: 100px;
+  }
+
+  .ai-hero .ai-orb-caption {
+    font-size: 8px;
+    letter-spacing: 0.6px;
+  }
+
+  .ai-hero .ai-hero-footer {
+    gap: 12px;
+    font-size: 9px;
+  }
+}
+
+/* Respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  .interview-title-typewriter,
+  .ai-brain-button,
+  .ai-brain-aura,
+  .ai-brain-pulse,
+  .ai-ring,
+  .ai-thought,
+  .ai-energy-field,
+  .ai-status-dot,
+  .ai-opening-burst,
+  .ai-unlocked-content {
+    animation: none !important;
+  }
+
+  .ai-hero .ai-thought {
+    opacity: 1;
+    transform: none;
+  }
+
+  .ai-hero .ai-thought:not(.thought-one) {
+    display: none;
   }
 }
