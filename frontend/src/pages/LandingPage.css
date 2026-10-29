@@ -1,0 +1,272 @@
+/* ========================================================
+   LEARNOS LANDING PAGE — STITCH DESIGN SYSTEM SPECIFICATION
+   ======================================================== */
+
+.learnos-landing {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  min-height: 100vh;
+  width: 100%;
+  position: relative;
+  overflow-x: hidden;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.learnos-landing.dark {
+  background-color: #030407;
+  color: #f8fafc;
+}
+
+.learnos-landing:not(.dark) {
+  background-color: #f8fafc;
+  color: #0f172a;
+}
+
+.learnos-landing * {
+  box-sizing: border-box;
+}
+
+.learnos-landing .material-symbols-outlined {
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  display: inline-block;
+  vertical-align: middle;
+  line-height: 1;
+}
+
+/* Glass Panels */
+.learnos-landing.dark .glass-panel {
+  background: rgba(14, 18, 27, 0.82);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.6);
+}
+
+.learnos-landing.dark .glass-panel-hover {
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.learnos-landing.dark .glass-panel-hover:hover {
+  border-color: rgba(21, 88, 201, 0.55);
+  box-shadow: 0 16px 36px -6px rgba(21, 88, 201, 0.35), 0 0 20px rgba(212, 255, 36, 0.12);
+  transform: translateY(-3px);
+}
+
+.learnos-landing.dark .cobalt-glow {
+  box-shadow: 0 0 35px -5px rgba(21, 88, 201, 0.45);
+}
+
+.learnos-landing:not(.dark) .glass-panel {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06);
+}
+
+.learnos-landing:not(.dark) .glass-panel-hover {
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.learnos-landing:not(.dark) .glass-panel-hover:hover {
+  border-color: #93c5fd;
+  box-shadow: 0 14px 32px -4px rgba(21, 88, 201, 0.15);
+  transform: translateY(-3px);
+}
+
+.learnos-landing:not(.dark) .cobalt-glow {
+  box-shadow: 0 10px 30px -5px rgba(21, 88, 201, 0.18), 0 0 0 1px rgba(21, 88, 201, 0.2);
+}
+
+/* Acid Lime Button (#d4ff24) */
+.learnos-landing .lime-glow-btn {
+  background-color: #d4ff24;
+  color: #030407;
+  font-weight: 700;
+  box-shadow: 0 0 20px rgba(212, 255, 36, 0.4);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+  border: none;
+  text-decoration: none;
+}
+
+.learnos-landing .lime-glow-btn:hover {
+  background-color: #e2ff4f;
+  box-shadow: 0 0 32px rgba(212, 255, 36, 0.7);
+  transform: translateY(-2px);
+}
+
+.learnos-landing .lime-glow-btn:active {
+  transform: translateY(1px) scale(0.98);
+}
+
+/* Dynamic Theme Toggle Button & Animated Sun/Moon Icons */
+.learnos-landing .dynamic-theme-toggle {
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.learnos-landing .dynamic-theme-toggle:hover {
+  transform: translateY(-1px);
+}
+
+.learnos-landing .theme-icon-animated {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  will-change: transform;
+}
+
+.learnos-landing .theme-icon-animated.sun-icon {
+  animation: sun-rotate-in 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.learnos-landing .theme-icon-animated.moon-icon {
+  animation: moon-rotate-in 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes sun-rotate-in {
+  0% { transform: rotate(-90deg) scale(0.5); opacity: 0; }
+  100% { transform: rotate(0deg) scale(1); opacity: 1; }
+}
+
+@keyframes moon-rotate-in {
+  0% { transform: rotate(90deg) scale(0.5); opacity: 0; }
+  100% { transform: rotate(0deg) scale(1); opacity: 1; }
+}
+
+/* Ambient Pulsing Animations */
+@keyframes ambient-drift-1 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(30px, 20px) scale(1.08); }
+}
+
+@keyframes ambient-drift-2 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(-25px, -20px) scale(1.06); }
+}
+
+.learnos-landing .animate-ambient-1 { animation: ambient-drift-1 12s ease-in-out infinite; }
+.learnos-landing .animate-ambient-2 { animation: ambient-drift-2 15s ease-in-out infinite; }
+
+/* Animated Soundwave EQ Visualizer */
+@keyframes wave-bounce {
+  0%, 100% { height: 6px; }
+  50% { height: 42px; }
+}
+
+.learnos-landing .eq-bar {
+  animation: wave-bounce 1.2s ease-in-out infinite;
+  transform-origin: bottom;
+}
+
+.learnos-landing .eq-bar:nth-child(1) { animation-delay: 0.05s; animation-duration: 0.9s; }
+.learnos-landing .eq-bar:nth-child(2) { animation-delay: 0.3s; animation-duration: 1.4s; }
+.learnos-landing .eq-bar:nth-child(3) { animation-delay: 0.15s; animation-duration: 1.1s; }
+.learnos-landing .eq-bar:nth-child(4) { animation-delay: 0.45s; animation-duration: 1.3s; }
+.learnos-landing .eq-bar:nth-child(5) { animation-delay: 0.25s; animation-duration: 0.85s; }
+.learnos-landing .eq-bar:nth-child(6) { animation-delay: 0.5s; animation-duration: 1.15s; }
+.learnos-landing .eq-bar:nth-child(7) { animation-delay: 0.1s; animation-duration: 1.35s; }
+.learnos-landing .eq-bar:nth-child(8) { animation-delay: 0.35s; animation-duration: 1.05s; }
+.learnos-landing .eq-bar:nth-child(9) { animation-delay: 0.6s; animation-duration: 1.25s; }
+.learnos-landing .eq-bar:nth-child(10) { animation-delay: 0.2s; animation-duration: 0.95s; }
+.learnos-landing .eq-bar:nth-child(11) { animation-delay: 0.4s; animation-duration: 1.2s; }
+.learnos-landing .eq-bar:nth-child(12) { animation-delay: 0.18s; animation-duration: 1.4s; }
+
+/* Hero Voice Mic concentric wave ripples */
+@keyframes mic-ripple {
+  0% { transform: scale(0.9); opacity: 0.8; }
+  50% { transform: scale(1.4); opacity: 0.25; }
+  100% { transform: scale(1.9); opacity: 0; }
+}
+
+.learnos-landing .mic-ripple-1 {
+  animation: mic-ripple 2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.learnos-landing .mic-ripple-2 {
+  animation: mic-ripple 2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite 0.8s;
+}
+
+/* Radar Ping Animation */
+@keyframes radar-pulse {
+  0% { transform: scale(1); opacity: 0.9; }
+  70% { transform: scale(2.4); opacity: 0; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+
+.learnos-landing .radar-ring {
+  animation: radar-pulse 2s cubic-bezier(0, 0.2, 0.8, 1) infinite;
+}
+
+/* Terminal Blinking Cursor */
+@keyframes cursor-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+.learnos-landing .terminal-cursor {
+  animation: cursor-blink 0.9s infinite;
+}
+
+/* Headline Typing Effect */
+@keyframes typing-effect {
+  0%, 15% { width: 0ch; }
+  50%, 80% { width: 11ch; }
+  95%, 100% { width: 0ch; }
+}
+
+.learnos-landing .typing-reimagined {
+  display: inline-block;
+  overflow: hidden;
+  white-space: nowrap;
+  vertical-align: bottom;
+  animation: typing-effect 3.5s steps(11) infinite;
+}
+
+.learnos-landing .typing-caret {
+  display: inline-block;
+  width: 3px;
+  height: 0.88em;
+  margin-left: 4px;
+  vertical-align: baseline;
+  border-radius: 2px;
+  animation: cursor-blink 0.9s infinite;
+}
+
+/* 3D Stack Depth Carousel Styles */
+.learnos-landing .deck-viewport {
+  perspective: 1200px;
+}
+
+.learnos-landing .deck-card {
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 0.55s ease,
+              filter 0.55s ease;
+  will-change: transform, opacity, filter;
+}
+
+.learnos-landing .deck-card.card-active {
+  transform: translate3d(0, 0, 0) scale(1);
+  opacity: 1;
+  filter: blur(0px);
+  z-index: 30;
+  pointer-events: auto;
+}
+
+.learnos-landing .deck-card.card-submerged-1 {
+  transform: translate3d(0, 18px, -45px) scale(0.95);
+  opacity: 0.45;
+  filter: blur(2px);
+  z-index: 20;
+  pointer-events: none;
+}
+
+.learnos-landing .deck-card.card-submerged-2 {
+  transform: translate3d(0, 32px, -90px) scale(0.90);
+  opacity: 0.15;
+  filter: blur(4px);
+  z-index: 10;
+  pointer-events: none;
+}

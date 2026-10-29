@@ -1,15 +1,29 @@
 import json
 import logging
 import os
+import sys
 from datetime import datetime, timezone
-from typing import Literal
+from pathlib import Path
+from typing import Any, Literal
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
-from backend.app.ai.provider import get_ai_provider
-from backend.app.services.video_service import search_youtube_videos
+# Ensure project root and backend folder are in sys.path
+_current_dir = Path(__file__).resolve().parent
+_backend_dir = _current_dir.parent
+_repo_root = _backend_dir.parent
+for _p in [str(_repo_root), str(_backend_dir)]:
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
+
+try:
+    from app.ai.provider import get_ai_provider
+    from app.services.video_service import search_youtube_videos
+except ModuleNotFoundError:
+    from backend.app.ai.provider import get_ai_provider
+    from backend.app.services.video_service import search_youtube_videos
 
 
 # ---------------------------------------------------------
@@ -261,6 +275,32 @@ def ai_status():
         "provider": provider,
         "configured": configured,
         "status": "ready" if configured else "configuration_required",
+    }
+
+
+@app.get("/api/auth/status", tags=["Auth"])
+def auth_status():
+    """
+    Report backend authentication status and provider configuration.
+    """
+    supabase_url = os.getenv("SUPABASE_URL", "").strip()
+    supabase_key = os.getenv("SUPABASE_ANON_KEY", "").strip()
+    configured = bool(
+        supabase_url
+        and supabase_key
+        and supabase_url.startswith("https://")
+        and "your-project" not in supabase_url
+    )
+
+    return {
+        "provider": "supabase",
+        "configured": configured,
+        "mode": "live" if configured else "demo",
+        "features": {
+            "google_oauth": True,
+            "email_signup": True,
+            "demo_fallback": True,
+        },
     }
 
 
@@ -977,4 +1017,4 @@ Return ONLY valid JSON matching this exact structure:
             ],
         )
 
-
+

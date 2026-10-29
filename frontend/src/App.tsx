@@ -7,6 +7,7 @@ import {
   Clock,
   Code2,
   GraduationCap,
+  Home,
   Languages,
   LayoutDashboard,
   Lightbulb,
@@ -49,9 +50,15 @@ import {
 import { SyllabusPage } from "./pages/SyllabusPage";
 import { CareerRoadmapPage } from "./pages/CareerRoadmapPage";
 import { AITutorPage } from "./pages/AITutorPage";
+import { LandingPage } from "./pages/LandingPage";
+import { WaveThemeTransition } from "./components/WaveThemeTransition";
+import { AuthModal } from "./components/AuthModal";
+import { UserAccountDropdown } from "./components/UserAccountDropdown";
+import { useAuth } from "./context/AuthContext";
 import "./App.css";
 
 type Page =
+  | "Landing"
   | "Overview"
   | "My Syllabus"
   | "AI Tutor"
@@ -135,15 +142,42 @@ function App() {
   const [dark, setDark] = useState(() => {
     try {
       const saved = localStorage.getItem("learnos-theme");
-      return saved
+      const isDark = saved
         ? saved === "dark"
         : window.matchMedia("(prefers-color-scheme: dark)").matches;
+      if (isDark) {
+        document.documentElement.classList.add("dark");
+      } else {
+        document.documentElement.classList.remove("dark");
+      }
+      return isDark;
     } catch {
-      return false;
+      document.documentElement.classList.add("dark");
+      return true;
     }
   });
 
-  const [page, setPage] = useState<Page>("Overview");
+  const [waveActive, setWaveActive] = useState(false);
+  const [waveOrigin, setWaveOrigin] = useState<{ x: number; y: number } | null>(null);
+  const [pendingDark, setPendingDark] = useState(dark);
+
+  const handleToggleTheme = (e?: React.MouseEvent) => {
+    if (e && typeof e.clientX === "number" && typeof e.clientY === "number") {
+      setWaveOrigin({ x: e.clientX, y: e.clientY });
+    } else {
+      setWaveOrigin(null);
+    }
+    const nextDark = !dark;
+    setPendingDark(nextDark);
+    setWaveActive(true);
+    // Switch the underlying DOM theme while the wave is expanding and submerging the screen
+    window.setTimeout(() => {
+      setDark(nextDark);
+    }, 240);
+  };
+
+  const { user } = useAuth();
+  const [page, setPage] = useState<Page>("Landing");
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -218,6 +252,11 @@ function App() {
       localStorage.setItem("learnos-theme", dark ? "dark" : "light");
     } catch {
       // Theme persistence is optional.
+    }
+    if (dark) {
+      document.documentElement.classList.add("dark");
+    } else {
+      document.documentElement.classList.remove("dark");
     }
   }, [dark]);
 
@@ -505,6 +544,7 @@ function App() {
     destination: Page
   ) {
     const headingByPage: Record<Page, string> = {
+      Landing: "Welcome to LearnOS.",
       Overview: "",
       "My Syllabus": "Your studies, organised.",
       "AI Tutor": "Make difficult concepts clearer.",
@@ -1152,6 +1192,25 @@ function App() {
     );
   }
 
+  if (page === "Landing") {
+    return (
+      <>
+        <LandingPage
+          dark={dark}
+          onToggleTheme={handleToggleTheme}
+          onNavigate={(next) => navigateTo(next)}
+        />
+        <WaveThemeTransition
+          active={waveActive}
+          toDark={pendingDark}
+          origin={waveOrigin}
+          onComplete={() => setWaveActive(false)}
+        />
+        <AuthModal />
+      </>
+    );
+  }
+
   return (
     <div className={`app ${dark ? "dark" : ""} ${collapsed ? "sidebar-collapsed" : ""}`}>
       {mobileOpen && (
@@ -1169,8 +1228,9 @@ function App() {
       >
         <button
           className="brand brand-button"
-          onClick={() => navigateTo("Overview")}
-          aria-label="LearnOS home"
+          onClick={() => navigateTo("Landing")}
+          aria-label="LearnOS landing page"
+          title="Back to Landing Page"
         >
           <span className="brand-logo">
             <img src={logo} alt="" />
@@ -1242,14 +1302,7 @@ function App() {
             </button>
           </div>
 
-          <div className="user-profile">
-            <div className="avatar">S</div>
-            <div className="user-info">
-              <strong>Student account</strong>
-              <small>LearnOS learner</small>
-            </div>
-            <span className="online-indicator" title="Workspace active" />
-          </div>
+          <UserAccountDropdown collapsed={collapsed} />
         </div>
       </aside>
 
@@ -1284,17 +1337,43 @@ function App() {
           </div>
 
           <div className="topbar-actions">
+            <button
+              className="landing-nav-btn"
+              onClick={() => navigateTo("Landing")}
+              title="Return to Landing Page"
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "6px",
+                fontSize: "12px",
+                fontWeight: 600,
+                padding: "6px 12px",
+                borderRadius: "8px",
+                border: "1px solid var(--border)",
+                background: "var(--surface)",
+                color: "var(--text)",
+                cursor: "pointer",
+                transition: "all 0.2s ease",
+              }}
+            >
+              <Home size={15} />
+              <span>Landing Page</span>
+            </button>
             <div className="connection-status">
               <span className="online-indicator" />
               <span>Workspace active</span>
             </div>
             <button
               className="icon-button theme-toggle"
-              onClick={() => setDark((value) => !value)}
-              aria-label={`Switch to ${dark ? "light" : "dark"} mode`}
-              title={`Switch to ${dark ? "light" : "dark"} mode`}
+              onClick={(e) => handleToggleTheme(e)}
+              aria-label={dark ? "Switch to Light Mode" : "Switch to Dark Mode"}
+              title={dark ? "Switch to Light Mode (Sun)" : "Switch to Dark Mode (Moon)"}
             >
-              {dark ? <Moon size={18} /> : <Sun size={18} />}
+              {dark ? (
+                <Moon size={18} className="theme-icon-animated moon-icon" />
+              ) : (
+                <Sun size={18} className="theme-icon-animated sun-icon" />
+              )}
             </button>
           </div>
         </header>
@@ -1308,7 +1387,7 @@ function App() {
                     <span className="online-indicator" />
                     YOUR LEARNING WORKSPACE
                   </p>
-                  <h1>Good afternoon, learner.</h1>
+                  <h1>Good afternoon, {user?.name ? user.name.split(" ")[0] : "learner"}.</h1>
                   <p className="muted">
                     What would you like to make progress on today?
                   </p>
@@ -1504,6 +1583,14 @@ function App() {
           </footer>
         </div>
       </main>
+
+      <WaveThemeTransition
+        active={waveActive}
+        toDark={pendingDark}
+        origin={waveOrigin}
+        onComplete={() => setWaveActive(false)}
+      />
+      <AuthModal />
     </div>
   );
 }

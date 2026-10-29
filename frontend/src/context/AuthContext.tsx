@@ -1,0 +1,138 @@
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import type { AuthUser } from "../types/auth";
+import {
+  getCurrentUser,
+  isSupabaseConfigured,
+  signInWithEmail,
+  signInWithGoogle,
+  signOut,
+  signUpWithEmail,
+  subscribeToAuthChanges,
+} from "../lib/supabase";
+
+interface AuthContextType {
+  user: AuthUser | null;
+  loading: boolean;
+  isSupabaseConfigured: boolean;
+  signInWithGoogle: () => Promise<{ error?: string }>;
+  signUpWithEmail: (
+    email: string,
+    password: string,
+    name: string
+  ) => Promise<{ user?: AuthUser; error?: string }>;
+  signInWithEmail: (
+    email: string,
+    password: string
+  ) => Promise<{ user?: AuthUser; error?: string }>;
+  logout: () => Promise<void>;
+  isAuthModalOpen: boolean;
+  authModalMode: "signin" | "signup";
+  openAuthModal: (mode?: "signin" | "signup") => void;
+  closeAuthModal: () => void;
+}
+
+const AuthContext = createContext<AuthContextType | undefined>(undefined);
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [user, setUser] = useState<AuthUser | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [authModalMode, setAuthModalMode] = useState<"signin" | "signup">("signin");
+
+  useEffect(() => {
+    let mounted = true;
+
+    // Load initial user
+    getCurrentUser().then((currentUser) => {
+      if (mounted) {
+        setUser(currentUser);
+        setLoading(false);
+      }
+    });
+
+    // Listen to auth changes
+    const unsubscribe = subscribeToAuthChanges((updatedUser) => {
+      if (mounted) {
+        setUser(updatedUser);
+        setLoading(false);
+        if (updatedUser) {
+          setIsAuthModalOpen(false);
+        }
+      }
+    });
+
+    return () => {
+      mounted = false;
+      unsubscribe();
+    };
+  }, []);
+
+  const handleSignInWithGoogle = async () => {
+    setLoading(true);
+    const result = await signInWithGoogle();
+    setLoading(false);
+    return result;
+  };
+
+  const handleSignUpWithEmail = async (
+    email: string,
+    password: string,
+    name: string
+  ) => {
+    setLoading(true);
+    const result = await signUpWithEmail(email, password, name);
+    setLoading(false);
+    return result;
+  };
+
+  const handleSignInWithEmail = async (email: string, password: string) => {
+    setLoading(true);
+    const result = await signInWithEmail(email, password);
+    setLoading(false);
+    return result;
+  };
+
+  const handleLogout = async () => {
+    setLoading(true);
+    await signOut();
+    setUser(null);
+    setLoading(false);
+  };
+
+  const openAuthModal = (mode: "signin" | "signup" = "signin") => {
+    setAuthModalMode(mode);
+    setIsAuthModalOpen(true);
+  };
+
+  const closeAuthModal = () => {
+    setIsAuthModalOpen(false);
+  };
+
+  return (
+    <AuthContext.Provider
+      value={{
+        user,
+        loading,
+        isSupabaseConfigured,
+        signInWithGoogle: handleSignInWithGoogle,
+        signUpWithEmail: handleSignUpWithEmail,
+        signInWithEmail: handleSignInWithEmail,
+        logout: handleLogout,
+        isAuthModalOpen,
+        authModalMode,
+        openAuthModal,
+        closeAuthModal,
+      }}
+    >
+      {children}
+    </AuthContext.Provider>
+  );
+}
+
+export function useAuth(): AuthContextType {
+  const context = useContext(AuthContext);
+  if (!context) {
+    throw new Error("useAuth must be used within an AuthProvider");
+  }
+  return context;
+}

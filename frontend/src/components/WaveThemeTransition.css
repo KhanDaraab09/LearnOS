@@ -1,0 +1,96 @@
+/* ========================================================
+   WAVE SUBMERGING THEME TRANSITION
+   ======================================================== */
+
+.wave-transition-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 999999;
+  pointer-events: none;
+  overflow: hidden;
+  transition: opacity 0.2s ease-out;
+}
+
+.wave-transition-overlay.fading {
+  opacity: 0;
+}
+
+/* The Expanding Liquid Flood Wave */
+.wave-flood {
+  position: absolute;
+  border-radius: 50%;
+  transform: translate(-50%, -50%) scale(0);
+  will-change: transform, opacity;
+  animation: wave-expand 0.62s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes wave-expand {
+  0% {
+    transform: translate(-50%, -50%) scale(0);
+    opacity: 0.95;
+  }
+  65% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 1;
+  }
+}
+
+/* Submerging to Dark: Deep Midnight Canvas with Cobalt & Lime Edge */
+.wave-flood.to-dark {
+  background: radial-gradient(circle, #030407 75%, #0e121d 100%);
+  box-shadow: 0 0 90px 25px rgba(21, 88, 201, 0.65), 0 0 40px 10px rgba(212, 255, 36, 0.25);
+}
+
+/* Submerging to Light: Crisp Slate Canvas with Sky Blue & Amber Edge */
+.wave-flood.to-light {
+  background: radial-gradient(circle, #f8fafc 75%, #e2e8f0 100%);
+  box-shadow: 0 0 90px 25px rgba(56, 189, 248, 0.6), 0 0 40px 10px rgba(245, 158, 11, 0.25);
+}
+
+/* Concentric Ripple Waves emanating from the button */
+.wave-ripple {
+  position: absolute;
+  border-radius: 50%;
+  transform: translate(-50%, -50%) scale(0);
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.wave-ripple-1 {
+  animation: ripple-pulse 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.02s forwards;
+}
+
+.wave-ripple-2 {
+  animation: ripple-pulse 0.72s cubic-bezier(0.16, 1, 0.3, 1) 0.09s forwards;
+}
+
+.wave-ripple-3 {
+  animation: ripple-pulse 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.16s forwards;
+}
+
+@keyframes ripple-pulse {
+  0% {
+    transform: translate(-50%, -50%) scale(0);
+    opacity: 0.85;
+  }
+  50% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1.35);
+    opacity: 0;
+  }
+}
+
+.wave-transition-overlay.to-dark .wave-ripple {
+  border: 3px solid rgba(21, 88, 201, 0.75);
+  box-shadow: 0 0 35px rgba(21, 88, 201, 0.8), inset 0 0 25px rgba(212, 255, 36, 0.4);
+}
+
+.wave-transition-overlay.to-light .wave-ripple {
+  border: 3px solid rgba(56, 189, 248, 0.8);
+  box-shadow: 0 0 35px rgba(56, 189, 248, 0.8), inset 0 0 25px rgba(245, 158, 11, 0.4);
+}

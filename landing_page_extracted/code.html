@@ -1,0 +1,1499 @@
+<!DOCTYPE html><html class="dark" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>LearnOS — The Next-Gen Cognitive Learning Operating System</title>
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<!-- Material Symbols Outlined -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<!-- Tailwind CSS with custom configuration -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-tertiary-container": "#c0e857",
+            "on-primary": "#002c71",
+            "on-secondary-fixed": "#171e00",
+            "tertiary-fixed-dim": "#aed446",
+            "on-surface-variant": "#c3c6d6",
+            "on-primary-fixed": "#001946",
+            "tertiary-container": "#4f6700",
+            "secondary-fixed-dim": "#afd500",
+            "secondary-fixed": "#d4ff24",
+            "surface": "#121318",
+            "background": "#030407",
+            "secondary-container": "#d4ff24",
+            "error-container": "#93000a",
+            "on-primary-container": "#ccd8ff",
+            "primary": "#b1c5ff",
+            "primary-container": "#1558c9",
+            "outline": "#8d909f",
+            "outline-variant": "#434653",
+            "secondary": "#f4ffc7",
+            "inverse-on-surface": "#2f3035",
+            "surface-tint": "#b1c5ff",
+            "on-secondary": "#2a3500",
+            "on-error-container": "#ffdad6",
+            "tertiary-fixed": "#c9f15f",
+            "primary-fixed-dim": "#b1c5ff",
+            "tertiary": "#aed446",
+            "surface-variant": "#33353a",
+            "on-secondary-fixed-variant": "#3e4c00",
+            "on-tertiary-fixed-variant": "#3a4d00",
+            "on-error": "#690005",
+            "surface-bright": "#38393e",
+            "surface-container-high": "#282a2f",
+            "error": "#ffb4ab",
+            "on-background": "#e2e2e9",
+            "on-tertiary": "#273500",
+            "primary-fixed": "#dae2ff",
+            "inverse-surface": "#e2e2e9",
+            "inverse-primary": "#1458c9",
+            "on-secondary-container": "#556800",
+            "surface-container-lowest": "#0c0e13",
+            "surface-container": "#1e1f24",
+            "surface-dim": "#121318",
+            "on-primary-fixed-variant": "#00419f",
+            "surface-container-highest": "#33353a",
+            "on-tertiary-fixed": "#151f00",
+            "on-surface": "#e2e2e9",
+            "surface-container-low": "#1a1b20"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "fontFamily": {
+            "headline-lg": ["Space Grotesk", "sans-serif"],
+            "headline-md": ["Space Grotesk", "sans-serif"],
+            "display-hero": ["Space Grotesk", "sans-serif"],
+            "body-lg": ["Inter", "sans-serif"],
+            "display-hero-mobile": ["Space Grotesk", "sans-serif"],
+            "label-code": ["JetBrains Mono", "monospace"],
+            "headline-lg-mobile": ["Space Grotesk", "sans-serif"],
+            "body-sm": ["Inter", "sans-serif"],
+            "body-md": ["Inter", "sans-serif"],
+            "headline-sm": ["Space Grotesk", "sans-serif"],
+            "label-tag": ["JetBrains Mono", "monospace"]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    /* Immediate display assurance */
+    html {
+      transition: background-color 0.25s ease, color 0.25s ease;
+      scroll-behavior: smooth;
+    }
+    html.dark {
+      background-color: #030407;
+      color: #f8fafc;
+    }
+    html:not(.dark) {
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    body {
+      opacity: 1 !important;
+      visibility: visible !important;
+      display: block !important;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      display: inline-block;
+      vertical-align: middle;
+      line-height: 1;
+    }
+
+    /* Glass Panels with guaranteed visibility */
+    .dark .glass-panel {
+      background: rgba(14, 18, 27, 0.82);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.6);
+    }
+    .dark .glass-panel-hover {
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .dark .glass-panel-hover:hover {
+      border-color: rgba(21, 88, 201, 0.55);
+      box-shadow: 0 16px 36px -6px rgba(21, 88, 201, 0.35), 0 0 20px rgba(212, 255, 36, 0.12);
+      transform: translateY(-3px);
+    }
+    .dark .cobalt-glow {
+      box-shadow: 0 0 35px -5px rgba(21, 88, 201, 0.45);
+    }
+
+    html:not(.dark) .glass-panel {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06);
+    }
+    html:not(.dark) .glass-panel-hover {
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    html:not(.dark) .glass-panel-hover:hover {
+      border-color: #93c5fd;
+      box-shadow: 0 14px 32px -4px rgba(21, 88, 201, 0.15);
+      transform: translateY(-3px);
+    }
+    html:not(.dark) .cobalt-glow {
+      box-shadow: 0 10px 30px -5px rgba(21, 88, 201, 0.18), 0 0 0 1px rgba(21, 88, 201, 0.2);
+    }
+
+    /* Acid Lime Button (#d4ff24) */
+    .lime-glow-btn {
+      background-color: #d4ff24;
+      color: #030407;
+      font-weight: 700;
+      box-shadow: 0 0 20px rgba(212, 255, 36, 0.4);
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      position: relative;
+      overflow: hidden;
+    }
+    .lime-glow-btn:hover {
+      background-color: #e2ff4f;
+      box-shadow: 0 0 32px rgba(212, 255, 36, 0.7);
+      transform: translateY(-2px);
+    }
+    .lime-glow-btn:active {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    /* Ambient Pulsing Animations */
+    @keyframes ambient-drift-1 {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(30px, 20px) scale(1.08); }
+    }
+    @keyframes ambient-drift-2 {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(-25px, -20px) scale(1.06); }
+    }
+    .animate-ambient-1 { animation: ambient-drift-1 12s ease-in-out infinite; }
+    .animate-ambient-2 { animation: ambient-drift-2 15s ease-in-out infinite; }
+
+    /* Animated Soundwave EQ Visualizer */
+    @keyframes wave-bounce {
+      0%, 100% { height: 6px; }
+      50% { height: 42px; }
+    }
+    .eq-bar {
+      animation: wave-bounce 1.2s ease-in-out infinite;
+      transform-origin: bottom;
+    }
+    .eq-bar:nth-child(1) { animation-delay: 0.05s; animation-duration: 0.9s; }
+    .eq-bar:nth-child(2) { animation-delay: 0.3s; animation-duration: 1.4s; }
+    .eq-bar:nth-child(3) { animation-delay: 0.15s; animation-duration: 1.1s; }
+    .eq-bar:nth-child(4) { animation-delay: 0.45s; animation-duration: 1.3s; }
+    .eq-bar:nth-child(5) { animation-delay: 0.25s; animation-duration: 0.85s; }
+    .eq-bar:nth-child(6) { animation-delay: 0.5s; animation-duration: 1.15s; }
+    .eq-bar:nth-child(7) { animation-delay: 0.1s; animation-duration: 1.35s; }
+    .eq-bar:nth-child(8) { animation-delay: 0.35s; animation-duration: 1.05s; }
+    .eq-bar:nth-child(9) { animation-delay: 0.6s; animation-duration: 1.25s; }
+    .eq-bar:nth-child(10) { animation-delay: 0.2s; animation-duration: 0.95s; }
+    .eq-bar:nth-child(11) { animation-delay: 0.4s; animation-duration: 1.2s; }
+    .eq-bar:nth-child(12) { animation-delay: 0.18s; animation-duration: 1.4s; }
+
+    /* Hero Voice Mic concentric wave ripples */
+    @keyframes mic-ripple {
+      0% { transform: scale(0.9); opacity: 0.8; }
+      50% { transform: scale(1.4); opacity: 0.25; }
+      100% { transform: scale(1.9); opacity: 0; }
+    }
+    .mic-ripple-1 {
+      animation: mic-ripple 2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+    }
+    .mic-ripple-2 {
+      animation: mic-ripple 2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite 0.8s;
+    }
+
+    /* Radar Ping Animation */
+    @keyframes radar-pulse {
+      0% { transform: scale(1); opacity: 0.9; }
+      70% { transform: scale(2.4); opacity: 0; }
+      100% { transform: scale(2.4); opacity: 0; }
+    }
+    .radar-ring {
+      animation: radar-pulse 2s cubic-bezier(0, 0.2, 0.8, 1) infinite;
+    }
+
+    /* Terminal Blinking Cursor */
+    @keyframes cursor-blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+    .terminal-cursor {
+      animation: cursor-blink 0.9s infinite;
+    }
+
+    /* 3D Stack Depth Carousel Styles */
+    .deck-viewport {
+      perspective: 1200px;
+    }
+    .deck-card {
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 0.55s ease,
+                  filter 0.55s ease;
+      will-change: transform, opacity, filter;
+    }
+    .deck-card.card-active {
+      transform: translate3d(0, 0, 0) scale(1);
+      opacity: 1;
+      filter: blur(0px);
+      z-index: 30;
+      pointer-events: auto;
+    }
+    .deck-card.card-submerged-1 {
+      transform: translate3d(0, 18px, -45px) scale(0.95);
+      opacity: 0.45;
+      filter: blur(2px);
+      z-index: 20;
+      pointer-events: none;
+    }
+    .deck-card.card-submerged-2 {
+      transform: translate3d(0, 32px, -90px) scale(0.90);
+      opacity: 0.15;
+      filter: blur(4px);
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    /* Fallback safe visibility for reveal items */
+    .reveal-item {
+      opacity: 1 !important;
+      transform: none !important;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 dark:bg-background text-slate-900 dark:text-slate-100 antialiased selection:bg-secondary-fixed selection:text-slate-950 transition-colors duration-200">
+<!-- Ambient Atmospheric Glows -->
+<div class="fixed inset-0 pointer-events-none z-0 overflow-hidden"><div class="absolute -top-32 left-1/4 w-[500px] h-[500px] bg-blue-400 dark:bg-primary-container rounded-full blur-[160px] opacity-25 dark:opacity-30 animate-ambient-1"></div><div class="absolute top-[700px] -right-32 w-[480px] h-[480px] bg-lime-300 dark:bg-secondary-fixed rounded-full blur-[180px] opacity-20 dark:opacity-20 animate-ambient-2"></div><div class="absolute top-[1600px] -left-20 w-[520px] h-[520px] bg-blue-400 dark:bg-primary-container rounded-full blur-[190px] opacity-20 dark:opacity-20 animate-ambient-1"></div><div class="absolute bottom-20 left-1/3 w-[520px] h-[520px] bg-lime-300 dark:bg-secondary-fixed rounded-full blur-[190px] opacity-25 dark:opacity-20 animate-ambient-2"></div><div class="absolute inset-0 bg-gradient-to-b from-blue-50/40 via-transparent to-lime-50/30 dark:from-primary-container/10 dark:via-transparent dark:to-secondary-fixed/5 pointer-events-none"></div></div>
+<!-- Header / Navigation Bar -->
+<header class="top-0 sticky z-50 bg-white/90 dark:bg-surface/90 backdrop-blur-md border-b border-slate-200 dark:border-outline-variant/30 shadow-sm transition-colors duration-200">
+<div class="flex justify-between items-center w-full px-6 md:px-12 max-w-7xl mx-auto h-16">
+<!-- Brand Logo Anchor with https://lh3.googleusercontent.com/aida-public/AB6AXuBEIqZIVuVcsbF-NNk9UF3Q5uYupBWUo0Az4NdhB7zARmTvuDj4hHVfwCfNR5k6ICSJdLLdvM_igG3Kagif5AH60HVfEJmiY8sXnzWa8oIMkw_EEOqAyfAeCDCTqV5PF7lrPNPha-9G9a4hwOMWunm5WACX5NlG_oCsno62NYv6UAJdmj29IOpD7JCb1c6ieWB5uiVYtPYTxjf72OJ-b-ogasckRsPZZWsj7dFazDmtqFtPBJCoRdNc -->
+<a class="flex items-center gap-3 group" href="#">
+<div class="relative w-10 h-10 flex items-center justify-center rounded-xl border-slate-700/60 p-1 shadow-md group-hover:scale-105 transition-transform duration-300">
+<img alt="LearnOS Logo" class="w-8 h-8 object-contain drop-shadow" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA8aGcHWH1dNCAdt-3_oIdedgFTbOE7Cw3KSeTIBPPVKtPfqPchAB3VY1I09cjxMk75ckOOw-QwQuDbCh1mhciNg5Clo8iDgPbBJ81Rg_jULygLDyI9kEIROXhZeMdvdozqZockw5JPa7wMjcd5NATu6qWt3FJr8l7CikbAnJ6PJscZAds3HPJWFzae9fCmJpwUiU4wpPMru_1_O0-cRCps0KObPy-6RFMTtrUKzzCBn27PoTpkhbG1fPsUZ6CjeQ1tqAFHNO-kiLp8pg">
+</div>
+<span class="text-xl font-bold font-['Space_Grotesk'] text-slate-950 dark:text-white tracking-tight group-hover:text-blue-500 dark:group-hover:text-primary transition-colors">LearnOS</span>
+</a>
+<!-- Desktop Navigation Links -->
+<nav class="hidden md:flex items-center gap-8">
+<a class="text-blue-600 dark:text-primary font-medium font-mono text-xs border-b-2 border-blue-600 dark:border-primary pb-0.5" href="#features">Features</a>
+<a class="text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white font-mono text-xs transition-colors flex items-center gap-1.5" href="#interviewiq">
+<span class="">InterviewIQ</span>
+<span class="relative flex h-2 w-2">
+<span class="radar-ring absolute inline-flex h-full w-full rounded-full bg-lime-400 opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2 w-2 bg-lime-500 dark:bg-secondary-fixed"></span>
+</span>
+</a>
+<a class="text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white font-mono text-xs transition-colors" href="#for-students">AI Tutor</a>
+
+<a class="text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white font-mono text-xs transition-colors" href="#faq">FAQ</a>
+</nav>
+<!-- Trailing Action Controls -->
+<div class="flex items-center gap-3">
+<!-- Light / Dark Theme Toggle Button -->
+<button aria-label="Toggle Light / Dark Mode" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-outline-variant/40 bg-slate-100 hover:bg-slate-200 dark:bg-surface-container-high/60 dark:hover:bg-surface-container-high text-slate-700 dark:text-slate-200 transition-all active:scale-95 text-xs font-mono" id="theme-toggle" onclick="toggleTheme()" title="Switch Theme">
+<span class="material-symbols-outlined text-[18px] text-amber-500 dark:hidden" data-icon="light_mode">light_mode</span>
+<span class="material-symbols-outlined text-[18px] text-blue-300 hidden dark:inline-block" data-icon="dark_mode">dark_mode</span>
+<span class="font-semibold text-[11px]" id="theme-label">Dark</span>
+</button>
+
+<a class="lime-glow-btn font-mono text-xs font-bold px-4 py-2 rounded-lg flex items-center gap-2 active:scale-95" href="#deploy">
+<span class="material-symbols-outlined text-[18px]" data-icon="bolt">bolt</span>
+<span class="">Get Started Free</span>
+</a>
+</div>
+</div>
+</header>
+<main class="relative z-10">
+<!-- HERO SECTION -->
+<section class="relative pt-14 pb-20 md:pt-20 md:pb-28 px-6 md:px-12 max-w-7xl mx-auto">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+<!-- Left Column: Value Proposition & CTAs -->
+<div class="lg:col-span-6 flex flex-col items-start space-y-6">
+<!-- Next-Gen Pill Badge -->
+<div class="inline-flex items-center gap-2 px-3 py-1 rounded-full glass-panel border border-slate-200 dark:border-outline-variant/40 shadow-sm">
+<span class="relative flex h-2 w-2">
+<span class="radar-ring absolute inline-flex h-full w-full rounded-full bg-lime-400 opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2 w-2 bg-lime-500 dark:bg-secondary-fixed"></span>
+</span>
+<span class="font-mono text-[11px] font-bold text-lime-700 dark:text-secondary-fixed tracking-wide uppercase">⚡ Next-Gen AI Learning Workspace</span>
+</div>
+<!-- Main Headline -->
+<h1 class="text-4xl md:text-6xl font-bold font-['Space_Grotesk'] text-slate-950 dark:text-white tracking-tight leading-tight">
+          Your Learning.<br>
+<span class="inline-flex items-center"><span class="bg-gradient-to-r from-blue-600 via-blue-400 to-lime-500 dark:from-primary-fixed dark:via-primary dark:to-secondary-fixed bg-clip-text text-transparent inline-block overflow-hidden whitespace-nowrap align-bottom" style="width: 11ch; animation-duration: 3.5s; animation-timing-function: steps(11); animation-iteration-count: infinite; animation-direction: normal; animation-fill-mode: none; animation-play-state: running; animation-name: typing-effect; animation-timeline: auto; animation-range: normal;">Reimagined.</span><span class="inline-block w-[3px] h-[0.88em] bg-lime-500 dark:bg-secondary-fixed ml-1 align-baseline rounded-sm" style="animation: caret-blink 0.9s infinite;"></span><style>@keyframes typing-effect { 0%, 15% { width: 0ch; } 50%, 80% { width: 11ch; } 95%, 100% { width: 0ch; } } @keyframes caret-blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }</style></span>
+</h1>
+<!-- Subtitle -->
+<p class="text-base md:text-lg text-slate-600 dark:text-slate-300 max-w-xl leading-relaxed">
+          Meet your personal AI-powered learning workspace. Master difficult concepts, organize your studies, practice real-time interviews, and build your engineering career—all unified into a single cognitive operating system.
+        </p>
+<!-- CTAs -->
+<div class="flex flex-wrap items-center gap-4 pt-2 w-full sm:w-auto">
+<a class="lime-glow-btn font-mono text-xs font-bold px-6 py-3.5 rounded-lg flex items-center gap-2.5 shadow-lg active:scale-95" href="#deploy">
+<span class="material-symbols-outlined text-[20px]" data-icon="bolt">bolt</span>
+<span class="">Deploy LearnOS Workspace</span>
+</a>
+<a class="glass-panel text-slate-800 dark:text-slate-200 hover:text-blue-600 dark:hover:text-primary hover:border-blue-400 dark:hover:border-primary-container/80 transition-all font-mono text-xs font-semibold px-6 py-3.5 rounded-lg flex items-center gap-2" href="#features">
+<span class="material-symbols-outlined text-[20px]" data-icon="explore">explore</span>
+<span class="">Explore Features</span>
+</a>
+</div>
+<!-- Metric Strip -->
+
+</div>
+<!-- Right Column: Dynamic Cycling Showcase / 3D Submerged Deck -->
+<div class="lg:col-span-6">
+<div class="relative rounded-2xl glass-panel border border-blue-400/40 dark:border-primary/40 shadow-2xl cobalt-glow overflow-hidden bg-white/95 dark:bg-surface-container-lowest/95 backdrop-blur-xl border-lime-500/30">
+<!-- Window Header -->
+<div class="flex items-center justify-between px-4 py-3 border-b border-slate-200 dark:border-outline-variant/30 bg-slate-100/80 dark:bg-surface-container-high/50">
+<div class="flex items-center gap-3">
+<div class="flex items-center gap-1.5">
+<span class="w-3 h-3 rounded-full bg-rose-500 inline-block"></span>
+<span class="w-3 h-3 rounded-full bg-amber-400 inline-block"></span>
+<span class="w-3 h-3 rounded-full bg-lime-500 inline-block"></span>
+</div>
+<span class="font-mono text-[11px] font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1.5 pl-1">
+<span class="material-symbols-outlined text-[15px] text-blue-600 dark:text-primary animate-pulse" data-icon="terminal">terminal</span>
+                LearnOS Core //&nbsp;<br></span>
+</div>
+<div class="flex items-center gap-2">
+<span class="font-mono text-[10px] px-2 py-0.5 rounded-full bg-lime-500/15 dark:bg-secondary-fixed/15 border border-lime-600/30 dark:border-secondary-fixed/40 text-lime-700 dark:text-secondary-fixed font-bold flex items-center gap-1.5">
+<span class="relative flex h-1.5 w-1.5">
+<span class="radar-ring absolute inline-flex h-full w-full rounded-full bg-lime-400 opacity-75"></span>
+<span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-lime-500 dark:bg-secondary-fixed"></span>
+</span><br></span>
+</div>
+</div>
+<!-- Interactive Navigation Tabs -->
+<div class="flex items-center justify-between px-3 md:px-4 py-2 border-b border-slate-200/80 dark:border-outline-variant/20 bg-slate-50 dark:bg-surface-container-lowest/80 text-[11px] font-mono gap-1.5 overflow-x-auto">
+<div class="flex items-center gap-1.5 shrink-0" id="deck-tabs">
+<button class="deck-nav-btn px-2.5 py-1 rounded transition-all flex items-center gap-1 font-semibold text-[11px] bg-blue-100 dark:bg-primary-container/40 text-blue-700 dark:text-primary-fixed border border-blue-200 dark:border-primary/40 shadow-sm" data-tab="0" onclick="setDeckIndex(0)" style="animation-delay: 66ms;">
+<span class="material-symbols-outlined text-[14px]">graphic_eq</span> 01 Voice Sparring
+</button>
+<button class="deck-nav-btn px-2.5 py-1 rounded transition-all flex items-center gap-1 font-medium text-[11px] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white border border-transparent" data-tab="1" onclick="setDeckIndex(1)" style="animation-delay: 66ms;">
+<span class="material-symbols-outlined text-[14px]">auto_stories</span> 02 AI Syllabus
+</button>
+<button class="deck-nav-btn px-2.5 py-1 rounded transition-all flex items-center gap-1 font-medium text-[11px] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white border border-transparent" data-tab="2" onclick="setDeckIndex(2)" style="animation-delay: 66ms;"><span class="material-symbols-outlined text-[14px]">monitoring</span> 03 Progress Dashboard</button>
+</div>
+<div class="hidden sm:flex items-center gap-1 text-slate-500 dark:text-outline text-[10px] shrink-0 font-mono">
+<button class="p-1 rounded hover:bg-slate-200 dark:hover:bg-surface-container-high transition-colors text-slate-600 dark:text-slate-300" onclick="prevDeckCard()" title="Previous Card">
+<span class="material-symbols-outlined text-[14px]">chevron_left</span>
+</button>
+<span class="px-1 text-slate-700 dark:text-slate-300 font-semibold" id="deck-indicator">1 / 3</span>
+<button class="p-1 rounded hover:bg-slate-200 dark:hover:bg-surface-container-high transition-colors text-slate-600 dark:text-slate-300" onclick="nextDeckCard()" title="Next Card">
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+</button>
+</div>
+</div>
+<!-- 3D Card Stack Container -->
+<div class="deck-viewport relative p-4 md:p-5 min-h-[465px] md:min-h-[445px] overflow-hidden" id="hero-deck-container">
+<!-- CARD 1: Voice Sparring & AI Audio Assistant -->
+<div class="deck-card absolute inset-x-4 md:inset-x-5 top-4 md:top-5 rounded-xl bg-white dark:bg-surface-container-lowest border border-lime-500/40 dark:border-secondary-fixed/35 p-4 md:p-5 shadow-xl flex flex-col justify-between card-active" id="card-0">
+<div class="space-y-3.5">
+<!-- Card Sub-header -->
+<div class="flex items-center justify-between pb-2.5 border-b border-slate-200 dark:border-outline-variant/30">
+<div class="flex items-center gap-2.5">
+<div class="relative w-9 h-9 rounded-lg bg-lime-500/15 dark:bg-secondary-fixed/15 border border-lime-500/40 flex items-center justify-center text-lime-600 dark:text-secondary-fixed">
+<span class="material-ripple mic-ripple-1 absolute inset-0 rounded-lg bg-lime-400/25"></span>
+<span class="material-ripple mic-ripple-2 absolute inset-0 rounded-lg bg-lime-400/20"></span>
+<span class="material-symbols-outlined text-[20px] relative z-10" data-icon="mic">mic</span>
+</div>
+<div>
+<div class="text-xs font-bold text-slate-900 dark:text-white font-['Space_Grotesk'] flex items-center gap-1.5">
+            InterviewIQ Voice Sparring
+            <span class="text-[9px] font-mono px-1.5 py-0.2 rounded bg-lime-500/20 text-lime-700 dark:text-secondary-fixed font-bold">FLAGSHIP AUDIO</span>
+</div>
+<div class="text-[10px] font-mono text-slate-500 dark:text-slate-400">Low-latency duplex voice sparring session</div>
+</div>
+</div>
+<span class="font-mono text-[10px] px-2 py-0.5 rounded bg-blue-100 dark:bg-primary-container/40 text-blue-700 dark:text-primary-fixed border border-blue-200 dark:border-primary/30 font-semibold flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse"></span> &lt;180ms latency
+      </span>
+</div>
+<!-- Active Speech Bubble -->
+<div class="p-3 rounded-lg bg-blue-50/70 dark:bg-surface-container-high/30 border border-blue-200 dark:border-primary/25 space-y-1">
+<div class="flex items-center justify-between text-[10px] font-mono text-blue-600 dark:text-primary font-semibold">
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-[13px]">smart_toy</span> Senior Staff Distributed Systems Interviewer</span>
+<span class="text-slate-400">Live Audio Transcribe</span>
+</div>
+<p class="text-xs text-slate-900 dark:text-slate-200 font-medium leading-relaxed">
+        "Simulating Senior Staff Distributed Systems interview: Explain Raft consensus partition tolerances."
+      </p>
+</div>
+<!-- Animated Equalizer & Waveform Studio -->
+<div class="p-3.5 rounded-lg bg-slate-900 dark:bg-surface-container-lowest text-slate-100 border border-slate-800 dark:border-outline-variant/30 space-y-2">
+<div class="flex items-center justify-between text-[10px] font-mono pb-1 border-b border-slate-800">
+<span class="text-lime-400 dark:text-secondary-fixed flex items-center gap-1.5 font-semibold">
+<span class="w-2 h-2 rounded-full bg-lime-400 animate-ping"></span>
+          Neural Vocoder: Active 48kHz Stream
+        </span>
+<span class="text-slate-400">Jitter: &lt;3ms // SNR: 46dB</span>
+</div>
+<div class="flex items-end justify-center gap-1.5 h-14 w-full py-1">
+<div class="eq-bar w-1.5 rounded-full bg-lime-400"></div>
+<div class="eq-bar w-1.5 rounded-full bg-lime-400"></div>
+<div class="eq-bar w-1.5 rounded-full bg-sky-400"></div>
+<div class="eq-bar w-1.5 rounded-full bg-blue-500"></div>
+<div class="eq-bar w-1.5 rounded-full bg-lime-400"></div>
+<div class="eq-bar w-1.5 rounded-full bg-lime-300"></div>
+<div class="eq-bar w-1.5 rounded-full bg-lime-400"></div>
+<div class="eq-bar w-1.5 rounded-full bg-sky-400"></div>
+<div class="eq-bar w-1.5 rounded-full bg-blue-400"></div>
+<div class="eq-bar w-1.5 rounded-full bg-lime-400"></div>
+<div class="eq-bar w-1.5 rounded-full bg-lime-500"></div>
+<div class="eq-bar w-1.5 rounded-full bg-sky-300"></div>
+</div>
+</div>
+</div>
+<!-- Telemetry Score Chips -->
+<div class="pt-3 border-t border-slate-200 dark:border-outline-variant/20 flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono">
+<div class="flex flex-wrap gap-1.5">
+<span class="px-2 py-0.5 rounded bg-lime-500/15 dark:bg-secondary-fixed/15 text-lime-700 dark:text-secondary-fixed font-bold border border-lime-500/30">
+        Precision: 96%
+      </span>
+<span class="px-2 py-0.5 rounded bg-blue-50 dark:bg-primary-container/30 text-blue-700 dark:text-primary font-medium border border-blue-200 dark:border-primary/20">
+        Pitch Modulated
+      </span>
+<span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-surface-container-high text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-outline-variant/30">
+        Latency: Sub-100ms
+      </span>
+</div>
+<div class="text-lime-600 dark:text-secondary-fixed font-semibold flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-lime-500 animate-pulse"></span> Mic Active
+    </div>
+</div>
+</div>
+<!-- CARD 2: AI Engineering Master Class & Adaptive Syllabus Engine -->
+<div class="deck-card absolute inset-x-4 md:inset-x-5 top-4 md:top-5 rounded-xl bg-white dark:bg-surface-container-lowest border border-blue-400/40 dark:border-primary/40 p-4 md:p-5 shadow-xl flex flex-col justify-between card-submerged-1" id="card-1">
+<div class="space-y-3.5">
+<!-- Header -->
+<div class="flex items-center justify-between pb-2.5 border-b border-slate-200 dark:border-outline-variant/30">
+<div class="flex items-center gap-2.5">
+<div class="w-9 h-9 rounded-lg bg-blue-600/10 dark:bg-primary-container/30 border border-blue-500/30 flex items-center justify-center text-blue-600 dark:text-primary">
+<span class="material-symbols-outlined text-[20px]" data-icon="account_tree">account_tree</span>
+</div>
+<div>
+<div class="text-xs font-bold text-slate-900 dark:text-white font-['Space_Grotesk'] flex items-center gap-1.5">
+            AI Engineering Master Class
+            <span class="text-[9px] font-mono px-1.5 py-0.2 rounded bg-blue-500/20 text-blue-700 dark:text-primary-fixed font-bold">ADAPTIVE TRACK</span>
+</div>
+<div class="text-[10px] font-mono text-slate-500 dark:text-slate-400">Dynamic curriculum compiler &amp; spaced recall engine</div>
+</div>
+</div>
+<span class="font-mono text-lime-700 dark:text-secondary-fixed text-[11px] font-bold px-2 py-0.5 rounded bg-lime-500/15 border border-lime-500/30">
+        82% Mastery
+      </span>
+</div>
+<!-- Animated Progress Bar -->
+<div class="p-3 rounded-lg bg-slate-50 dark:bg-surface-container-high/30 border border-slate-200 dark:border-outline-variant/30 space-y-1.5">
+<div class="flex items-center justify-between text-[11px] font-mono">
+<span class="text-slate-800 dark:text-slate-200 font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-blue-600 dark:text-primary">trending_up</span> Syllabus Velocity
+        </span>
+<span class="text-lime-700 dark:text-secondary-fixed font-bold">+89% Retention vs Baseline</span>
+</div>
+<div class="w-full bg-slate-200 dark:bg-surface-container-high h-2.5 rounded-full overflow-hidden">
+<div class="bg-gradient-to-r from-blue-600 via-indigo-500 to-lime-400 h-full rounded-full w-[82%] relative">
+<span class="absolute right-0 top-0 bottom-0 w-2 bg-white/70 animate-pulse"></span>
+</div>
+</div>
+</div>
+<!-- Structured 4 Module Breakdown -->
+<div class="space-y-1.5 font-mono text-[11px]">
+<div class="p-2 rounded bg-slate-50 dark:bg-surface-container-high/40 border border-slate-200 dark:border-outline-variant/20 flex items-center justify-between">
+<span class="text-slate-800 dark:text-slate-200 font-medium">M1: Foundations &amp; LLM Architecture</span>
+<span class="text-lime-600 dark:text-secondary-fixed text-[10px] font-semibold">Mastered ✓</span>
+</div>
+<div class="p-2 rounded bg-slate-50 dark:bg-surface-container-high/40 border border-slate-200 dark:border-outline-variant/20 flex items-center justify-between">
+<span class="text-slate-800 dark:text-slate-200 font-medium">M2: RAG &amp; Vector DBs</span>
+<span class="text-lime-600 dark:text-secondary-fixed text-[10px] font-semibold">Mastered ✓</span>
+</div>
+<div class="p-2 rounded bg-lime-500/10 dark:bg-secondary-fixed/10 border border-lime-500/40 dark:border-secondary-fixed/40 flex items-center justify-between">
+<span class="text-lime-800 dark:text-secondary-fixed font-semibold flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-lime-500 animate-pulse"></span> M3: Autonomous Agents &amp; Tool Calling
+        </span>
+<span class="text-blue-600 dark:text-primary text-[10px] font-semibold">In Progress ⚡</span>
+</div>
+<div class="p-2 rounded bg-slate-50 dark:bg-surface-container-high/40 border border-slate-200 dark:border-outline-variant/20 flex items-center justify-between">
+<span class="text-slate-600 dark:text-slate-400">M4: Production vLLM &amp; KV Cache</span>
+<span class="text-slate-400 dark:text-outline text-[10px]">Queued</span>
+</div>
+</div>
+</div>
+<!-- Countdown & Metrics -->
+<div class="pt-3 border-t border-slate-200 dark:border-outline-variant/20 flex items-center justify-between text-[10px] font-mono text-slate-600 dark:text-slate-300">
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px] text-amber-500">alarm</span> Exam Countdown: <strong>3d 14h</strong>
+</span>
+<span class="text-blue-600 dark:text-primary font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px]">notification_important</span> Spaced Review: Ready
+    </span>
+</div>
+</div>
+<!-- CARD 3: Socratic Code Compiler & Telemetry Engine -->
+<div class="deck-card absolute inset-x-4 md:inset-x-5 top-4 md:top-5 rounded-xl bg-white dark:bg-surface-container-lowest border border-slate-300 dark:border-outline-variant/40 p-4 md:p-5 shadow-xl flex flex-col justify-between card-submerged-2" id="card-2"><div class="space-y-3">
+  <!-- Header -->
+  <div class="flex items-center justify-between pb-2.5 border-b border-slate-200 dark:border-outline-variant/30">
+    <div class="flex items-center gap-2.5">
+      <div class="w-9 h-9 rounded-lg bg-blue-600/10 dark:bg-primary-container/30 border border-blue-500/30 flex items-center justify-center text-blue-600 dark:text-primary">
+        <span class="material-symbols-outlined text-[20px]">insights</span>
+      </div>
+      <div>
+        <div class="text-xs font-bold text-slate-900 dark:text-white font-['Space_Grotesk'] flex items-center gap-1.5">
+          Cognitive Velocity &amp; Mastery Analytics
+        </div>
+        <div class="text-[10px] font-mono text-slate-500 dark:text-slate-400">Adaptive spaced retention &amp; weekly milestones</div>
+      </div>
+    </div>
+    <span class="font-mono text-lime-700 dark:text-secondary-fixed text-[10px] font-semibold flex items-center gap-1 px-2 py-0.5 rounded bg-lime-500/15 dark:bg-secondary-fixed/15 border border-lime-500/30 dark:border-secondary-fixed/30">
+      <span class="w-1.5 h-1.5 rounded-full bg-lime-500 animate-pulse"></span> Real-Time Sync • 94.8%
+    </span>
+  </div>
+
+  <!-- Visual Charts: Donut Chart + Weekly Velocity Bar Chart -->
+  <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-stretch">
+    <!-- Donut Mastery Breakdown (5 cols) -->
+    <div class="md:col-span-5 p-2.5 rounded-lg bg-slate-50 dark:bg-surface-container-high/30 border border-slate-200 dark:border-outline-variant/30 flex flex-col justify-between">
+      <div class="text-[10px] font-mono text-slate-500 dark:text-slate-400 font-semibold mb-1 flex items-center justify-between">
+        <span class="">Mastery Breakdown</span>
+        <span class="text-blue-600 dark:text-primary font-bold">Active</span>
+      </div>
+      <div class="flex items-center gap-2.5 my-auto">
+        <!-- Circular Donut SVG -->
+        <div class="relative w-16 h-16 shrink-0 flex items-center justify-center">
+          <svg class="w-16 h-16 -rotate-90" viewBox="0 0 36 36">
+            <path class="text-slate-200 dark:text-slate-800" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="4"></path>
+            <!-- Segment 1: LLM Kernels 42% (Lime) -->
+            <path class="text-lime-500 dark:text-secondary-fixed" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-dasharray="42, 100" stroke-linecap="round" stroke-width="4"></path>
+            <!-- Segment 2: System Design 33% (Cobalt Blue) -->
+            <path class="text-blue-600 dark:text-primary" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-dasharray="33, 100" stroke-dashoffset="-42" stroke-linecap="round" stroke-width="4"></path>
+            <!-- Segment 3: Algorithms 25% (Sky Blue) -->
+            <path class="text-sky-400" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-dasharray="25, 100" stroke-dashoffset="-75" stroke-linecap="round" stroke-width="4"></path>
+          </svg>
+          <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+            <span class="text-[11px] font-bold font-mono text-slate-950 dark:text-white leading-none">88%</span>
+            <span class="text-[7px] font-mono text-slate-500 dark:text-slate-400 uppercase leading-none mt-0.5">Total</span>
+          </div>
+        </div>
+        <!-- Legend -->
+        <div class="space-y-1 font-mono text-[9px] min-w-0 flex-1">
+          <div class="flex items-center justify-between text-slate-700 dark:text-slate-300">
+            <span class="flex items-center gap-1 truncate"><span class="w-1.5 h-1.5 rounded-full bg-lime-500 shrink-0"></span> LLM Kernels</span>
+            <span class="font-bold text-lime-700 dark:text-secondary-fixed ml-1">42%</span>
+          </div>
+          <div class="flex items-center justify-between text-slate-700 dark:text-slate-300">
+            <span class="flex items-center gap-1 truncate"><span class="w-1.5 h-1.5 rounded-full bg-blue-600 dark:bg-primary shrink-0"></span> Sys Design</span>
+            <span class="font-bold text-blue-600 dark:text-primary ml-1">33%</span>
+          </div>
+          <div class="flex items-center justify-between text-slate-700 dark:text-slate-300">
+            <span class="flex items-center gap-1 truncate"><span class="w-1.5 h-1.5 rounded-full bg-sky-400 shrink-0"></span> Algorithms</span>
+            <span class="font-bold text-sky-400 ml-1">25%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Weekly Study Velocity Bar Chart (7 cols) -->
+    <div class="md:col-span-7 p-2.5 rounded-lg bg-slate-50 dark:bg-surface-container-high/30 border border-slate-200 dark:border-outline-variant/30 flex flex-col justify-between">
+      <div class="flex items-center justify-between text-[10px] font-mono mb-1">
+        <span class="text-slate-600 dark:text-slate-300 font-semibold flex items-center gap-1">
+          <span class="material-symbols-outlined text-[12px] text-lime-600 dark:text-secondary-fixed">bar_chart</span> Weekly Study Velocity
+        </span>
+        <span class="text-lime-700 dark:text-secondary-fixed font-bold">+3.8 hrs/day</span>
+      </div>
+      <!-- Bar columns Mon - Sun -->
+      <div class="flex items-end justify-between gap-1.5 h-16 pt-2 pb-1 px-1 border-b border-slate-200 dark:border-outline-variant/20">
+        <div class="flex flex-col items-center gap-1 flex-1 h-full justify-end">
+          <div class="w-full bg-blue-500/40 dark:bg-primary/40 rounded-t h-[45%]"></div>
+          <span class="text-[8px] font-mono text-slate-400">M</span>
+        </div>
+        <div class="flex flex-col items-center gap-1 flex-1 h-full justify-end">
+          <div class="w-full bg-blue-600 dark:bg-primary rounded-t h-[65%]"></div>
+          <span class="text-[8px] font-mono text-slate-400">T</span>
+        </div>
+        <div class="flex flex-col items-center gap-1 flex-1 h-full justify-end">
+          <div class="w-full bg-blue-600 dark:bg-primary rounded-t h-[75%]"></div>
+          <span class="text-[8px] font-mono text-slate-400">W</span>
+        </div>
+        <div class="flex flex-col items-center gap-1 flex-1 h-full justify-end">
+          <div class="w-full bg-blue-600 dark:bg-primary rounded-t h-[55%]"></div>
+          <span class="text-[8px] font-mono text-slate-400">T</span>
+        </div>
+        <div class="flex flex-col items-center gap-1 flex-1 h-full justify-end">
+          <div class="w-full bg-lime-400 dark:bg-secondary-fixed rounded-t h-[88%]"></div>
+          <span class="text-[8px] font-mono text-slate-400">F</span>
+        </div>
+        <div class="flex flex-col items-center gap-1 flex-1 h-full justify-end">
+          <div class="w-full bg-lime-500 dark:bg-secondary-fixed rounded-t h-[95%] shadow-sm"></div>
+          <span class="text-[8px] font-mono font-bold text-lime-600 dark:text-secondary-fixed">S</span>
+        </div>
+        <div class="flex flex-col items-center gap-1 flex-1 h-full justify-end">
+          <div class="w-full bg-blue-600 dark:bg-primary rounded-t h-[82%]"></div>
+          <span class="text-[8px] font-mono text-slate-400">S</span>
+        </div>
+      </div>
+      <div class="flex items-center justify-between text-[9px] font-mono text-slate-500 dark:text-slate-400 pt-1">
+        <span class="">Milestone Pace: Optimal</span>
+        <span class="text-lime-700 dark:text-secondary-fixed font-semibold">26.6 hrs logged</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Key Stat Metric Chips -->
+  <div class="p-2 rounded-lg bg-slate-50 dark:bg-surface-container-high/30 border border-slate-200 dark:border-outline-variant/30 text-[10px] font-mono grid grid-cols-3 gap-2 text-center">
+    <div class="p-1.5 rounded bg-white dark:bg-surface-container-lowest border border-slate-200 dark:border-outline-variant/20">
+      <div class="text-slate-500 dark:text-slate-400 text-[9px]">Study Streak</div>
+      <div class="font-bold text-lime-700 dark:text-secondary-fixed text-xs flex items-center justify-center gap-1">
+        <span class="material-symbols-outlined text-[13px] text-amber-500">local_fire_department</span> 19 Days
+      </div>
+    </div>
+    <div class="p-1.5 rounded bg-white dark:bg-surface-container-lowest border border-slate-200 dark:border-outline-variant/20">
+      <div class="text-slate-500 dark:text-slate-400 text-[9px]">Concepts Retained</div>
+      <div class="font-bold text-blue-600 dark:text-primary text-xs flex items-center justify-center gap-1">
+        <span class="material-symbols-outlined text-[13px]">check_circle</span> 142/160
+      </div>
+    </div>
+    <div class="p-1.5 rounded bg-white dark:bg-surface-container-lowest border border-slate-200 dark:border-outline-variant/20">
+      <div class="text-slate-500 dark:text-slate-400 text-[9px]">Avg Recall Speed</div>
+      <div class="font-bold text-slate-900 dark:text-white text-xs flex items-center justify-center gap-1">
+        <span class="material-symbols-outlined text-[13px] text-lime-500">bolt</span> 1.2s
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Interactive Action Buttons -->
+<div class="pt-3 border-t border-slate-200 dark:border-outline-variant/20 flex flex-wrap gap-2">
+  <button class="px-2.5 py-1 rounded bg-lime-500/20 text-lime-800 dark:text-secondary-fixed border border-lime-500/40 font-mono text-[10px] font-semibold flex items-center gap-1 active:scale-95 transition-transform">
+    <span class="material-symbols-outlined text-[12px]">download</span> Export Analytics
+  </button>
+  <button class="px-2.5 py-1 rounded bg-slate-100 dark:bg-surface-container-high text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-outline-variant/30 font-mono text-[10px] flex items-center gap-1 active:scale-95 transition-transform">
+    <span class="material-symbols-outlined text-[12px]">tune</span> Customize Target Metrics
+  </button>
+  <button class="px-2.5 py-1 rounded bg-slate-100 dark:bg-surface-container-high text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-outline-variant/30 font-mono text-[10px] flex items-center gap-1 active:scale-95 transition-transform">
+    <span class="material-symbols-outlined text-[12px]">sync</span> Recalibrate Decay
+  </button>
+</div></div>
+</div>
+<!-- Deck Bottom Indicator Dots -->
+<div class="px-4 py-2 border-t border-slate-200 dark:border-outline-variant/30 bg-slate-100/60 dark:bg-surface-container-high/40 flex items-center justify-between text-[10px] font-mono text-slate-500 dark:text-slate-400">
+<div class="flex items-center gap-1.5" id="deck-dots">
+<button aria-label="Slide 1" class="w-6 h-1.5 rounded-full bg-blue-600 dark:bg-primary transition-all duration-300" data-dot="0" onclick="setDeckIndex(0)" style="animation-delay: 229ms;"></button>
+<button aria-label="Slide 2" class="w-2 h-1.5 rounded-full bg-slate-300 dark:bg-surface-variant transition-all duration-300" data-dot="1" onclick="setDeckIndex(1)" style="animation-delay: 229ms;"></button>
+<button aria-label="Slide 3" class="w-2 h-1.5 rounded-full bg-slate-300 dark:bg-surface-variant transition-all duration-300" data-dot="2" onclick="setDeckIndex(2)" style="animation-delay: 229ms;"></button>
+</div>
+
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- PROBLEM VS SOLUTION COMPARISON -->
+<section class="py-20 px-6 md:px-12 max-w-7xl mx-auto border-t border-slate-200 dark:border-outline-variant/20">
+<div class="text-center max-w-3xl mx-auto mb-16">
+<span class="font-mono text-xs text-lime-700 dark:text-secondary-fixed tracking-widest uppercase font-semibold">WHY STUDYING IS HARD</span>
+<h2 class="text-3xl md:text-4xl font-bold font-['Space_Grotesk'] text-slate-950 dark:text-white mt-2 mb-4">
+        Why Traditional Studying Stops Working
+      </h2>
+<p class="text-base md:text-lg text-slate-600 dark:text-slate-300">
+        Students juggle too many tools at once—switching between tabs, cramming notes, and stressing out during interviews. LearnOS puts everything you need into one connected space.
+      </p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-stretch">
+<!-- Traditional (Before) -->
+<div class="rounded-2xl glass-panel p-8 border border-rose-300 dark:border-error/30 relative flex flex-col justify-between bg-white dark:bg-surface-container-lowest/80 shadow-lg">
+<div>
+<div class="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-outline-variant/20 mb-6">
+<span class="font-mono text-xs text-rose-600 dark:text-error font-bold flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px]" data-icon="cancel">cancel</span>
+              THE MESSY STUDY HABIT
+            </span>
+<span class="font-mono text-[11px] text-slate-400 dark:text-outline font-medium">Without LearnOS</span>
+</div>
+<ul class="space-y-4 text-sm text-slate-600 dark:text-slate-300">
+<li class="flex items-start gap-3">
+<span class="material-symbols-outlined text-rose-500 text-[20px] shrink-0 mt-0.5" data-icon="tab">tab</span>
+<span class=""><strong class="text-slate-900 dark:text-white">42 Open Tabs Everywhere:</strong> Flashcards in one tab, videos in another, and messy notes lost across docs and apps.</span>
+</li>
+<li class="flex items-start gap-3">
+<span class="material-symbols-outlined text-rose-500 text-[20px] shrink-0 mt-0.5" data-icon="hourglass_disabled">hourglass_disabled</span>
+<span class=""><strong class="text-slate-900 dark:text-white">The Illusion of Cramming:</strong> Highlighting notes for hours feels like studying, but 80% is forgotten right after the exam.</span>
+</li>
+<li class="flex items-start gap-3">
+<span class="material-symbols-outlined text-rose-500 text-[20px] shrink-0 mt-0.5" data-icon="sentiment_dissatisfied">sentiment_dissatisfied</span>
+<span class=""><strong class="text-slate-900 dark:text-white">Freezing in Interviews:</strong> Memorizing answers on paper isn't enough when you're asked to explain concepts out loud.</span>
+</li>
+<li class="flex items-start gap-3">
+<span class="material-symbols-outlined text-rose-500 text-[20px] shrink-0 mt-0.5" data-icon="link_off">link_off</span>
+<span class=""><strong class="text-slate-900 dark:text-white">No Clear Path:</strong> School courses don't connect clearly to the actual skills companies test in job interviews.</span>
+</li>
+</ul>
+</div>
+<div class="mt-8 pt-4 border-t border-slate-200 dark:border-outline-variant/20 flex items-center justify-between text-xs text-rose-600 dark:text-error font-medium">
+<span class="">Average retention rate: 21%</span>
+<span class="font-mono">Status: Overwhelmed</span>
+</div>
+</div>
+<!-- The Connected Standard (After) -->
+<div class="rounded-2xl glass-panel p-8 border border-lime-500/50 dark:border-secondary-fixed/40 relative flex flex-col justify-between cobalt-glow bg-white dark:bg-surface-container-lowest/80 shadow-2xl">
+<div class="absolute -top-3 right-6 px-3 py-0.5 rounded-full bg-lime-500 dark:bg-secondary-fixed text-slate-950 font-mono text-[11px] font-bold shadow-sm">
+          THE CONNECTED STANDARD
+        </div>
+<div>
+<div class="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-outline-variant/20 mb-6">
+<span class="font-mono text-xs text-lime-700 dark:text-secondary-fixed font-bold flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px]" data-icon="check_circle">check_circle</span>
+              THE ALL-IN-ONE SYSTEM
+            </span>
+<span class="font-mono text-[11px] text-blue-600 dark:text-primary font-semibold">With LearnOS</span>
+</div>
+<ul class="space-y-4 text-sm text-slate-800 dark:text-slate-100">
+<li class="flex items-start gap-3">
+<span class="material-symbols-outlined text-lime-600 dark:text-secondary-fixed text-[20px] shrink-0 mt-0.5" data-icon="hub">hub</span>
+<span class=""><strong class="text-slate-950 dark:text-white font-semibold">One Simple Study Space:</strong> Your syllabus, interactive practice code, notes, and prep guides together on one screen.</span>
+</li>
+<li class="flex items-start gap-3">
+<span class="material-symbols-outlined text-lime-600 dark:text-secondary-fixed text-[20px] shrink-0 mt-0.5" data-icon="psychology">psychology</span>
+<span class=""><strong class="text-slate-950 dark:text-white font-semibold">Smart Memory System:</strong> Automatically turns lectures and notes into quick practice drills so concepts actually stick.</span>
+</li>
+<li class="flex items-start gap-3">
+<span class="material-symbols-outlined text-lime-600 dark:text-secondary-fixed text-[20px] shrink-0 mt-0.5" data-icon="mic_double">mic_double</span>
+<span class=""><strong class="text-slate-950 dark:text-white font-semibold">Real Voice Interview Practice:</strong> Talk through your answers out loud with an AI mentor that gives instant, friendly feedback.</span>
+</li>
+<li class="flex items-start gap-3">
+<span class="material-symbols-outlined text-lime-600 dark:text-secondary-fixed text-[20px] shrink-0 mt-0.5" data-icon="military_tech">military_tech</span>
+<span class=""><strong class="text-slate-950 dark:text-white font-semibold">Proof of Your Skills:</strong> Turn what you learn into real projects and scorecards you can show straight to tech recruiters.</span>
+</li>
+</ul>
+</div>
+<div class="mt-8 pt-4 border-t border-slate-200 dark:border-outline-variant/20 flex items-center justify-between text-xs text-lime-700 dark:text-secondary-fixed font-semibold">
+<span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-lime-500 animate-pulse"></span> Average retention rate: 89%</span>
+<span class="font-mono">Status: Confident &amp; Ready</span>
+</div>
+</div>
+</div>
+</section>
+<!-- 6 CORE MODULAR ENGINES -->
+<section class="py-20 px-6 md:px-12 max-w-7xl mx-auto border-t border-slate-200 dark:border-outline-variant/20" id="features">
+<div class="text-center max-w-3xl mx-auto mb-16">
+<span class="font-mono text-xs text-blue-600 dark:text-primary tracking-widest uppercase font-semibold">System Architecture</span>
+<h2 class="text-3xl md:text-4xl font-bold font-['Space_Grotesk'] text-slate-950 dark:text-white mt-2 mb-4">
+        Six Dedicated Engines. Zero Cognitive Friction.
+      </h2>
+<p class="text-base md:text-lg text-slate-600 dark:text-slate-300">
+        Every component in LearnOS is built as an interconnected micro-engine designed to convert academic overload into career leverage.
+      </p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+<!-- Engine 01 -->
+<div class="rounded-2xl glass-panel p-6 glass-panel-hover flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-4">
+<span class="w-10 h-10 rounded-lg bg-blue-50 dark:bg-surface-container-high flex items-center justify-center text-blue-600 dark:text-primary border border-blue-200 dark:border-outline-variant/40 shadow-sm">
+<span class="material-symbols-outlined text-[22px]" data-icon="dashboard">dashboard</span>
+</span>
+<span class="font-mono text-[11px] text-slate-400 dark:text-outline font-semibold flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span> ENGINE 01
+            </span>
+</div>
+<h3 class="text-lg font-bold font-['Space_Grotesk'] text-slate-950 dark:text-white mb-2">Cognitive Overview</h3>
+<p class="text-sm text-slate-600 dark:text-slate-300">
+            Central mission control displaying study velocity, retention decay warnings, upcoming exam deadlines, and daily active neural drills.
+          </p>
+</div>
+<div class="mt-6 pt-4 border-t border-slate-200 dark:border-outline-variant/20 flex items-center gap-2 font-mono text-xs text-blue-600 dark:text-primary font-semibold">
+<span class="">telemetry: active_sync</span>
+<span class="material-symbols-outlined text-[14px]" data-icon="arrow_forward">arrow_forward</span>
+</div>
+</div>
+<!-- Engine 02 -->
+<div class="rounded-2xl glass-panel p-6 glass-panel-hover flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-4">
+<span class="w-10 h-10 rounded-lg bg-lime-50 dark:bg-surface-container-high flex items-center justify-center text-lime-700 dark:text-secondary-fixed border border-lime-200 dark:border-outline-variant/40 shadow-sm">
+<span class="material-symbols-outlined text-[22px]" data-icon="account_tree">account_tree</span>
+</span>
+<span class="font-mono text-[11px] text-slate-400 dark:text-outline font-semibold flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-lime-500"></span> ENGINE 02
+            </span>
+</div>
+<h3 class="text-lg font-bold font-['Space_Grotesk'] text-slate-950 dark:text-white mb-2">My Syllabus Compiler</h3>
+<p class="text-sm text-slate-600 dark:text-slate-300">
+            Drop in any messy PDF syllabus. LearnOS automatically breaks 16 weeks of chaotic lectures into bite-sized concept trees with spaced milestones.
+          </p>
+</div>
+<div class="mt-6 pt-4 border-t border-slate-200 dark:border-outline-variant/20 flex items-center gap-2 font-mono text-xs text-lime-700 dark:text-secondary-fixed font-semibold">
+<span class="">auto-breakdown: enabled</span>
+<span class="material-symbols-outlined text-[14px]" data-icon="arrow_forward">arrow_forward</span>
+</div>
+</div>
+<!-- Engine 03 -->
+<div class="rounded-2xl glass-panel p-6 glass-panel-hover flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-4">
+<span class="w-10 h-10 rounded-lg bg-blue-50 dark:bg-surface-container-high flex items-center justify-center text-blue-600 dark:text-primary border border-blue-200 dark:border-outline-variant/40 shadow-sm">
+<span class="material-symbols-outlined text-[22px]" data-icon="smart_toy">smart_toy</span>
+</span>
+<span class="font-mono text-[11px] text-slate-400 dark:text-outline font-semibold flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span> ENGINE 03
+            </span>
+</div>
+<h3 class="text-lg font-bold font-['Space_Grotesk'] text-slate-950 dark:text-white mb-2">AI Tutor Co-Pilot</h3>
+<p class="text-sm text-slate-600 dark:text-slate-300">
+            Socratic mental modeling that refrains from handing you cheat answers. Prompts step-by-step reasoning, dissects stack traces, and challenges your logic.
+          </p>
+</div>
+<div class="mt-6 pt-4 border-t border-slate-200 dark:border-outline-variant/20 flex items-center gap-2 font-mono text-xs text-blue-600 dark:text-primary font-semibold">
+<span class="">socratic_mode: strict</span>
+<span class="material-symbols-outlined text-[14px]" data-icon="arrow_forward">arrow_forward</span>
+</div>
+</div>
+<!-- Engine 04 (Flagship) -->
+<div class="rounded-2xl glass-panel p-6 border-lime-500/50 dark:border-secondary-fixed/50 relative overflow-hidden flex flex-col justify-between cobalt-glow">
+<div class="absolute top-0 right-0 bg-lime-500 dark:bg-secondary-fixed text-slate-950 font-mono text-[11px] px-3 py-1 rounded-bl-lg font-bold shadow-sm">
+          FLAGSHIP
+        </div>
+<div>
+<div class="flex items-center justify-between mb-4">
+<span class="w-10 h-10 rounded-lg bg-lime-500/20 flex items-center justify-center text-lime-800 dark:text-secondary-fixed border border-lime-500/40 shadow-sm">
+<span class="material-symbols-outlined text-[22px]" data-icon="record_voice_over">record_voice_over</span>
+</span>
+<span class="font-mono text-[11px] text-lime-700 dark:text-secondary-fixed font-bold flex items-center gap-1.5">
+<span class="relative flex h-2 w-2">
+<span class="radar-ring absolute inline-flex h-full w-full rounded-full bg-lime-400 opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2 w-2 bg-lime-500 dark:bg-secondary-fixed"></span>
+</span>
+              ENGINE 04
+            </span>
+</div>
+<h3 class="text-lg font-bold font-['Space_Grotesk'] text-slate-950 dark:text-white mb-2">InterviewIQ Voice Sparring</h3>
+<p class="text-sm text-slate-600 dark:text-slate-300">
+            Low-latency neural audio simulation. Face rigorous senior engineers who probe edge cases, evaluate system architecture, and grade spoken communication.
+          </p>
+</div>
+<div class="mt-6 pt-4 border-t border-slate-200 dark:border-outline-variant/20 flex items-center gap-2 font-mono text-xs text-lime-700 dark:text-secondary-fixed font-semibold">
+<span class="">latency: sub-100ms</span>
+<span class="material-symbols-outlined text-[14px]" data-icon="arrow_forward">arrow_forward</span>
+</div>
+</div>
+<!-- Engine 05 -->
+<div class="rounded-2xl glass-panel p-6 glass-panel-hover flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-4">
+<span class="w-10 h-10 rounded-lg bg-blue-50 dark:bg-surface-container-high flex items-center justify-center text-blue-600 dark:text-primary border border-blue-200 dark:border-outline-variant/40 shadow-sm">
+<span class="material-symbols-outlined text-[22px]" data-icon="moving">moving</span>
+</span>
+<span class="font-mono text-[11px] text-slate-400 dark:text-outline font-semibold flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span> ENGINE 05
+            </span>
+</div>
+<h3 class="text-lg font-bold font-['Space_Grotesk'] text-slate-950 dark:text-white mb-2">Career Roadmap Engine</h3>
+<p class="text-sm text-slate-600 dark:text-slate-300">
+            Translates market hiring expectations into tailored technical capstones. Tracks exactly what engineering competencies you lack for target junior/mid roles.
+          </p>
+</div>
+<div class="mt-6 pt-4 border-t border-slate-200 dark:border-outline-variant/20 flex items-center gap-2 font-mono text-xs text-blue-600 dark:text-primary font-semibold">
+<span class="">market_index: live</span>
+<span class="material-symbols-outlined text-[14px]" data-icon="arrow_forward">arrow_forward</span>
+</div>
+</div>
+<!-- Engine 06 -->
+<div class="rounded-2xl glass-panel p-6 glass-panel-hover flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-4">
+<span class="w-10 h-10 rounded-lg bg-lime-50 dark:bg-surface-container-high flex items-center justify-center text-lime-700 dark:text-secondary-fixed border border-lime-200 dark:border-outline-variant/40 shadow-sm">
+<span class="material-symbols-outlined text-[22px]" data-icon="verified">verified</span>
+</span>
+<span class="font-mono text-[11px] text-slate-400 dark:text-outline font-semibold flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-lime-500"></span> ENGINE 06
+            </span>
+</div>
+<h3 class="text-lg font-bold font-['Space_Grotesk'] text-slate-950 dark:text-white mb-2">Verifiable Proofs</h3>
+<p class="text-sm text-slate-600 dark:text-slate-300">
+            Generate public, tamper-resistant skill credentials backed by code commit diffs and logged mock interview transcripts to impress tech recruiters.
+          </p>
+</div>
+<div class="mt-6 pt-4 border-t border-slate-200 dark:border-outline-variant/20 flex items-center gap-2 font-mono text-xs text-lime-700 dark:text-secondary-fixed font-semibold">
+<span class="">cryptographic_proofs: ready</span>
+<span class="material-symbols-outlined text-[14px]" data-icon="arrow_forward">arrow_forward</span>
+</div>
+</div>
+</div>
+</section>
+<!-- FLAGSHIP INTERVIEWIQ STUDIO -->
+<section class="py-20 px-6 md:px-12 max-w-7xl mx-auto border-t border-slate-200 dark:border-outline-variant/20" id="interviewiq">
+<div class="rounded-2xl glass-panel p-8 md:p-12 border border-slate-200 dark:border-secondary-fixed/30 cobalt-glow relative overflow-hidden bg-white/95 dark:bg-surface-container-lowest/90 shadow-2xl"><div class="absolute -top-24 -right-24 w-80 h-80 bg-lime-400/15 dark:bg-secondary-fixed/15 rounded-full blur-[100px] pointer-events-none"></div><div class="absolute -bottom-24 -left-24 w-80 h-80 bg-blue-500/15 dark:bg-primary-container/20 rounded-full blur-[100px] pointer-events-none"></div>
+<!-- Studio Header -->
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-8 border-b border-slate-200 dark:border-outline-variant/20">
+<div>
+<div class="inline-flex items-center gap-2 px-3 py-0.5 rounded-full bg-lime-500/15 dark:bg-secondary-fixed/10 border border-lime-600/30 dark:border-secondary-fixed/30 text-lime-800 dark:text-secondary-fixed font-mono text-[11px] mb-3 font-semibold">
+<span class="relative flex h-1.5 w-1.5">
+<span class="radar-ring absolute inline-flex h-full w-full rounded-full bg-lime-400 opacity-75"></span>
+<span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-lime-500 dark:bg-secondary-fixed"></span>
+</span>
+            AUDIO SYNTHESIS PIPELINE
+          </div>
+<h2 class="text-2xl md:text-3xl font-bold font-['Space_Grotesk'] text-slate-950 dark:text-white">
+            InterviewIQ: Real-Time Audio Sparring Studio
+          </h2>
+<p class="text-sm md:text-base text-slate-600 dark:text-slate-300 max-w-2xl mt-1">
+            Simulate high-stakes coding, behavioral, and system design interviews with natural voice synthesis and real-time rubric feedback.
+          </p>
+</div>
+<!-- Session Controls -->
+<div class="flex items-center gap-3">
+<span class="px-3 py-1.5 rounded bg-slate-100 dark:bg-surface-container-high font-mono text-xs text-slate-800 dark:text-slate-200 flex items-center gap-2 border border-slate-200 dark:border-outline-variant/40">
+<span class="relative flex h-2 w-2">
+<span class="radar-ring absolute inline-flex h-full w-full rounded-full bg-lime-400 opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2 w-2 bg-lime-500 dark:bg-secondary-fixed"></span>
+</span>
+            Session: Distributed Cache Design
+          </span>
+<button class="lime-glow-btn font-mono text-xs font-bold px-4 py-2 rounded flex items-center gap-1.5 connected" onclick="toggleAudioDemo(this)">
+<span class="material-symbols-outlined text-[16px]" data-icon="mic" id="mic-icon">graphic_eq</span>
+<span class="" id="mic-status-text">Launch Session</span>
+</button>
+</div>
+</div>
+<!-- Studio Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 pt-8">
+<!-- Visualizer & Dialogue -->
+<div class="lg:col-span-7 flex flex-col justify-between space-y-6">
+<div class="h-44 rounded-xl bg-slate-900 dark:bg-surface-container-lowest border border-slate-800 dark:border-outline-variant/30 flex flex-col items-center justify-center relative p-6 shadow-inner overflow-hidden">
+<!-- Animated EQ Bars -->
+<div class="flex items-end justify-center gap-1.5 sm:gap-2 h-20 w-full mb-3 px-4">
+<div class="eq-bar w-1.5 sm:w-2 rounded-full bg-lime-400"></div>
+<div class="eq-bar w-1.5 sm:w-2 rounded-full bg-lime-400"></div>
+<div class="eq-bar w-1.5 sm:w-2 rounded-full bg-sky-400"></div>
+<div class="eq-bar w-1.5 sm:w-2 rounded-full bg-blue-500"></div>
+<div class="eq-bar w-1.5 sm:w-2 rounded-full bg-lime-400"></div>
+<div class="eq-bar w-1.5 sm:w-2 rounded-full bg-lime-300"></div>
+<div class="eq-bar w-1.5 sm:w-2 rounded-full bg-lime-400"></div>
+<div class="eq-bar w-1.5 sm:w-2 rounded-full bg-sky-400"></div>
+<div class="eq-bar w-1.5 sm:w-2 rounded-full bg-blue-400"></div>
+<div class="eq-bar w-1.5 sm:w-2 rounded-full bg-lime-400"></div>
+<div class="eq-bar w-1.5 sm:w-2 rounded-full bg-lime-500"></div>
+<div class="eq-bar w-1.5 sm:w-2 rounded-full bg-sky-300"></div>
+</div>
+<div class="flex items-center justify-between w-full px-2 pt-2 border-t border-slate-800 text-[10px] font-mono text-slate-400">
+<span class="flex items-center gap-1.5 text-lime-400 font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-lime-400 animate-ping"></span>
+                Neural Vocoder: Active 48kHz
+              </span>
+<span class="">Latent Loss: 0.0028 // Jitter: &lt;4ms</span>
+</div>
+</div>
+<!-- Dialogue Transcript Snippet -->
+<div class="space-y-3 text-xs sm:text-sm">
+<div class="p-3.5 rounded-lg bg-slate-50 dark:bg-surface-container-high/40 border border-slate-200 dark:border-outline-variant/30">
+<div class="flex items-center justify-between font-mono text-[11px] mb-1">
+<span class="text-blue-600 dark:text-primary font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]" data-icon="smart_toy">smart_toy</span> AI Interviewer
+                </span>
+<span class="text-slate-400">14:02:18</span>
+</div>
+<p class="text-slate-800 dark:text-slate-200">
+                "If our distributed Redis cluster hits a network partition between US-East and US-West, how do you handle cache invalidation without causing a thundering herd on the Postgres cluster?"
+              </p>
+</div>
+<div class="p-3.5 rounded-lg bg-white dark:bg-surface-container-lowest/80 border border-lime-500/40 dark:border-secondary-fixed/30 shadow-sm">
+<div class="flex items-center justify-between font-mono text-[11px] mb-1">
+<span class="text-lime-700 dark:text-secondary-fixed font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]" data-icon="record_voice_over">record_voice_over</span> You (Spoken Candidate)
+                </span>
+<span class="text-slate-400">14:02:29</span>
+</div>
+<p class="text-slate-900 dark:text-slate-100">
+                "I would implement probabilistic early expiration with mutex locks on key regeneration. The node seeing the partition serves slightly stale data while a single worker re-fetches."
+              </p>
+</div>
+</div>
+</div>
+<!-- Telemetry Rubric & Meters -->
+<div class="lg:col-span-5 flex flex-col justify-between space-y-6">
+<div class="p-5 rounded-xl bg-slate-50 dark:bg-surface-container-lowest/90 border border-slate-200 dark:border-outline-variant/30 space-y-5">
+<div class="flex items-center justify-between border-b border-slate-200 dark:border-outline-variant/20 pb-3">
+<span class="font-mono text-slate-900 dark:text-white font-semibold text-xs flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-lime-600 dark:text-secondary-fixed" data-icon="analytics">analytics</span>
+                Live Telemetry Rubric
+              </span>
+<span class="font-mono text-lime-700 dark:text-secondary-fixed px-2 py-0.5 rounded bg-lime-500/15 dark:bg-secondary-fixed/10 border border-lime-600/30 font-bold text-xs flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-lime-500"></span> 94 / 100 PASS
+              </span>
+</div>
+<!-- Rubric 1 -->
+<div class="space-y-1.5">
+<div class="flex justify-between font-mono text-xs">
+<span class="text-slate-600 dark:text-slate-300">Technical Precision &amp; Tradeoffs</span>
+<span class="text-lime-700 dark:text-secondary-fixed font-bold">96%</span>
+</div>
+<div class="w-full bg-slate-200 dark:bg-surface-container-high h-1.5 rounded-full overflow-hidden">
+<div class="bg-lime-500 dark:bg-secondary-fixed h-full rounded-full w-[96%]"></div>
+</div>
+</div>
+<!-- Rubric 2 -->
+<div class="space-y-1.5">
+<div class="flex justify-between font-mono text-xs">
+<span class="text-slate-600 dark:text-slate-300">Vocal Clarity &amp; Cadence</span>
+<span class="text-blue-600 dark:text-primary font-bold">91%</span>
+</div>
+<div class="w-full bg-slate-200 dark:bg-surface-container-high h-1.5 rounded-full overflow-hidden">
+<div class="bg-blue-600 dark:bg-primary h-full rounded-full w-[91%]"></div>
+</div>
+</div>
+<!-- Rubric 3 -->
+<div class="space-y-1.5">
+<div class="flex justify-between font-mono text-xs">
+<span class="text-slate-600 dark:text-slate-300">Handling Edge Cases &amp; Partitions</span>
+<span class="text-lime-700 dark:text-secondary-fixed font-bold">95%</span>
+</div>
+<div class="w-full bg-slate-200 dark:bg-surface-container-high h-1.5 rounded-full overflow-hidden">
+<div class="bg-lime-500 dark:bg-secondary-fixed h-full rounded-full w-[95%]"></div>
+</div>
+</div>
+<!-- Strength Badges -->
+<div class="pt-3 border-t border-slate-200 dark:border-outline-variant/20 space-y-2">
+<span class="font-mono text-slate-400 dark:text-outline block text-[11px] font-semibold">STRENGTH TAGS DETECTED:</span>
+<div class="flex flex-wrap gap-1.5">
+<span class="px-2 py-0.5 rounded bg-blue-50 dark:bg-primary-container/30 text-blue-700 dark:text-primary text-[11px] font-mono border border-blue-200 dark:border-primary/20">CAP Theorem Aware</span>
+<span class="px-2 py-0.5 rounded bg-blue-50 dark:bg-primary-container/30 text-blue-700 dark:text-primary text-[11px] font-mono border border-blue-200 dark:border-primary/20">Thundering Herd Solved</span>
+<span class="px-2 py-0.5 rounded bg-lime-500/20 text-lime-800 dark:text-secondary-fixed text-[11px] font-mono border border-lime-500/40 font-semibold">Zero Hesitation</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- 3-STEP WORKFLOW -->
+<section class="py-20 px-6 md:px-12 max-w-7xl mx-auto border-t border-slate-200 dark:border-outline-variant/20" id="how-it-works">
+<div class="text-center max-w-3xl mx-auto mb-16">
+<span class="font-mono text-xs text-lime-700 dark:text-secondary-fixed tracking-widest uppercase font-semibold">HOW IT WORKS</span>
+<h2 class="text-3xl md:text-4xl font-bold font-['Space_Grotesk'] text-slate-950 dark:text-white mt-2 mb-4">From Messy Study Notes to Job-Ready in 3 Simple Steps</h2>
+<p class="text-base md:text-lg text-slate-600 dark:text-slate-300">Turn scattered files, lecture slides, and notes into clear daily study plans and real interview skills.</p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+<!-- Step 01 -->
+<div class="rounded-2xl glass-panel p-6 border border-slate-200 dark:border-outline-variant/30 flex flex-col justify-between glass-panel-hover">
+<div>
+<div class="flex items-center justify-between mb-6">
+<span class="text-4xl md:text-5xl font-bold font-['Space_Grotesk'] text-lime-600 dark:text-secondary-fixed leading-none">01</span>
+<span class="material-symbols-outlined text-slate-400 dark:text-outline text-[24px]" data-icon="upload_file">upload_file</span>
+</div>
+<h3 class="text-lg font-bold font-['Space_Grotesk'] text-slate-950 dark:text-white mb-2">Upload Everything</h3>
+<p class="text-sm text-slate-600 dark:text-slate-300">Drop in your course syllabus, lecture slides, or textbooks. LearnOS organizes everything into clear, easy-to-follow study topics.</p>
+</div>
+<div class="mt-8 pt-4 border-t border-slate-200 dark:border-outline-variant/20 font-mono text-[11px] text-slate-500 dark:text-outline font-semibold">STEP 01 // ORGANIZE</div>
+</div>
+<!-- Step 02 -->
+<div class="rounded-2xl glass-panel p-6 border border-blue-300 dark:border-primary/40 flex flex-col justify-between glass-panel-hover">
+<div>
+<div class="flex items-center justify-between mb-6">
+<span class="text-4xl md:text-5xl font-bold font-['Space_Grotesk'] text-blue-600 dark:text-primary leading-none">02</span>
+<span class="material-symbols-outlined text-blue-600 dark:text-primary text-[24px]" data-icon="model_training">model_training</span>
+</div>
+<h3 class="text-lg font-bold font-['Space_Grotesk'] text-slate-950 dark:text-white mb-2">Practice With AI</h3>
+<p class="text-sm text-slate-600 dark:text-slate-300">Review key concepts with quick flashcard quizzes, solve practice coding problems, and do realistic voice practice with an AI tutor that gives instant feedback.</p>
+</div>
+<div class="mt-8 pt-4 border-t border-slate-200 dark:border-outline-variant/20 font-mono text-[11px] text-blue-600 dark:text-primary font-semibold">STEP 02 // PRACTICE</div>
+</div>
+<!-- Step 03 -->
+<div class="rounded-2xl glass-panel p-6 border border-lime-500/50 dark:border-secondary-fixed/40 flex flex-col justify-between cobalt-glow glass-panel-hover">
+<div>
+<div class="flex items-center justify-between mb-6">
+<span class="text-4xl md:text-5xl font-bold font-['Space_Grotesk'] text-lime-600 dark:text-secondary-fixed leading-none">03</span>
+<span class="material-symbols-outlined text-lime-700 dark:text-secondary-fixed text-[24px]" data-icon="work_outline">work_outline</span>
+</div>
+<h3 class="text-lg font-bold font-['Space_Grotesk'] text-slate-950 dark:text-white mb-2">Show What You Know</h3>
+<p class="text-sm text-slate-600 dark:text-slate-300">Turn what you've learned into portfolio projects and skill certificates you can share directly with tech recruiters and hiring managers.</p>
+</div>
+<div class="mt-8 pt-4 border-t border-slate-200 dark:border-outline-variant/20 font-mono text-[11px] text-lime-700 dark:text-secondary-fixed font-semibold">STEP 03 // GET HIRED</div>
+</div>
+</div>
+</section>
+<!-- TARGET PROFILES / AUDIENCE -->
+<section class="py-20 px-6 md:px-12 max-w-7xl mx-auto border-t border-slate-200 dark:border-outline-variant/20" id="for-students">
+<div class="text-center max-w-3xl mx-auto mb-16">
+<span class="font-mono text-xs text-blue-600 dark:text-primary tracking-widest uppercase font-semibold">Ecosystem Tailoring</span>
+<h2 class="text-3xl md:text-4xl font-bold font-['Space_Grotesk'] text-slate-950 dark:text-white mt-2 mb-4">
+        Architected for Builders at Every Stage
+      </h2>
+<p class="text-base md:text-lg text-slate-600 dark:text-slate-300">
+        Whether surviving undergraduate algorithms or prepping for senior engineering rounds, LearnOS adapts to your technical objectives.
+      </p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+<!-- Profile 1 -->
+<div class="rounded-2xl glass-panel p-8 flex flex-col justify-between glass-panel-hover">
+<div>
+<div class="w-12 h-12 rounded-lg bg-blue-50 dark:bg-surface-container-high border border-blue-200 dark:border-outline-variant/30 flex items-center justify-center text-blue-600 dark:text-primary mb-6">
+<span class="material-symbols-outlined text-[26px]" data-icon="school">school</span>
+</div>
+<h3 class="text-xl font-bold font-['Space_Grotesk'] text-slate-950 dark:text-white mb-3">University Students</h3>
+<p class="text-sm text-slate-600 dark:text-slate-300 mb-6">
+            Struggling with 18 credit hours and complex theoretical exams? Deconstruct demanding curricula into predictable, stress-free daily milestones.
+          </p>
+<ul class="space-y-2 text-xs sm:text-sm text-slate-800 dark:text-slate-200 font-medium">
+<li class="flex items-center gap-2">
+<span class="material-symbols-outlined text-lime-600 dark:text-secondary-fixed text-[16px]" data-icon="check">check</span>
+<span class="">Automatic PDF syllabus parsing</span>
+</li>
+<li class="flex items-center gap-2">
+<span class="material-symbols-outlined text-lime-600 dark:text-secondary-fixed text-[16px]" data-icon="check">check</span>
+<span class="">Spaced exam recall schedule</span>
+</li>
+<li class="flex items-center gap-2">
+<span class="material-symbols-outlined text-lime-600 dark:text-secondary-fixed text-[16px]" data-icon="check">check</span>
+<span class="">GPA safety guardrails</span>
+</li>
+</ul>
+</div>
+</div>
+<!-- Profile 2 -->
+<div class="rounded-2xl glass-panel p-8 flex flex-col justify-between border-lime-500/50 dark:border-secondary-fixed/40 cobalt-glow glass-panel-hover">
+<div>
+<div class="w-12 h-12 rounded-lg bg-lime-500/20 border border-lime-500/40 flex items-center justify-center text-lime-700 dark:text-secondary-fixed mb-6">
+<span class="material-symbols-outlined text-[26px]" data-icon="terminal">terminal</span>
+</div>
+<h3 class="text-xl font-bold font-['Space_Grotesk'] text-slate-950 dark:text-white mb-3">Aspiring Developers</h3>
+<p class="text-sm text-slate-600 dark:text-slate-300 mb-6">
+            Break out of tutorial purgatory. Build scalable distributed systems, write clean idiomatic code, and conquer tough technical interviews.
+          </p>
+<ul class="space-y-2 text-xs sm:text-sm text-slate-800 dark:text-slate-200 font-medium">
+<li class="flex items-center gap-2">
+<span class="material-symbols-outlined text-lime-600 dark:text-secondary-fixed text-[16px]" data-icon="check">check</span>
+<span class="">Live terminal &amp; code compiler</span>
+</li>
+<li class="flex items-center gap-2">
+<span class="material-symbols-outlined text-lime-600 dark:text-secondary-fixed text-[16px]" data-icon="check">check</span>
+<span class="">FAANG rubric mock sparring</span>
+</li>
+<li class="flex items-center gap-2">
+<span class="material-symbols-outlined text-lime-600 dark:text-secondary-fixed text-[16px]" data-icon="check">check</span>
+<span class="">Real-time speech tradeoff coach</span>
+</li>
+</ul>
+</div>
+</div>
+<!-- Profile 3 -->
+<div class="rounded-2xl glass-panel p-8 flex flex-col justify-between glass-panel-hover">
+<div>
+<div class="w-12 h-12 rounded-lg bg-blue-50 dark:bg-surface-container-high border border-blue-200 dark:border-outline-variant/30 flex items-center justify-center text-blue-600 dark:text-primary mb-6">
+<span class="material-symbols-outlined text-[26px]" data-icon="explore">explore</span>
+</div>
+<h3 class="text-xl font-bold font-['Space_Grotesk'] text-slate-950 dark:text-white mb-3">Career Explorers</h3>
+<p class="text-sm text-slate-600 dark:text-slate-300 mb-6">
+            Transition into artificial intelligence, cloud engineering, or systems architecture with dynamic roadmaps anchored in live job market signals.
+          </p>
+<ul class="space-y-2 text-xs sm:text-sm text-slate-800 dark:text-slate-200 font-medium">
+<li class="flex items-center gap-2">
+<span class="material-symbols-outlined text-lime-600 dark:text-secondary-fixed text-[16px]" data-icon="check">check</span>
+<span class="">Market-indexed skills gap analysis</span>
+</li>
+<li class="flex items-center gap-2">
+<span class="material-symbols-outlined text-lime-600 dark:text-secondary-fixed text-[16px]" data-icon="check">check</span>
+<span class="">Project portfolio proofs</span>
+</li>
+<li class="flex items-center gap-2">
+<span class="material-symbols-outlined text-lime-600 dark:text-secondary-fixed text-[16px]" data-icon="check">check</span>
+<span class="">Tailored recruiter share links</span>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</section>
+<!-- FAQS -->
+<section class="py-20 px-6 md:px-12 max-w-4xl mx-auto border-t border-slate-200 dark:border-outline-variant/20" id="faq">
+<div class="text-center mb-16">
+<span class="font-mono text-xs text-lime-700 dark:text-secondary-fixed tracking-widest uppercase font-semibold">Answers &amp; Clarifications</span>
+<h2 class="text-3xl md:text-4xl font-bold font-['Space_Grotesk'] text-slate-950 dark:text-white mt-2 mb-4">
+        Frequently Asked Questions
+      </h2>
+<p class="text-base md:text-lg text-slate-600 dark:text-slate-300">
+        Everything you need to know about the LearnOS architecture and InterviewIQ engine.
+      </p>
+</div>
+<div class="space-y-4">
+<!-- FAQ 1 -->
+<div class="rounded-2xl glass-panel border border-slate-200 dark:border-outline-variant/30 overflow-hidden shadow-sm">
+<button class="w-full p-6 text-left flex justify-between items-center text-lg font-bold font-['Space_Grotesk'] text-slate-950 dark:text-white hover:text-blue-600 dark:hover:text-primary transition-colors" onclick="toggleFaq(1)">
+<span class="">How does LearnOS differ from ChatGPT or standard flashcard apps?</span>
+<span class="material-symbols-outlined text-slate-400 dark:text-outline transition-transform duration-200" data-icon="expand_more" id="faq-icon-1">expand_more</span>
+</button>
+<div class="px-6 pb-6 text-sm text-slate-600 dark:text-slate-300 border-t border-slate-100 dark:border-outline-variant/10 pt-4 leading-relaxed hidden" id="faq-body-1">
+          General AI chatbots provide direct answers without reinforcing long-term memory, leading to false confidence. LearnOS is a full cognitive operating system: it turns your raw course materials into structured spaced-retrieval schedules, challenges your mental model through Socratic sparring, and simulates real vocal interviews.
+        </div>
+</div>
+<!-- FAQ 2 Interactive Code -->
+<div class="rounded-2xl glass-panel border border-slate-200 dark:border-outline-variant/30 overflow-hidden shadow-sm p-6 border-lime-500/30">
+<div class="flex items-center justify-between pb-2">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-lime-600 dark:text-secondary-fixed text-[18px]" data-icon="neurology">neurology</span>
+<span class="font-mono text-slate-900 dark:text-white font-semibold text-xs">AI Socratic Synthesis Engine</span>
+</div>
+<span class="font-mono text-slate-500 dark:text-outline text-[11px] flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-lime-500 animate-pulse"></span> t_response: 28ms
+          </span>
+</div>
+<p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1 mb-2">"Notice how semantic retrieval reranks dense vectors before prompt synthesis. Here is the active hybrid search pipeline in Python:"</p>
+<div class="p-3 rounded bg-slate-900 dark:bg-surface-container-lowest text-slate-100 border border-slate-800 dark:border-outline-variant/30 font-mono text-[12px] leading-relaxed shadow-inner">
+<div class="flex justify-between items-center text-slate-400 mb-1 text-[10px]">
+<span class="">rag_retrieval_pipeline.py</span>
+<span class="text-lime-400 font-semibold flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-lime-400 animate-pulse"></span> Pipeline Active
+            </span>
+</div>
+<p class=""><span class="text-blue-400 font-semibold">async def</span> <span class="text-sky-300">hybrid_retrieve</span>(query: <span class="text-indigo-300">str</span>, top_k: <span class="text-indigo-300">int</span> = 5):</p>
+<p class="pl-4 text-slate-300">dense_vec = <span class="text-purple-300">await</span> embed_model.aencode(query)</p>
+<p class="pl-4 text-slate-300">docs = <span class="text-purple-300">await</span> vector_store.similarity_search(dense_vec, k=top_k)</p>
+<p class="pl-4 text-lime-300"><span class="text-blue-400 font-semibold">return</span> reranker.rank(query=query, documents=docs)<span class="terminal-cursor text-lime-400 ml-1">_</span></p>
+</div>
+</div>
+<!-- FAQ 3 -->
+<div class="rounded-2xl glass-panel border border-slate-200 dark:border-outline-variant/30 overflow-hidden shadow-sm">
+<button class="w-full p-6 text-left flex justify-between items-center text-lg font-bold font-['Space_Grotesk'] text-slate-950 dark:text-white hover:text-blue-600 dark:hover:text-primary transition-colors" onclick="toggleFaq(3)">
+<span class="">Can I upload unstructured course syllabi and lecture slides?</span>
+<span class="material-symbols-outlined text-slate-400 dark:text-outline transition-transform duration-200" data-icon="expand_more" id="faq-icon-3">expand_more</span>
+</button>
+<div class="px-6 pb-6 text-sm text-slate-600 dark:text-slate-300 hidden border-t border-slate-100 dark:border-outline-variant/10 pt-4 leading-relaxed" id="faq-body-3">
+          Yes. The Syllabus Compiler accepts messy PDFs, Word documents, slide decks, and Canvas exports. It automatically maps out lecture sequences, assignment due dates, and essential concepts, synthesizing them into actionable daily milestones.
+        </div>
+</div>
+<!-- FAQ 4 -->
+<div class="rounded-2xl glass-panel border border-slate-200 dark:border-outline-variant/30 overflow-hidden shadow-sm">
+<button class="w-full p-6 text-left flex justify-between items-center text-lg font-bold font-['Space_Grotesk'] text-slate-950 dark:text-white hover:text-blue-600 dark:hover:text-primary transition-colors" onclick="toggleFaq(4)">
+<span class="">Is there a free tier for university students?</span>
+<span class="material-symbols-outlined text-slate-400 dark:text-outline transition-transform duration-200" data-icon="expand_more" id="faq-icon-4">expand_more</span>
+</button>
+<div class="px-6 pb-6 text-sm text-slate-600 dark:text-slate-300 hidden border-t border-slate-100 dark:border-outline-variant/10 pt-4 leading-relaxed" id="faq-body-4">
+          Yes. Students can use LearnOS for free with up to 3 active semester syllabi, full Socratic text mentor access, and 5 weekly InterviewIQ voice sparring sessions. Academic verification via .edu email is supported.
+        </div>
+</div>
+</div>
+</section>
+<!-- BOTTOM CALL TO ACTION BANNER -->
+<section class="py-24 px-6 md:px-12 max-w-7xl mx-auto" id="deploy">
+<div class="relative rounded-3xl glass-panel p-10 md:p-16 border border-lime-500/50 dark:border-secondary-fixed/40 cobalt-glow text-center overflow-hidden bg-white/95 dark:bg-surface-container-lowest/80"><div class="absolute -bottom-20 -right-20 w-80 h-80 bg-blue-500/20 dark:bg-primary-container/25 rounded-full blur-[120px] pointer-events-none"></div>
+<div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-lime-400/20 dark:bg-secondary-fixed rounded-full blur-[140px] opacity-25 dark:opacity-15 pointer-events-none"></div>
+<div class="relative z-10 max-w-3xl mx-auto space-y-6">
+<div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-lime-500/15 dark:bg-secondary-fixed/10 border border-lime-600/30 dark:border-secondary-fixed/30 text-lime-800 dark:text-secondary-fixed font-mono text-[11px] font-semibold">
+<span class="relative flex h-2 w-2">
+<span class="radar-ring absolute inline-flex h-full w-full rounded-full bg-lime-400 opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2 w-2 bg-lime-500 dark:bg-secondary-fixed"></span>
+</span>
+          WORKSPACE DEPLOYMENT READY
+        </div>
+<h2 class="text-3xl md:text-5xl font-bold font-['Space_Grotesk'] text-slate-950 dark:text-white leading-tight">
+          Stop Studying in Pieces.<br>
+<span class="text-lime-600 dark:text-secondary-fixed">Master Your Field Today.</span>
+</h2>
+<p class="text-base md:text-lg text-slate-600 dark:text-slate-300 max-w-xl mx-auto">
+          Join thousands of university students and software builders who have transformed their cognitive retention and landed dream tech careers.
+        </p>
+<div class="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
+<a class="lime-glow-btn font-mono text-xs font-bold px-8 py-4 rounded-lg flex items-center gap-3 w-full sm:w-auto justify-center shadow-lg active:scale-95" href="#deploy">
+<span class="material-symbols-outlined text-[20px]" data-icon="bolt">bolt</span>
+<span class="">LAUNCH LEARN OS</span>
+</a>
+</div>
+<div class="pt-4 font-mono text-[11px] text-slate-500 dark:text-outline">
+          No credit card required. Instant 30-second setup.
+        </div>
+</div>
+</div>
+</section>
+</main>
+<!-- FOOTER -->
+<footer class="bg-slate-100 dark:bg-surface-container-lowest border-t border-slate-200 dark:border-outline-variant/20 transition-colors duration-200">
+<div class="w-full max-w-7xl mx-auto px-6 md:px-12 py-12 flex flex-col md:flex-row justify-between items-center gap-6">
+<div class="flex flex-col md:flex-row items-center gap-4 text-center md:text-left">
+<div class="flex items-center gap-2.5">
+<div class="relative w-8 h-8 flex items-center justify-center rounded-lg border-slate-700/60 p-0.5 shadow-sm">
+<img alt="LearnOS Logo" class="w-6 h-6 object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB01pD2A1tHeoO8_Iq2jk0gnvHVVu6fz6t2uHRikV-2IjZunKtsxGJbtkCDWZIOwleky3rXTf5mdToXjdoV8Bl3HxVMi1FXVaH1q9kRJpTDmD19gQ8eU8Y8DPGSD4w17jz1KSPZX6TZW2ZOzJd37FOZS9A385nc8D7st-WZmVo-FKZO2f8Vyn2HX6LMneIujBZTlAwByW3wpAcqS_vRS2IxnJ_MzzHJEj8oz91KyIE14iNOB23zk2R8">
+</div>
+<span class="text-sm font-bold font-['Space_Grotesk'] text-slate-900 dark:text-white tracking-tight">LearnOS</span>
+</div>
+<span class="hidden md:inline text-slate-400 dark:text-outline">•</span>
+<p class="text-xs text-slate-500 dark:text-slate-400">
+        © 2025 LearnOS Cognitive Systems Inc. All rights reserved.
+      </p>
+</div>
+<div class="flex items-center gap-2 font-mono text-xs text-slate-600 dark:text-slate-300 bg-white dark:bg-surface-container-high/60 px-3 py-1.5 rounded-full border border-slate-200 dark:border-outline-variant/30 shadow-sm">
+<span class="relative flex h-2 w-2">
+<span class="radar-ring absolute inline-flex h-full w-full rounded-full bg-lime-400 opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2 w-2 bg-lime-500 dark:bg-secondary-fixed"></span>
+</span>
+<span class="">All Systems Operational (99.98%)</span>
+</div>
+</div>
+</footer>
+<!-- Interactive Scripts -->
+<script>
+  function setTheme(theme) {
+    const html = document.documentElement;
+    const themeLabel = document.getElementById('theme-label');
+    if (theme === 'dark') {
+      html.classList.add('dark');
+      try { localStorage.setItem('learnos_theme', 'dark'); } catch(e){}
+      if (themeLabel) themeLabel.textContent = 'Dark';
+    } else {
+      html.classList.remove('dark');
+      try { localStorage.setItem('learnos_theme', 'light'); } catch(e){}
+      if (themeLabel) themeLabel.textContent = 'Light';
+    }
+  }
+
+  function toggleTheme() {
+    const isDark = document.documentElement.classList.contains('dark');
+    setTheme(isDark ? 'light' : 'dark');
+  }
+
+  function initTheme() {
+    try {
+      const stored = localStorage.getItem('learnos_theme');
+      if (stored === 'light') {
+        setTheme('light');
+        return;
+      }
+    } catch(e) {}
+    setTheme('dark');
+  }
+  initTheme();
+
+  function toggleFaq(index) {
+    const body = document.getElementById('faq-body-' + index);
+    const icon = document.getElementById('faq-icon-' + index);
+    if (!body) return;
+    if (body.classList.contains('hidden')) {
+      body.classList.remove('hidden');
+      if (icon) icon.style.transform = 'rotate(180deg)';
+    } else {
+      body.classList.add('hidden');
+      if (icon) icon.style.transform = 'rotate(0deg)';
+    }
+  }
+
+  function toggleAudioDemo(btn) {
+    const micIcon = document.getElementById('mic-icon');
+    const micText = document.getElementById('mic-status-text');
+    if (btn.classList.contains('connected')) {
+      btn.classList.remove('connected');
+      if (micIcon) micIcon.textContent = 'mic';
+      if (micText) micText.textContent = 'Join Audio Channel';
+    } else {
+      btn.classList.add('connected');
+      if (micIcon) micIcon.textContent = 'graphic_eq';
+      if (micText) micText.textContent = 'Live Session Active';
+    }
+  }
+
+  /* 3D Revolving Deck Carousel Logic */
+  let currentDeckIndex = 0;
+  let deckTimer = null;
+  const totalDeckCards = 3;
+
+  function updateDeckClasses() {
+    for (let i = 0; i < totalDeckCards; i++) {
+      const card = document.getElementById('card-' + i);
+      if (!card) continue;
+      
+      // Calculate offset distance in cycle: 0 = active, 1 = first submerged, 2 = deep submerged
+      const diff = (i - currentDeckIndex + totalDeckCards) % totalDeckCards;
+      
+      card.classList.remove('card-active', 'card-submerged-1', 'card-submerged-2');
+      if (diff === 0) {
+        card.classList.add('card-active');
+      } else if (diff === 1) {
+        card.classList.add('card-submerged-1');
+      } else {
+        card.classList.add('card-submerged-2');
+      }
+    }
+
+    // Update Nav Tabs
+    const tabButtons = document.querySelectorAll('.deck-nav-btn');
+    tabButtons.forEach((btn, idx) => {
+      if (idx === currentDeckIndex) {
+        btn.className = "deck-nav-btn px-2.5 py-1 rounded transition-all flex items-center gap-1 font-semibold text-[11px] bg-blue-100 dark:bg-primary-container/40 text-blue-700 dark:text-primary-fixed border border-blue-200 dark:border-primary/40 shadow-sm";
+      } else {
+        btn.className = "deck-nav-btn px-2.5 py-1 rounded transition-all flex items-center gap-1 font-medium text-[11px] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white border border-transparent";
+      }
+    });
+
+    // Update Dots
+    const dots = document.querySelectorAll('#deck-dots button');
+    dots.forEach((dot, idx) => {
+      if (idx === currentDeckIndex) {
+        dot.className = "w-6 h-1.5 rounded-full bg-blue-600 dark:bg-primary transition-all duration-300";
+      } else {
+        dot.className = "w-2 h-1.5 rounded-full bg-slate-300 dark:bg-surface-variant transition-all duration-300";
+      }
+    });
+
+    // Update indicator counter
+    const indicator = document.getElementById('deck-indicator');
+    if (indicator) {
+      indicator.textContent = (currentDeckIndex + 1) + ' / ' + totalDeckCards;
+    }
+  }
+
+  function setDeckIndex(index) {
+    currentDeckIndex = index;
+    updateDeckClasses();
+    restartDeckTimer();
+  }
+
+  function nextDeckCard() {
+    currentDeckIndex = (currentDeckIndex + 1) % totalDeckCards;
+    updateDeckClasses();
+    restartDeckTimer();
+  }
+
+  function prevDeckCard() {
+    currentDeckIndex = (currentDeckIndex - 1 + totalDeckCards) % totalDeckCards;
+    updateDeckClasses();
+    restartDeckTimer();
+  }
+
+  function restartDeckTimer() {
+    if (deckTimer) clearInterval(deckTimer);
+    deckTimer = setInterval(() => {
+      currentDeckIndex = (currentDeckIndex + 1) % totalDeckCards;
+      updateDeckClasses();
+    }, 4500);
+  }
+
+  // Initialize carousel on load
+  document.addEventListener('DOMContentLoaded', () => {
+    updateDeckClasses();
+    restartDeckTimer();
+  });
+  // Immediate trigger in case DOM is already parsed
+  updateDeckClasses();
+  restartDeckTimer();
+</script>
+
+
+
+
+
+
+</body></html>
