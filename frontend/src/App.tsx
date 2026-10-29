@@ -7,11 +7,13 @@ import {
   Clock,
   Code2,
   GraduationCap,
+  Languages,
   LayoutDashboard,
   Lightbulb,
   Menu,
   MessageSquare,
   Mic,
+  MicOff,
   Moon,
   PanelLeft,
   PanelLeftClose,
@@ -24,6 +26,8 @@ import {
   TrendingUp,
   Trophy,
   Users,
+  Volume2,
+  VolumeX,
   X,
 } from "lucide-react";
 
@@ -34,6 +38,17 @@ import {
   type InterviewType,
 } from "./lib/api";
 
+import {
+  startListening,
+  stopListening,
+  speakText,
+  stopSpeaking,
+  isSpeechRecognitionSupported,
+} from "./lib/speech";
+
+import { SyllabusPage } from "./pages/SyllabusPage";
+import { CareerRoadmapPage } from "./pages/CareerRoadmapPage";
+import { AITutorPage } from "./pages/AITutorPage";
 import "./App.css";
 
 type Page =
@@ -140,7 +155,39 @@ function App() {
   const [answer, setAnswer] = useState("");
   const [result, setResult] =
     useState<InterviewEvaluationResponse | null>(null);
-  const [history, setHistory] = useState<Attempt[]>([]);
+  const [history, setHistory] = useState<Attempt[]>(() => {
+    try {
+      const stored = localStorage.getItem("learnos_interview_history");
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch {
+      // LocalStorage access or parse error fallback
+    }
+    return [];
+  });
+
+  const [syllabusCompletedCount, setSyllabusCompletedCount] = useState<number>(() => {
+    try {
+      const stored = localStorage.getItem("learnos_syllabus_data");
+      if (stored) {
+        const subjects = JSON.parse(stored);
+        let count = 0;
+        subjects.forEach((s: any) =>
+          s.units?.forEach((u: any) =>
+            u.topics?.forEach((t: any) => {
+              if (t.status === "completed") count += 1;
+            })
+          )
+        );
+        return count;
+      }
+    } catch {
+      // Storage fallback
+    }
+    return 4; // Default count from initial subjects
+  });
 
   const [loadingQuestion, setLoadingQuestion] = useState(false);
   const [loadingEvaluation, setLoadingEvaluation] = useState(false);
@@ -148,6 +195,19 @@ function App() {
 
   const [agentActivated, setAgentActivated] = useState(false);
   const [orbOpening, setOrbOpening] = useState(false);
+
+  // Interview Voice States (English, Hindi, Hinglish)
+  const [interviewLanguage, setInterviewLanguage] = useState<"english" | "hindi" | "hinglish">("english");
+  const [autoSpeakQuestion, setAutoSpeakQuestion] = useState(false);
+  const [isSpeakingQuestion, setIsSpeakingQuestion] = useState(false);
+  const [isSpeakingModelAnswer, setIsSpeakingModelAnswer] = useState(false);
+  const [isSpeakingFeedback, setIsSpeakingFeedback] = useState(false);
+  const [isRecordingAnswer, setIsRecordingAnswer] = useState(false);
+  const [interimVoiceAnswer, setInterimVoiceAnswer] = useState("");
+
+  const getInterviewVoiceLang = (): "en-IN" | "en-US" | "hi-IN" => {
+    return interviewLanguage === "hindi" ? "hi-IN" : "en-IN";
+  };
 
   const logo = dark
     ? "/images/learnos-logo.png"
@@ -162,7 +222,36 @@ function App() {
   }, [dark]);
 
   useEffect(() => {
+    try {
+      localStorage.setItem(
+        "learnos_interview_history",
+        JSON.stringify(history)
+      );
+    } catch {
+      // Storage quota or restriction fallback
+    }
+  }, [history]);
+
+  useEffect(() => {
     setMobileOpen(false);
+    // Refresh syllabus count when returning to overview
+    try {
+      const stored = localStorage.getItem("learnos_syllabus_data");
+      if (stored) {
+        const subjects = JSON.parse(stored);
+        let count = 0;
+        subjects.forEach((s: any) =>
+          s.units?.forEach((u: any) =>
+            u.topics?.forEach((t: any) => {
+              if (t.status === "completed") count += 1;
+            })
+          )
+        );
+        setSyllabusCompletedCount(count);
+      }
+    } catch {
+      // Storage fallback
+    }
   }, [page]);
 
   useEffect(() => {
@@ -190,10 +279,122 @@ function App() {
   }
 
   function resetPractice() {
+    stopSpeaking();
+    stopListening();
+    setIsSpeakingQuestion(false);
+    setIsSpeakingModelAnswer(false);
+    setIsSpeakingFeedback(false);
+    setIsRecordingAnswer(false);
+    setInterimVoiceAnswer("");
     setQuestion("");
     setAnswer("");
     setResult(null);
     setError("");
+  }
+
+  function handleToggleSpeakQuestion() {
+    if (isSpeakingQuestion) {
+      stopSpeaking();
+      setIsSpeakingQuestion(false);
+      return;
+    }
+    if (!question) return;
+    stopSpeaking();
+    setIsSpeakingQuestion(true);
+    setIsSpeakingModelAnswer(false);
+    setIsSpeakingFeedback(false);
+    speakText(question, {
+      lang: getInterviewVoiceLang(),
+      rate: 1.0,
+      onEnd: () => setIsSpeakingQuestion(false),
+      onError: () => setIsSpeakingQuestion(false),
+    });
+  }
+
+  function handleToggleSpeakModelAnswer() {
+    if (isSpeakingModelAnswer) {
+      stopSpeaking();
+      setIsSpeakingModelAnswer(false);
+      return;
+    }
+    if (!result?.model_answer) return;
+    stopSpeaking();
+    setIsSpeakingModelAnswer(true);
+    setIsSpeakingQuestion(false);
+    setIsSpeakingFeedback(false);
+    speakText(result.model_answer, {
+      lang: getInterviewVoiceLang(),
+      rate: 1.0,
+      onEnd: () => setIsSpeakingModelAnswer(false),
+      onError: () => setIsSpeakingModelAnswer(false),
+    });
+  }
+
+  function handleToggleSpeakFeedback() {
+    if (isSpeakingFeedback) {
+      stopSpeaking();
+      setIsSpeakingFeedback(false);
+      return;
+    }
+    if (!result) return;
+    stopSpeaking();
+    setIsSpeakingFeedback(true);
+    setIsSpeakingQuestion(false);
+    setIsSpeakingModelAnswer(false);
+
+    const feedbackText =
+      interviewLanguage === "hindi"
+        ? `आपका इंटरव्यू स्कोर 100 में से ${result.score} है। मुख्य ताकतें: ${result.strengths.slice(0, 2).join("। ")}। सुधार के बिंदु: ${result.improvements.slice(0, 2).join("। ")}`
+        : `Your overall interview score is ${result.score} out of 100. Key strengths: ${result.strengths.slice(0, 2).join(". ")}. Key areas for improvement: ${result.improvements.slice(0, 2).join(". ")}`;
+
+    speakText(feedbackText, {
+      lang: getInterviewVoiceLang(),
+      rate: 1.0,
+      onEnd: () => setIsSpeakingFeedback(false),
+      onError: () => setIsSpeakingFeedback(false),
+    });
+  }
+
+  function handleToggleRecordAnswer() {
+    if (isRecordingAnswer) {
+      stopListening();
+      setIsRecordingAnswer(false);
+      setInterimVoiceAnswer("");
+      return;
+    }
+    if (!isSpeechRecognitionSupported()) {
+      alert("Speech recognition is not supported in this browser. Please use Chrome, Edge, or Safari.");
+      return;
+    }
+    stopSpeaking();
+    setIsSpeakingQuestion(false);
+    setIsSpeakingModelAnswer(false);
+    setIsSpeakingFeedback(false);
+    setIsRecordingAnswer(true);
+    setInterimVoiceAnswer("");
+    setError("");
+
+    startListening({
+      lang: getInterviewVoiceLang(),
+      continuous: true,
+      onResult: (transcript, isFinal) => {
+        if (isFinal) {
+          setAnswer((prev) => (prev ? `${prev} ${transcript}` : transcript));
+          setInterimVoiceAnswer("");
+        } else {
+          setInterimVoiceAnswer(transcript);
+        }
+      },
+      onError: (err) => {
+        setError(err);
+        setIsRecordingAnswer(false);
+        setInterimVoiceAnswer("");
+      },
+      onEnd: () => {
+        setIsRecordingAnswer(false);
+        setInterimVoiceAnswer("");
+      },
+    });
   }
 
   async function startInterview() {
@@ -207,8 +408,19 @@ function App() {
         interview_type: interviewType,
         role: role.trim() || "Software Engineer",
         experience_level: level,
+        language: interviewLanguage,
       });
       setQuestion(response.question);
+
+      if (autoSpeakQuestion) {
+        setIsSpeakingQuestion(true);
+        speakText(response.question, {
+          lang: getInterviewVoiceLang(),
+          rate: 1.0,
+          onEnd: () => setIsSpeakingQuestion(false),
+          onError: () => setIsSpeakingQuestion(false),
+        });
+      }
     } catch (err) {
       setError(
         err instanceof Error
@@ -237,6 +449,13 @@ function App() {
       return;
     }
 
+    if (isRecordingAnswer) {
+      stopListening();
+      setIsRecordingAnswer(false);
+      setInterimVoiceAnswer("");
+    }
+    stopSpeaking();
+
     setLoadingEvaluation(true);
     setError("");
     setResult(null);
@@ -245,6 +464,9 @@ function App() {
       const evaluation = await evaluateInterviewAnswer({
         question,
         answer: answer.trim(),
+        role: role.trim() || "Software Engineer",
+        experience_level: level,
+        language: interviewLanguage,
       });
 
       setResult(evaluation);
@@ -465,9 +687,19 @@ function App() {
       <section className="evaluation-results">
         <div className="evaluation-header">
           <div>
-            <span className="interview-tag">AI EVALUATION</span>
+            <span className="interview-tag">AI EVALUATION ({interviewLanguage.toUpperCase()})</span>
             <h3>Your results</h3>
             <p className="muted">{performance.message}</p>
+            <button
+              type="button"
+              className={`voice-action-btn ${isSpeakingFeedback ? "speaking" : ""}`}
+              onClick={handleToggleSpeakFeedback}
+              title="Listen to AI feedback analysis read aloud in English or Hindi"
+              style={{ marginTop: "10px" }}
+            >
+              {isSpeakingFeedback ? <VolumeX size={14} /> : <Volume2 size={14} />}
+              <span>{isSpeakingFeedback ? "Stop voice" : "Listen AI feedback"}</span>
+            </button>
           </div>
           <div
             className="score-gauge"
@@ -532,26 +764,46 @@ function App() {
             <Lightbulb size={20} />
             <h4>Example answer</h4>
           </div>
-          <p>{result.model_answer}</p>
-          <button
-            className="primary-button"
-            onClick={() => {
-              setAnswer(result.model_answer);
-              setResult(null);
-              setError("");
-            }}
-          >
-            Use this answer
-          </button>
+          <div className="model-answer-actions">
+            <button
+              className="primary-button"
+              onClick={() => {
+                setAnswer(result.model_answer);
+                setResult(null);
+                setError("");
+              }}
+            >
+              Use this answer
+            </button>
+            <button
+              type="button"
+              className={`voice-action-btn ${isSpeakingModelAnswer ? "speaking" : ""}`}
+              onClick={handleToggleSpeakModelAnswer}
+              title="Listen to model answer read aloud in English or Hindi"
+            >
+              {isSpeakingModelAnswer ? <VolumeX size={14} /> : <Volume2 size={14} />}
+              <span>{isSpeakingModelAnswer ? "Stop voice" : "Listen model answer"}</span>
+            </button>
+          </div>
         </div>
 
-        <button
-          className="primary-button practice-again-button"
-          onClick={resetPractice}
-        >
-          <RotateCcw size={16} />
-          Practise again
-        </button>
+        <div className="practice-actions-row">
+          <button
+            className="primary-button"
+            onClick={resetPractice}
+          >
+            <RotateCcw size={16} />
+            Practise again
+          </button>
+          <button
+            className="primary-button"
+            onClick={startInterview}
+            disabled={loadingQuestion}
+          >
+            <Play size={16} />
+            {loadingQuestion ? "Generating..." : "Next question"}
+          </button>
+        </div>
       </section>
     );
   }
@@ -646,8 +898,57 @@ function App() {
             </div>
 
             <section className="panel interview-practice">
-              <h3>Your practice room</h3>
-              <p className="muted">{interviewType}</p>
+              <div className="practice-room-top">
+                <div>
+                  <h3>Your practice room</h3>
+                  <p className="muted">{interviewType}</p>
+                </div>
+
+                {/* Interview Language Selector */}
+                <div className="interview-lang-selector-card">
+                  <div className="interview-lang-label-row">
+                    <Languages size={15} />
+                    <span>Language:</span>
+                  </div>
+                  <div className="interview-lang-buttons">
+                    <button
+                      type="button"
+                      className={`lang-pill-btn ${interviewLanguage === "english" ? "active" : ""}`}
+                      onClick={() => setInterviewLanguage("english")}
+                      title="Practice interview in English"
+                    >
+                      🇬🇧 English
+                    </button>
+                    <button
+                      type="button"
+                      className={`lang-pill-btn ${interviewLanguage === "hindi" ? "active" : ""}`}
+                      onClick={() => setInterviewLanguage("hindi")}
+                      title="हिन्दी में इंटरव्यू का अभ्यास करें"
+                    >
+                      🇮🇳 हिन्दी
+                    </button>
+                    <button
+                      type="button"
+                      className={`lang-pill-btn ${interviewLanguage === "hinglish" ? "active" : ""}`}
+                      onClick={() => setInterviewLanguage("hinglish")}
+                      title="Practice in conversational Hinglish"
+                    >
+                      🇮🇳 Hinglish
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div className="practice-voice-row">
+                <label className="voice-autospeak-toggle">
+                  <input
+                    type="checkbox"
+                    checked={autoSpeakQuestion}
+                    onChange={(e) => setAutoSpeakQuestion(e.target.checked)}
+                  />
+                  <span>Auto-read question aloud with interviewer's voice</span>
+                </label>
+              </div>
 
               <label className="interview-label" htmlFor="role">
                 Target job role
@@ -681,7 +982,9 @@ function App() {
                 disabled={loadingQuestion || loadingEvaluation}
               >
                 <Play size={16} />
-                {loadingQuestion ? "Loading question..." : "Start interview"}
+                {loadingQuestion
+                  ? "Generating question..."
+                  : `Start interview (${interviewLanguage === "hindi" ? "हिन्दी" : interviewLanguage === "hinglish" ? "Hinglish" : "English"})`}
               </button>
 
               {error && (
@@ -697,14 +1000,64 @@ function App() {
               {question && (
                 <div className="question-card">
                   <div className="question-card-heading">
-                    <MessageSquare size={20} />
-                    <strong>Your interview question</strong>
+                    <div className="question-heading-left">
+                      <MessageSquare size={20} />
+                      <strong>Your interview question</strong>
+                      <span className="question-lang-tag">
+                        {interviewLanguage === "hindi" ? "हिन्दी" : interviewLanguage === "hinglish" ? "Hinglish" : "English"}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      className={`voice-action-btn ${isSpeakingQuestion ? "speaking" : ""}`}
+                      onClick={handleToggleSpeakQuestion}
+                      title="Listen to question read aloud in English or Hindi"
+                    >
+                      {isSpeakingQuestion ? <VolumeX size={14} /> : <Volume2 size={14} />}
+                      <span>{isSpeakingQuestion ? "Stop voice" : "Listen question"}</span>
+                    </button>
                   </div>
-                  <p>{question}</p>
+                  <p className="question-body-text">{question}</p>
 
-                  <label className="interview-label" htmlFor="answer">
-                    Your answer
-                  </label>
+                  <div className="answer-header-row">
+                    <label className="interview-label" htmlFor="answer" style={{ margin: 0 }}>
+                      Your answer
+                    </label>
+                    <div className="voice-answer-controls">
+                      <button
+                        type="button"
+                        className={`mic-answer-btn ${isRecordingAnswer ? "recording" : ""}`}
+                        onClick={handleToggleRecordAnswer}
+                        title={isRecordingAnswer ? "Stop speaking" : "Speak your answer using microphone"}
+                      >
+                        {isRecordingAnswer ? <MicOff size={14} /> : <Mic size={14} />}
+                        <span>{isRecordingAnswer ? "Done Speaking" : `Voice Answer (${interviewLanguage === "hindi" ? "हिन्दी" : "English"})`}</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Real-time Voice Answer Recording Waveform */}
+                  {isRecordingAnswer && (
+                    <div className="voice-interview-active-banner">
+                      <div className="rec-pulse-ring">
+                        <span className="rec-dot" />
+                      </div>
+                      <div className="voice-transcribing-info">
+                        <strong>Listening in {interviewLanguage === "hindi" ? "Hindi (हिन्दी)" : "English / Hinglish"}...</strong>
+                        <p className="interim-voice-text">
+                          {interimVoiceAnswer ? `"${interimVoiceAnswer}"` : "Speak into your microphone..."}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        className="done-speaking-btn"
+                        onClick={handleToggleRecordAnswer}
+                      >
+                        Done speaking
+                      </button>
+                    </div>
+                  )}
+
                   <textarea
                     id="answer"
                     className="text-input answer-input"
@@ -715,7 +1068,13 @@ function App() {
                       setResult(null);
                       setError("");
                     }}
-                    placeholder="Write your answer here..."
+                    placeholder={
+                      interviewLanguage === "hindi"
+                        ? "अपना उत्तर यहाँ टाइप करें या 'Voice Answer' बटन दबाकर बोलें..."
+                        : interviewLanguage === "hinglish"
+                        ? "Apna answer yahan likhein ya 'Voice Answer' button se bolein..."
+                        : "Type your answer here or click 'Voice Answer' to speak using your microphone..."
+                    }
                     disabled={loadingEvaluation}
                   />
 
@@ -741,10 +1100,23 @@ function App() {
                   <div>
                     <h3>Recent interview attempts</h3>
                     <p className="muted">
-                      Your scores from this browser session.
+                      Your scores saved in this browser session.
                     </p>
                   </div>
-                  <Clock size={21} />
+                  <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+                    <button
+                      type="button"
+                      className="clear-history-btn"
+                      onClick={() => {
+                        if (window.confirm("Clear all interview history?")) {
+                          setHistory([]);
+                        }
+                      }}
+                    >
+                      Clear history
+                    </button>
+                    <Clock size={21} />
+                  </div>
                 </div>
                 {history.map((attempt) => (
                   <div className="history-row" key={attempt.id}>
@@ -1027,8 +1399,8 @@ function App() {
                 {[
                   {
                     label: "Topics completed",
-                    value: "12",
-                    note: "Sample dashboard data",
+                    value: String(syllabusCompletedCount),
+                    note: "Tracked in My Syllabus",
                     icon: BookOpen,
                     color: "blue",
                   },
@@ -1049,7 +1421,7 @@ function App() {
                   {
                     label: "Interview attempts",
                     value: String(history.length),
-                    note: "Current browser session",
+                    note: "Saved in local practice session",
                     icon: Mic,
                     color: "purple",
                   },
@@ -1089,35 +1461,28 @@ function App() {
 
           {page === "InterviewIQ" && renderInterviewPage()}
 
-          {page === "My Syllabus" &&
-            renderPlaceholder(
-              "My Syllabus",
-              "YOUR LEARNING WORKSPACE",
-              "Organise subjects, track topics and create a study plan that works for you.",
-              GraduationCap,
-              "Explore AI Tutor",
-              "AI Tutor"
-            )}
+          {page === "My Syllabus" && (
+            <SyllabusPage
+              onNavigateToTutor={() => navigateTo("AI Tutor")}
+              onNavigateToInterview={() => navigateTo("InterviewIQ")}
+            />
+          )}
 
-          {page === "AI Tutor" &&
-            renderPlaceholder(
-              "AI Tutor",
-              "YOUR PERSONAL STUDY COMPANION",
-              "Understand concepts, ask questions and learn at your own pace.",
-              Brain,
-              "Practise with InterviewIQ",
-              "InterviewIQ"
-            )}
+          {page === "AI Tutor" && (
+            <AITutorPage
+              initialSubject={role ? `${role} Core` : "Computer Science"}
+            />
+          )}
 
-          {page === "Career Roadmap" &&
-            renderPlaceholder(
-              "Career Roadmap",
-              "PLAN YOUR FUTURE",
-              "Turn your career ambitions into achievable learning milestones.",
-              Target,
-              "Improve interview skills",
-              "InterviewIQ"
-            )}
+          {page === "Career Roadmap" && (
+            <CareerRoadmapPage
+              onNavigateToInterview={(targetRole) => {
+                setRole(targetRole);
+                navigateTo("InterviewIQ");
+              }}
+              onNavigateToSyllabus={() => navigateTo("My Syllabus")}
+            />
+          )}
 
           {page === "Achievements" &&
             renderPlaceholder(
