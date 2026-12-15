@@ -1,4 +1,97 @@
-// Web Speech API Voice Recognition & Synthesis Utility
+// Web Speech API Voice Recognition & Neural Text-to-Speech Utility
+
+import { API_BASE_URL } from "./api";
+
+const VOICE_STORAGE_KEY = "learnos_tts_voice_id";
+
+export interface NeuralVoiceOption {
+  id: string;
+  label: string;
+  shortLabel: string;
+  lang: "en-US" | "en-IN" | "hi-IN";
+  gender: "male" | "female";
+}
+
+export const NEURAL_VOICE_OPTIONS: NeuralVoiceOption[] = [
+  {
+    id: "en-US-AndrewMultilingualNeural",
+    label: "Andrew • Natural Male (US)",
+    shortLabel: "Andrew (Male)",
+    lang: "en-US",
+    gender: "male",
+  },
+  {
+    id: "en-US-AriaNeural",
+    label: "Aria • Expressive Female (US)",
+    shortLabel: "Aria (Female)",
+    lang: "en-US",
+    gender: "female",
+  },
+  {
+    id: "en-US-AvaMultilingualNeural",
+    label: "Ava • Warm Female (US)",
+    shortLabel: "Ava (Female)",
+    lang: "en-US",
+    gender: "female",
+  },
+  {
+    id: "en-US-BrianMultilingualNeural",
+    label: "Brian • Deep Male (US)",
+    shortLabel: "Brian (Male)",
+    lang: "en-US",
+    gender: "male",
+  },
+  {
+    id: "en-IN-NeerjaNeural",
+    label: "Neerja • Indian English (Female)",
+    shortLabel: "Neerja (IN)",
+    lang: "en-IN",
+    gender: "female",
+  },
+  {
+    id: "en-IN-PrabhatNeural",
+    label: "Prabhat • Indian English (Male)",
+    shortLabel: "Prabhat (IN)",
+    lang: "en-IN",
+    gender: "male",
+  },
+  {
+    id: "hi-IN-SwaraNeural",
+    label: "Swara • Hindi (Female)",
+    shortLabel: "Swara (HI)",
+    lang: "hi-IN",
+    gender: "female",
+  },
+  {
+    id: "hi-IN-MadhurNeural",
+    label: "Madhur • Hindi (Male)",
+    shortLabel: "Madhur (HI)",
+    lang: "hi-IN",
+    gender: "male",
+  },
+];
+
+export function getSavedVoiceId(): string {
+  try {
+    const saved = localStorage.getItem(VOICE_STORAGE_KEY);
+    if (saved && NEURAL_VOICE_OPTIONS.some((v) => v.id === saved)) {
+      return saved;
+    }
+  } catch {
+    // Ignore storage errors
+  }
+  return NEURAL_VOICE_OPTIONS[0].id;
+}
+
+export function setSavedVoiceId(voiceId: string): void {
+  try {
+    if (NEURAL_VOICE_OPTIONS.some((v) => v.id === voiceId)) {
+      localStorage.setItem(VOICE_STORAGE_KEY, voiceId);
+    }
+  } catch {
+    // Ignore storage errors
+  }
+}
 
 // Speech Recognition Type Definitions for window
 interface IWindow extends Window {
@@ -67,7 +160,6 @@ export function startListening(options: ListenOptions): () => void {
       if (event.error === "not-allowed") {
         msg = "Microphone permission was denied. Please allow microphone access in your browser settings.";
       } else if (event.error === "no-speech") {
-        // Soft timeout when user stops speaking
         return;
       } else {
         msg = `Voice recognition error: ${event.error}`;
@@ -103,15 +195,16 @@ export function stopListening(): void {
 }
 
 // ---------------------------------------------------------
-// TEXT TO SPEECH (VOICE READOUT)
+// TEXT TO SPEECH (NEURAL BACKEND + SMART BROWSER FALLBACK)
 // ---------------------------------------------------------
 
 export function isSpeechSynthesisSupported(): boolean {
-  return typeof window !== "undefined" && "speechSynthesis" in window;
+  return typeof window !== "undefined" && ("Audio" in window || "speechSynthesis" in window);
 }
 
 export interface SpeakOptions {
   lang?: "en-IN" | "en-US" | "hi-IN";
+  voiceId?: string;
   rate?: number;
   pitch?: number;
   onStart?: () => void;
@@ -122,7 +215,7 @@ export interface SpeakOptions {
 let cachedVoices: SpeechSynthesisVoice[] = [];
 
 function loadVoices(): SpeechSynthesisVoice[] {
-  if (!isSpeechSynthesisSupported()) return [];
+  if (typeof window === "undefined" || !("speechSynthesis" in window)) return [];
   const voices = window.speechSynthesis.getVoices();
   if (voices.length > 0) cachedVoices = voices;
   return cachedVoices.length > 0 ? cachedVoices : voices;
@@ -140,18 +233,54 @@ let currentChunkIndex = 0;
 let activeUtterance: SpeechSynthesisUtterance | null = null;
 let currentOptions: SpeakOptions | null = null;
 
+// Neural audio playback state
+let activeAudio: HTMLAudioElement | null = null;
+let activeAudioUrl: string | null = null;
+let activeAbortController: AbortController | null = null;
+let speechGenerationId = 0;
+
 export function isSpeakingActive(): boolean {
-  return activeUtterance !== null;
+  return activeUtterance !== null || activeAudio !== null;
+}
+
+function cleanupActiveAudio(): void {
+  if (activeAbortController) {
+    try {
+      activeAbortController.abort();
+    } catch {
+      // Ignored
+    }
+    activeAbortController = null;
+  }
+  if (activeAudio) {
+    try {
+      activeAudio.pause();
+      activeAudio.src = "";
+    } catch {
+      // Ignored
+    }
+    activeAudio = null;
+  }
+  if (activeAudioUrl) {
+    try {
+      URL.revokeObjectURL(activeAudioUrl);
+    } catch {
+      // Ignored
+    }
+    activeAudioUrl = null;
+  }
 }
 
 export function stopSpeaking(): void {
+  speechGenerationId += 1;
+  cleanupActiveAudio();
+
   speakingChunks = [];
   currentChunkIndex = 0;
   activeUtterance = null;
-  activeUtterance = null;
   currentOptions = null;
 
-  if (isSpeechSynthesisSupported()) {
+  if (typeof window !== "undefined" && "speechSynthesis" in window) {
     try {
       window.speechSynthesis.cancel();
     } catch {
@@ -160,23 +289,23 @@ export function stopSpeaking(): void {
   }
 }
 
-function splitTextIntoSentences(text: string): string[] {
-  // Clean markdown links, fences, and code tags
-  const cleaned = text
+function cleanTextForSpeech(text: string): string {
+  return text
     .replace(/```[\s\S]*?```/g, "Code block omitted.")
     .replace(/`([^`]+)`/g, "$1")
     .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
     .replace(/[*#_~]/g, "")
     .trim();
+}
 
-  // Split into sentences using period, question mark, exclamation, or Devanagari danda '।'
+function splitTextIntoSentences(text: string): string[] {
+  const cleaned = cleanTextForSpeech(text);
   const rawParts = cleaned.split(/(?<=[.?!।\n])\s+/);
   const chunks: string[] = [];
 
   for (const part of rawParts) {
     const trimmed = part.trim();
     if (!trimmed) continue;
-    // If a sentence is very long (> 200 chars), split by comma or clause
     if (trimmed.length > 200) {
       const subParts = trimmed.split(/(?<=[,;])\s+/);
       for (const sp of subParts) {
@@ -190,7 +319,33 @@ function splitTextIntoSentences(text: string): string[] {
   return chunks.length > 0 ? chunks : [cleaned];
 }
 
-function playNextChunk(): void {
+function scoreBrowserVoice(voice: SpeechSynthesisVoice, targetLang: string, preferredGender?: "male" | "female"): number {
+  const name = voice.name.toLowerCase();
+  const lang = voice.lang.toLowerCase();
+  const target = targetLang.toLowerCase();
+
+  let score = 0;
+  if (lang === target) score += 40;
+  else if (lang.startsWith(target.split("-")[0])) score += 20;
+  else return -100;
+
+  // Strongly favor neural / natural / Google voices over robotic legacy SAPI5 voices
+  if (name.includes("natural")) score += 60;
+  if (name.includes("neural") || name.includes("online")) score += 45;
+  if (name.includes("google")) score += 40;
+  if (name.includes("enhanced") || name.includes("premium") || name.includes("samantha")) score += 30;
+  if (/(aria|jenny|guy|andrew|ava|brian|neerja|prabhat|swara|rishi)/i.test(name)) score += 25;
+
+  if (preferredGender === "female" && /(aria|jenny|ava|neerja|swara|female|zira|samantha)/i.test(name)) score += 10;
+  if (preferredGender === "male" && /(andrew|guy|brian|prabhat|madhur|male|rishi|david)/i.test(name)) score += 10;
+
+  // Penalize robotic legacy desktop SAPI voices so they're only last resort
+  if (name.includes("desktop") || /\b(david|zira|mark)\b/i.test(name)) score -= 35;
+
+  return score;
+}
+
+function playNextChunk(preferredGender?: "male" | "female"): void {
   if (currentChunkIndex >= speakingChunks.length) {
     const onEnd = currentOptions?.onEnd;
     stopSpeaking();
@@ -199,7 +354,7 @@ function playNextChunk(): void {
   }
 
   const chunk = speakingChunks[currentChunkIndex];
-  const targetLang = currentOptions?.lang || "en-IN";
+  const targetLang = currentOptions?.lang || "en-US";
 
   const utterance = new SpeechSynthesisUtterance(chunk);
   activeUtterance = utterance;
@@ -208,36 +363,19 @@ function playNextChunk(): void {
   utterance.rate = currentOptions?.rate ?? 1.0;
   utterance.pitch = currentOptions?.pitch ?? 1.0;
 
-  // Pick best available voice
   const voices = loadVoices();
-  let matchedVoice = voices.find(
-    (v) => v.lang.toLowerCase() === targetLang.toLowerCase()
-  );
+  const ranked = voices
+    .map((v) => ({ v, score: scoreBrowserVoice(v, targetLang, preferredGender) }))
+    .filter((item) => item.score > -50)
+    .sort((a, b) => b.score - a.score);
 
-  if (!matchedVoice && targetLang === "hi-IN") {
-    matchedVoice = voices.find(
-      (v) =>
-        v.lang.toLowerCase().startsWith("hi") ||
-        v.name.toLowerCase().includes("hindi") ||
-        v.name.includes("हिन्दी")
-    );
-  }
-
-  if (!matchedVoice && targetLang.startsWith("en")) {
-    matchedVoice = voices.find(
-      (v) =>
-        v.lang.toLowerCase().startsWith("en-in") ||
-        v.lang.toLowerCase().startsWith("en-us")
-    );
-  }
-
-  if (matchedVoice) {
-    utterance.voice = matchedVoice;
+  if (ranked.length > 0) {
+    utterance.voice = ranked[0].v;
   }
 
   utterance.onend = () => {
     currentChunkIndex += 1;
-    playNextChunk();
+    playNextChunk(preferredGender);
   };
 
   utterance.onerror = (e) => {
@@ -256,6 +394,41 @@ function playNextChunk(): void {
   }
 }
 
+function fallbackToBrowserSpeech(text: string, options: SpeakOptions, preferredGender?: "male" | "female"): void {
+  if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+    options.onError?.("Speech synthesis is not supported on this device.");
+    return;
+  }
+  const chunks = splitTextIntoSentences(text);
+  if (chunks.length === 0) return;
+
+  speakingChunks = chunks;
+  currentChunkIndex = 0;
+  currentOptions = options;
+  playNextChunk(preferredGender);
+}
+
+function resolveNeuralVoiceId(options: SpeakOptions): { voiceId: string; option?: NeuralVoiceOption } {
+  const chosenId = options.voiceId || getSavedVoiceId();
+  const chosen = NEURAL_VOICE_OPTIONS.find((v) => v.id === chosenId) || NEURAL_VOICE_OPTIONS[0];
+
+  // If Hindi mode is explicitly requested while an English voice is selected, auto-map to matching gender Hindi voice
+  if (options.lang === "hi-IN" && chosen.lang !== "hi-IN") {
+    const hiVoice =
+      NEURAL_VOICE_OPTIONS.find((v) => v.lang === "hi-IN" && v.gender === chosen.gender) ||
+      NEURAL_VOICE_OPTIONS.find((v) => v.lang === "hi-IN")!;
+    return { voiceId: hiVoice.id, option: hiVoice };
+  }
+
+  return { voiceId: chosen.id, option: chosen };
+}
+
+function toRatePercent(rate?: number): string {
+  if (!rate || Math.abs(rate - 1.0) < 0.01) return "+0%";
+  const pct = Math.round((rate - 1.0) * 100);
+  return `${pct >= 0 ? "+" : ""}${pct}%`;
+}
+
 export function speakText(text: string, options: SpeakOptions = {}): void {
   if (!isSpeechSynthesisSupported()) {
     options.onError?.("Speech synthesis is not supported on this device.");
@@ -264,15 +437,58 @@ export function speakText(text: string, options: SpeakOptions = {}): void {
 
   stopSpeaking();
 
-  if (!text || !text.trim()) return;
+  const cleaned = cleanTextForSpeech(text);
+  if (!cleaned) return;
 
-  const chunks = splitTextIntoSentences(text);
-  if (chunks.length === 0) return;
-
-  speakingChunks = chunks;
-  currentChunkIndex = 0;
-  currentOptions = options;
+  const genId = speechGenerationId;
+  const { voiceId, option } = resolveNeuralVoiceId(options);
+  const controller = new AbortController();
+  activeAbortController = controller;
 
   options.onStart?.();
-  playNextChunk();
+
+  fetch(`${API_BASE_URL}/api/tts`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      text: cleaned.slice(0, 2400),
+      voice: voiceId,
+      rate: toRatePercent(options.rate),
+    }),
+    signal: controller.signal,
+  })
+    .then(async (res) => {
+      if (!res.ok) throw new Error(`TTS HTTP ${res.status}`);
+      return await res.blob();
+    })
+    .then((blob) => {
+      if (genId !== speechGenerationId) return;
+      const url = URL.createObjectURL(blob);
+      activeAudioUrl = url;
+      const audio = new Audio(url);
+      activeAudio = audio;
+
+      audio.onended = () => {
+        if (genId !== speechGenerationId) return;
+        cleanupActiveAudio();
+        options.onEnd?.();
+      };
+
+      audio.onerror = () => {
+        if (genId !== speechGenerationId) return;
+        cleanupActiveAudio();
+        fallbackToBrowserSpeech(cleaned, options, option?.gender);
+      };
+
+      audio.play().catch(() => {
+        if (genId !== speechGenerationId) return;
+        cleanupActiveAudio();
+        fallbackToBrowserSpeech(cleaned, options, option?.gender);
+      });
+    })
+    .catch((err) => {
+      if (err?.name === "AbortError" || genId !== speechGenerationId) return;
+      cleanupActiveAudio();
+      fallbackToBrowserSpeech(cleaned, options, option?.gender);
+    });
 }

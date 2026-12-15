@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { LandingInterviewDemo } from "../components/LandingInterviewDemo";
 import { useAuth } from "../context/AuthContext";
 import "./LandingPage.css";
 
@@ -18,8 +19,7 @@ export function LandingPage({ dark, onToggleTheme, onNavigate }: LandingPageProp
   // FAQ Accordion State
   const [openFaq, setOpenFaq] = useState<number | null>(null);
 
-  // Audio Demo Session State
-  const [audioActive, setAudioActive] = useState(false);
+  // Code Snippet Copy State
   const [copiedCode, setCopiedCode] = useState(false);
 
   // Auto-cycle the 3D deck carousel every 4.8 seconds
@@ -1132,196 +1132,16 @@ export function LandingPage({ dark, onToggleTheme, onNavigate }: LandingPageProp
           </div>
         </section>
 
-        {/* FLAGSHIP INTERVIEWIQ STUDIO */}
+        {/* FLAGSHIP INTERVIEWIQ STUDIO (LIVE 2-QUESTION GUEST DEMO) */}
         <section
-          className="py-20 px-6 md:px-12 max-w-7xl mx-auto border-t border-slate-200 dark:border-outline-variant/20"
+          className="py-8 md:py-10 px-6 md:px-12 max-w-7xl mx-auto border-t border-slate-200 dark:border-outline-variant/20"
           id="interviewiq"
         >
-          <div className="rounded-2xl glass-panel p-8 md:p-12 border border-slate-200 dark:border-secondary-fixed/30 cobalt-glow relative overflow-hidden bg-white/95 dark:bg-surface-container-lowest/90 shadow-2xl">
-            <div className="absolute -top-24 -right-24 w-80 h-80 bg-lime-400/15 dark:bg-secondary-fixed/15 rounded-full blur-[100px] pointer-events-none" />
-            <div className="absolute -bottom-24 -left-24 w-80 h-80 bg-blue-500/15 dark:bg-primary-container/20 rounded-full blur-[100px] pointer-events-none" />
-
-            {/* Studio Header */}
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-8 border-b border-slate-200 dark:border-outline-variant/20">
-              <div>
-                <div className="inline-flex items-center gap-2 px-3 py-0.5 rounded-full bg-lime-500/15 dark:bg-secondary-fixed/10 border border-lime-600/30 dark:border-secondary-fixed/30 text-lime-800 dark:text-secondary-fixed font-mono text-[11px] mb-3 font-semibold">
-                  <span className="relative flex h-1.5 w-1.5">
-                    <span className="radar-ring absolute inline-flex h-full w-full rounded-full bg-lime-400 opacity-75" />
-                    <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-lime-500 dark:bg-secondary-fixed" />
-                  </span>
-                  AUDIO SYNTHESIS PIPELINE
-                </div>
-                <h2 className="text-2xl md:text-3xl font-bold font-['Space_Grotesk'] text-slate-950 dark:text-white m-0">
-                  InterviewIQ: Real-Time Audio Sparring Studio
-                </h2>
-                <p className="text-sm md:text-base text-slate-600 dark:text-slate-300 max-w-2xl mt-1 m-0">
-                  Simulate high-stakes coding, behavioral, and system design interviews with natural voice synthesis and
-                  real-time rubric feedback.
-                </p>
-              </div>
-
-              {/* Session Controls */}
-              <div className="flex items-center gap-3">
-                <span className="px-3 py-1.5 rounded bg-slate-100 dark:bg-surface-container-high font-mono text-xs text-slate-800 dark:text-slate-200 flex items-center gap-2 border border-slate-200 dark:border-outline-variant/40">
-                  <span className="relative flex h-2 w-2">
-                    <span className="radar-ring absolute inline-flex h-full w-full rounded-full bg-lime-400 opacity-75" />
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-lime-500 dark:bg-secondary-fixed" />
-                  </span>
-                  Session: Distributed Cache Design
-                </span>
-                <button
-                  className="lime-glow-btn font-mono text-xs font-bold px-4 py-2 rounded flex items-center gap-1.5 cursor-pointer"
-                  onClick={() => setAudioActive(!audioActive)}
-                >
-                  <span className="material-symbols-outlined text-[16px]">
-                    {audioActive ? "graphic_eq" : "mic"}
-                  </span>
-                  <span>{audioActive ? "Live Session Active" : "Launch Session"}</span>
-                </button>
-              </div>
-            </div>
-
-            {/* Studio Grid */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 pt-8">
-              {/* Visualizer & Dialogue */}
-              <div className="lg:col-span-7 flex flex-col justify-between space-y-6">
-                <div className="h-44 rounded-xl bg-slate-900 dark:bg-surface-container-lowest border border-slate-800 dark:border-outline-variant/30 flex flex-col items-center justify-center relative p-6 shadow-inner overflow-hidden">
-                  <div className="flex items-end justify-center gap-1.5 sm:gap-2 h-20 w-full mb-3 px-4">
-                    {[...Array(12)].map((_, i) => (
-                      <div
-                        key={i}
-                        className={`eq-bar w-1.5 sm:w-2 rounded-full ${
-                          i % 3 === 0
-                            ? "bg-lime-400"
-                            : i % 3 === 1
-                            ? "bg-sky-400"
-                            : "bg-blue-500"
-                        }`}
-                        style={{
-                          animationPlayState: audioActive ? "running" : "paused",
-                          height: audioActive ? undefined : "12px",
-                        }}
-                      />
-                    ))}
-                  </div>
-                  <div className="flex items-center justify-between w-full px-2 pt-2 border-t border-slate-800 text-[10px] font-mono text-slate-400">
-                    <span className="flex items-center gap-1.5 text-lime-400 font-semibold">
-                      <span className="w-1.5 h-1.5 rounded-full bg-lime-400 animate-ping" />
-                      Neural Vocoder: Active 48kHz
-                    </span>
-                    <span>Latent Loss: 0.0028 // Jitter: &lt;4ms</span>
-                  </div>
-                </div>
-
-                {/* Dialogue Transcript Snippet */}
-                <div className="space-y-3 text-xs sm:text-sm">
-                  <div className="p-3.5 rounded-lg bg-slate-50 dark:bg-surface-container-high/40 border border-slate-200 dark:border-outline-variant/30">
-                    <div className="flex items-center justify-between font-mono text-[11px] mb-1">
-                      <span className="text-blue-600 dark:text-primary font-semibold flex items-center gap-1">
-                        <span className="material-symbols-outlined text-[14px]">smart_toy</span>
-                        AI Interviewer
-                      </span>
-                      <span className="text-slate-400">14:02:18</span>
-                    </div>
-                    <p className="text-slate-800 dark:text-slate-200 m-0">
-                      "If our distributed Redis cluster hits a network partition between US-East and US-West, how do
-                      you handle cache invalidation without causing a thundering herd on Postgres?"
-                    </p>
-                  </div>
-                  <div className="p-3.5 rounded-lg bg-white dark:bg-surface-container-lowest/80 border border-lime-500/40 dark:border-secondary-fixed/30 shadow-sm">
-                    <div className="flex items-center justify-between font-mono text-[11px] mb-1">
-                      <span className="text-lime-700 dark:text-secondary-fixed font-semibold flex items-center gap-1">
-                        <span className="material-symbols-outlined text-[14px]">record_voice_over</span>
-                        You (Spoken Candidate)
-                      </span>
-                      <span className="text-slate-400">14:02:29</span>
-                    </div>
-                    <p className="text-slate-900 dark:text-slate-100 m-0">
-                      "I would implement probabilistic early expiration with mutex locks on key regeneration. The node
-                      seeing the partition serves slightly stale data while a single worker re-fetches."
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Telemetry Rubric & Meters */}
-              <div className="lg:col-span-5 flex flex-col justify-between space-y-6">
-                <div className="p-5 rounded-xl bg-slate-50 dark:bg-surface-container-lowest/90 border border-slate-200 dark:border-outline-variant/30 space-y-5">
-                  <div className="flex items-center justify-between border-b border-slate-200 dark:border-outline-variant/20 pb-3">
-                    <span className="font-mono text-slate-900 dark:text-white font-semibold text-xs flex items-center gap-1.5">
-                      <span className="material-symbols-outlined text-[16px] text-lime-600 dark:text-secondary-fixed">
-                        analytics
-                      </span>
-                      Live Telemetry Rubric
-                    </span>
-                    <span className="font-mono text-lime-700 dark:text-secondary-fixed px-2 py-0.5 rounded bg-lime-500/15 dark:bg-secondary-fixed/10 border border-lime-600/30 font-bold text-xs flex items-center gap-1">
-                      <span className="w-1.5 h-1.5 rounded-full bg-lime-500" />
-                      94 / 100 PASS
-                    </span>
-                  </div>
-
-                  {/* Rubric 1 */}
-                  <div className="space-y-1.5">
-                    <div className="flex justify-between font-mono text-xs">
-                      <span className="text-slate-600 dark:text-slate-300">Technical Precision & Tradeoffs</span>
-                      <span className="text-lime-700 dark:text-secondary-fixed font-bold">96%</span>
-                    </div>
-                    <div className="w-full bg-slate-200 dark:bg-surface-container-high h-1.5 rounded-full overflow-hidden">
-                      <div className="bg-lime-500 dark:bg-secondary-fixed h-full rounded-full w-[96%]" />
-                    </div>
-                  </div>
-
-                  {/* Rubric 2 */}
-                  <div className="space-y-1.5">
-                    <div className="flex justify-between font-mono text-xs">
-                      <span className="text-slate-600 dark:text-slate-300">Vocal Clarity & Cadence</span>
-                      <span className="text-blue-600 dark:text-primary font-bold">91%</span>
-                    </div>
-                    <div className="w-full bg-slate-200 dark:bg-surface-container-high h-1.5 rounded-full overflow-hidden">
-                      <div className="bg-blue-600 dark:bg-primary h-full rounded-full w-[91%]" />
-                    </div>
-                  </div>
-
-                  {/* Rubric 3 */}
-                  <div className="space-y-1.5">
-                    <div className="flex justify-between font-mono text-xs">
-                      <span className="text-slate-600 dark:text-slate-300">Handling Edge Cases & Partitions</span>
-                      <span className="text-lime-700 dark:text-secondary-fixed font-bold">95%</span>
-                    </div>
-                    <div className="w-full bg-slate-200 dark:bg-surface-container-high h-1.5 rounded-full overflow-hidden">
-                      <div className="bg-lime-500 dark:bg-secondary-fixed h-full rounded-full w-[95%]" />
-                    </div>
-                  </div>
-
-                  {/* Strength Badges */}
-                  <div className="pt-3 border-t border-slate-200 dark:border-outline-variant/20 space-y-2">
-                    <span className="font-mono text-slate-400 dark:text-outline block text-[11px] font-semibold">
-                      STRENGTH TAGS DETECTED:
-                    </span>
-                    <div className="flex flex-wrap gap-1.5">
-                      <span className="px-2 py-0.5 rounded bg-blue-50 dark:bg-primary-container/30 text-blue-700 dark:text-primary text-[11px] font-mono border border-blue-200 dark:border-primary/20">
-                        CAP Theorem Aware
-                      </span>
-                      <span className="px-2 py-0.5 rounded bg-blue-50 dark:bg-primary-container/30 text-blue-700 dark:text-primary text-[11px] font-mono border border-blue-200 dark:border-primary/20">
-                        Thundering Herd Solved
-                      </span>
-                      <span className="px-2 py-0.5 rounded bg-lime-500/20 text-lime-800 dark:text-secondary-fixed text-[11px] font-mono border border-lime-500/40 font-semibold">
-                        Zero Hesitation
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                <button
-                  className="lime-glow-btn font-mono text-xs font-bold px-6 py-3 rounded-lg flex items-center justify-center gap-2 shadow-md cursor-pointer w-full"
-                  onClick={() => onNavigate("InterviewIQ")}
-                >
-                  <span className="material-symbols-outlined text-[18px]">mic</span>
-                  <span>Practice In Full InterviewIQ Studio</span>
-                </button>
-              </div>
-            </div>
-          </div>
+          <LandingInterviewDemo
+            isLoggedIn={Boolean(user)}
+            onOpenAuthModal={(mode = "signup") => openAuthModal(mode)}
+            onNavigateToFullStudio={() => onNavigate("InterviewIQ")}
+          />
         </section>
 
         {/* 3-STEP WORKFLOW */}

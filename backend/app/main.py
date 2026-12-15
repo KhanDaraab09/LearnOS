@@ -8,7 +8,14 @@ from typing import Any, Literal
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse, Response
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
+
+try:
+    import edge_tts
+except ImportError:
+    edge_tts = None
 
 # Ensure project root and backend folder are in sys.path
 _current_dir = Path(__file__).resolve().parent
@@ -47,14 +54,22 @@ app = FastAPI(
     version="0.2.0",
 )
 
-# Development origins. Add your production frontend domain
-# explicitly before deploying the application.
+_allowed_origins = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+]
+_render_url = os.getenv("RENDER_EXTERNAL_URL", "").strip().rstrip("/")
+if _render_url:
+    _allowed_origins.append(_render_url)
+_extra_origins = os.getenv("ALLOWED_ORIGINS", "")
+for _origin in _extra_origins.split(","):
+    _clean_origin = _origin.strip().rstrip("/")
+    if _clean_origin and _clean_origin not in _allowed_origins:
+        _allowed_origins.append(_clean_origin)
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",
-        "http://127.0.0.1:5173",
-    ],
+    allow_origins=_allowed_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -234,8 +249,14 @@ class TutorChatResponse(BaseModel):
 # GENERAL ENDPOINTS
 # ---------------------------------------------------------
 
+FRONTEND_DIST_DIR = _repo_root / "frontend" / "dist"
+FRONTEND_INDEX_FILE = FRONTEND_DIST_DIR / "index.html"
+
+
 @app.get("/", tags=["General"])
 def home():
+    if FRONTEND_INDEX_FILE.is_file():
+        return FileResponse(FRONTEND_INDEX_FILE)
     return {
         "message": "Welcome to LearnOS API!",
         "status": "running",
@@ -292,16 +313,93 @@ def auth_status():
         and "your-project" not in supabase_url
     )
 
+    google_client_id = (
+        os.getenv("VITE_GOOGLE_CLIENT_ID", "").strip()
+        or os.getenv("GOOGLE_CLIENT_ID", "").strip()
+    )
+
     return {
         "provider": "supabase",
         "configured": configured,
         "mode": "live" if configured else "demo",
+        "google_client_id": google_client_id,
         "features": {
             "google_oauth": True,
             "email_signup": True,
             "demo_fallback": True,
         },
     }
+
+
+# ---------------------------------------------------------
+# NEURAL TEXT-TO-SPEECH (INTERVIEWIQ VOICE ENGINE)
+# ---------------------------------------------------------
+
+NEURAL_VOICES = [
+    {"id": "en-US-AndrewMultilingualNeural", "label": "Andrew (Natural Male • US)", "lang": "en-US"},
+    {"id": "en-US-AriaNeural", "label": "Aria (Expressive Female • US)", "lang": "en-US"},
+    {"id": "en-US-AvaMultilingualNeural", "label": "Ava (Warm Female • US)", "lang": "en-US"},
+    {"id": "en-US-BrianMultilingualNeural", "label": "Brian (Deep Male • US)", "lang": "en-US"},
+    {"id": "en-IN-NeerjaNeural", "label": "Neerja (Indian English • Female)", "lang": "en-IN"},
+    {"id": "en-IN-PrabhatNeural", "label": "Prabhat (Indian English • Male)", "lang": "en-IN"},
+    {"id": "hi-IN-SwaraNeural", "label": "Swara (Hindi • Female)", "lang": "hi-IN"},
+    {"id": "hi-IN-MadhurNeural", "label": "Madhur (Hindi • Male)", "lang": "hi-IN"},
+]
+
+ALLOWED_VOICE_IDS = {v["id"] for v in NEURAL_VOICES}
+
+
+class TTSRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=2500)
+    voice: str = Field(default="en-US-AndrewMultilingualNeural")
+    rate: str = Field(default="+0%")
+
+
+@app.get("/api/tts/voices", tags=["Speech"])
+def list_tts_voices():
+    """List available neural TTS voices."""
+    return {"voices": NEURAL_VOICES, "neural_enabled": edge_tts is not None}
+
+
+@app.post("/api/tts", tags=["Speech"])
+async def synthesize_neural_speech(request: TTSRequest):
+    """Synthesize natural neural speech audio (MP3) using edge-tts."""
+    if edge_tts is None:
+        raise HTTPException(
+            status_code=503,
+            detail="edge-tts is not installed on the backend.",
+        )
+
+    voice_id = request.voice if request.voice in ALLOWED_VOICE_IDS else "en-US-AndrewMultilingualNeural"
+    clean_text = request.text.strip()
+    if not clean_text:
+        raise HTTPException(status_code=422, detail="Text cannot be empty.")
+
+    rate_str = request.rate.strip() if request.rate else "+0%"
+    if not (rate_str.startswith("+") or rate_str.startswith("-")) or not rate_str.endswith("%"):
+        rate_str = "+0%"
+
+    try:
+        communicate = edge_tts.Communicate(clean_text, voice_id, rate=rate_str)
+        audio_buffer = bytearray()
+        async for chunk in communicate.stream():
+            if chunk.get("type") == "audio" and chunk.get("data"):
+                audio_buffer.extend(chunk["data"])
+
+        if not audio_buffer:
+            raise RuntimeError("No audio bytes generated.")
+
+        return Response(
+            content=bytes(audio_buffer),
+            media_type="audio/mpeg",
+            headers={"Cache-Control": "no-store"},
+        )
+    except Exception as exc:
+        logger.warning("Neural TTS synthesis failed: %s", exc)
+        raise HTTPException(
+            status_code=502,
+            detail="Neural TTS synthesis temporarily unavailable.",
+        ) from exc
 
 
 # ---------------------------------------------------------
@@ -1016,5 +1114,40 @@ Return ONLY valid JSON matching this exact structure:
                 "How is this tested in exams?",
             ],
         )
+
+
+# ---------------------------------------------------------
+# PRODUCTION FRONTEND STATIC SERVING (RENDER SINGLE-APP)
+# ---------------------------------------------------------
+
+if (FRONTEND_DIST_DIR / "assets").is_dir():
+    app.mount(
+        "/assets",
+        StaticFiles(directory=str(FRONTEND_DIST_DIR / "assets")),
+        name="frontend-assets",
+    )
+
+
+@app.get("/{full_path:path}", include_in_schema=False)
+def serve_frontend_spa(full_path: str):
+    if (
+        full_path.startswith("api/")
+        or full_path == "api"
+        or full_path in {"docs", "redoc", "openapi.json"}
+    ):
+        raise HTTPException(status_code=404, detail="Not found")
+
+    if FRONTEND_DIST_DIR.is_dir():
+        try:
+            candidate = (FRONTEND_DIST_DIR / full_path).resolve()
+            if candidate.is_file() and candidate.is_relative_to(FRONTEND_DIST_DIR.resolve()):
+                return FileResponse(candidate)
+        except Exception:
+            pass
+
+    if FRONTEND_INDEX_FILE.is_file():
+        return FileResponse(FRONTEND_INDEX_FILE)
+
+    raise HTTPException(status_code=404, detail="Not found")
 
 

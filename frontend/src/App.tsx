@@ -45,6 +45,9 @@ import {
   speakText,
   stopSpeaking,
   isSpeechRecognitionSupported,
+  NEURAL_VOICE_OPTIONS,
+  getSavedVoiceId,
+  setSavedVoiceId,
 } from "./lib/speech";
 
 import { SyllabusPage } from "./pages/SyllabusPage";
@@ -232,6 +235,7 @@ function App() {
 
   // Interview Voice States (English, Hindi, Hinglish)
   const [interviewLanguage, setInterviewLanguage] = useState<"english" | "hindi" | "hinglish">("english");
+  const [selectedVoiceId, setSelectedVoiceId] = useState<string>(() => getSavedVoiceId());
   const [autoSpeakQuestion, setAutoSpeakQuestion] = useState(false);
   const [isSpeakingQuestion, setIsSpeakingQuestion] = useState(false);
   const [isSpeakingModelAnswer, setIsSpeakingModelAnswer] = useState(false);
@@ -344,6 +348,7 @@ function App() {
     setIsSpeakingFeedback(false);
     speakText(question, {
       lang: getInterviewVoiceLang(),
+      voiceId: selectedVoiceId,
       rate: 1.0,
       onEnd: () => setIsSpeakingQuestion(false),
       onError: () => setIsSpeakingQuestion(false),
@@ -363,6 +368,7 @@ function App() {
     setIsSpeakingFeedback(false);
     speakText(result.model_answer, {
       lang: getInterviewVoiceLang(),
+      voiceId: selectedVoiceId,
       rate: 1.0,
       onEnd: () => setIsSpeakingModelAnswer(false),
       onError: () => setIsSpeakingModelAnswer(false),
@@ -388,6 +394,7 @@ function App() {
 
     speakText(feedbackText, {
       lang: getInterviewVoiceLang(),
+      voiceId: selectedVoiceId,
       rate: 1.0,
       onEnd: () => setIsSpeakingFeedback(false),
       onError: () => setIsSpeakingFeedback(false),
@@ -455,6 +462,7 @@ function App() {
         setIsSpeakingQuestion(true);
         speakText(response.question, {
           lang: getInterviewVoiceLang(),
+          voiceId: selectedVoiceId,
           rate: 1.0,
           onEnd: () => setIsSpeakingQuestion(false),
           onError: () => setIsSpeakingQuestion(false),
@@ -989,6 +997,26 @@ function App() {
                   <span>Auto-read question aloud with interviewer's voice</span>
                 </label>
               </div>
+
+              <label className="interview-label" htmlFor="interviewer-voice">
+                Interviewer Neural Voice
+              </label>
+              <select
+                id="interviewer-voice"
+                className="text-input"
+                value={selectedVoiceId}
+                onChange={(event) => {
+                  const nextVoice = event.target.value;
+                  setSelectedVoiceId(nextVoice);
+                  setSavedVoiceId(nextVoice);
+                }}
+              >
+                {NEURAL_VOICE_OPTIONS.map((v) => (
+                  <option key={v.id} value={v.id}>
+                    {v.label}
+                  </option>
+                ))}
+              </select>
 
               <label className="interview-label" htmlFor="role">
                 Target job role

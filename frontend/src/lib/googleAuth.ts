@@ -45,9 +45,14 @@ export interface GoogleUserProfile {
 
 const STORAGE_KEY_CLIENT_ID = "learnos_google_client_id";
 const DEMO_USER_KEY = "learnos_auth_user";
+let runtimeGoogleClientId = "";
+
+export function setRuntimeGoogleClientId(clientId: string): void {
+  runtimeGoogleClientId = clientId.trim();
+}
 
 /**
- * Get active Google OAuth Client ID (from Vite env or localStorage)
+ * Get active Google OAuth Client ID (from Vite env, runtime backend config, or localStorage)
  */
 export function getGoogleClientId(): string {
   const envId = import.meta.env.VITE_GOOGLE_CLIENT_ID?.trim();
@@ -56,6 +61,7 @@ export function getGoogleClientId(): string {
   }
   const localId = localStorage.getItem(STORAGE_KEY_CLIENT_ID)?.trim();
   if (localId) return localId;
+  if (runtimeGoogleClientId) return runtimeGoogleClientId;
   return "";
 }
 

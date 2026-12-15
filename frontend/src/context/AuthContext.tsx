@@ -1,5 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import type { AuthUser } from "../types/auth";
+import { API_BASE_URL } from "../lib/api";
+import { setRuntimeGoogleClientId } from "../lib/googleAuth";
 import {
   getCurrentUser,
   isSupabaseConfigured,
@@ -80,6 +82,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const [googleClientId, setGoogleClientIdState] = useState<string>(getGoogleClientId());
   const isGoogleConfigured = isSupabaseConfigured || Boolean(googleClientId);
+
+  // Hydrate runtime Google Client ID from backend env if not baked at build time
+  useEffect(() => {
+    if (googleClientId) return;
+    let active = true;
+    fetch(`${API_BASE_URL}/api/auth/status`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        const remoteId = typeof data?.google_client_id === "string" ? data.google_client_id.trim() : "";
+        if (active && remoteId) {
+          setRuntimeGoogleClientId(remoteId);
+          setGoogleClientIdState(remoteId);
+        }
+      })
+      .catch(() => {
+        // Backend offline; ignore
+      });
+    return () => {
+      active = false;
+    };
+  }, [googleClientId]);
 
   const saveGoogleClientId = (id: string) => {
     setGoogleClientId(id);
