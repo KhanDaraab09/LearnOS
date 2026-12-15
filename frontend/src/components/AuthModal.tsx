@@ -1,10 +1,16 @@
 import { useEffect, useState } from "react";
 import {
   AlertCircle,
+  ArrowLeft,
+  Check,
+  Copy,
+  ExternalLink,
   Eye,
   EyeOff,
+  Key,
   Lock,
   Mail,
+  Settings,
   Sparkles,
   User,
   X,
@@ -46,9 +52,13 @@ export function AuthModal() {
     openAuthModal,
     closeAuthModal,
     signInWithGoogle,
+    signInWithGoogleDemo,
     signUpWithEmail,
     signInWithEmail,
     isSupabaseConfigured,
+    isGoogleConfigured,
+    googleClientId,
+    saveGoogleClientId,
   } = useAuth();
 
   const [name, setName] = useState("");
@@ -58,7 +68,17 @@ export function AuthModal() {
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
-  // Close on Escape key
+  // Real Google Sign-In setup state
+  const [showGoogleSetup, setShowGoogleSetup] = useState(false);
+  const [tempClientId, setTempClientId] = useState(googleClientId || "");
+  const [copiedOrigin, setCopiedOrigin] = useState(false);
+  const [setupError, setSetupError] = useState("");
+
+  useEffect(() => {
+    setTempClientId(googleClientId);
+  }, [googleClientId]);
+
+  // Close on Escape key and prevent background body scrolling
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
       if (e.key === "Escape") {
@@ -67,14 +87,20 @@ export function AuthModal() {
     }
     if (isAuthModalOpen) {
       window.addEventListener("keydown", handleKeyDown);
+      const originalOverflow = document.body.style.overflow;
+      document.body.style.overflow = "hidden";
+      return () => {
+        window.removeEventListener("keydown", handleKeyDown);
+        document.body.style.overflow = originalOverflow;
+      };
     }
-    return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isAuthModalOpen, closeAuthModal]);
 
   // Reset form when modal opens or mode changes
   useEffect(() => {
     setError("");
     setPassword("");
+    setSetupError("");
   }, [authModalMode, isAuthModalOpen]);
 
   if (!isAuthModalOpen) return null;
@@ -93,9 +119,39 @@ export function AuthModal() {
     setSubmitting(true);
     const res = await signInWithGoogle();
     setSubmitting(false);
-    if (res?.error) {
+    if (res?.needsSetup) {
+      setShowGoogleSetup(true);
+    } else if (res?.error) {
       setError(res.error);
     }
+  };
+
+  const handleSaveAndSignInGoogle = async () => {
+    setSetupError("");
+    if (!tempClientId.trim()) {
+      setSetupError("Please enter your Google OAuth Web Client ID.");
+      return;
+    }
+    saveGoogleClientId(tempClientId.trim());
+    setSubmitting(true);
+    const res = await signInWithGoogle(tempClientId.trim());
+    setSubmitting(false);
+    if (res?.error) {
+      setSetupError(res.error);
+    } else {
+      setShowGoogleSetup(false);
+    }
+  };
+
+  const handleUseDemoAccount = () => {
+    signInWithGoogleDemo();
+    setShowGoogleSetup(false);
+  };
+
+  const copyOriginToClipboard = () => {
+    navigator.clipboard.writeText(window.location.origin);
+    setCopiedOrigin(true);
+    setTimeout(() => setCopiedOrigin(false), 2000);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -151,231 +207,403 @@ export function AuthModal() {
           <X size={16} />
         </button>
 
-        {/* Brand Header */}
-        <div className="auth-header">
-          <div className="auth-brand-badge">
-            <img src={logo} alt="" className="auth-brand-logo" />
-            <span>LearnOS Account</span>
-          </div>
-          <h2 id="auth-modal-title" className="auth-title">
-            {isSignUp ? "Create your account" : "Welcome back"}
-          </h2>
-          <p className="auth-subtitle">
-            {isSignUp
-              ? "Start mastering skills with your AI learning operating system."
-              : "Sign in to resume your interviews, syllabus, and roadmaps."}
-          </p>
-        </div>
+        {showGoogleSetup ? (
+          /* ========================================================
+             REAL GOOGLE AUTHENTICATION SETUP PANEL
+             ======================================================== */
+          <div className="auth-setup-panel">
+            <button
+              type="button"
+              className="auth-back-link"
+              onClick={() => {
+                setShowGoogleSetup(false);
+                setSetupError("");
+              }}
+            >
+              <ArrowLeft size={14} /> Back to Sign In
+            </button>
 
-        {/* Tab Switcher */}
-        <div className="auth-tabs">
-          <button
-            type="button"
-            className={`auth-tab-btn ${!isSignUp ? "active" : ""}`}
-            onClick={() => openAuthModal("signin")}
-          >
-            Sign In
-          </button>
-          <button
-            type="button"
-            className={`auth-tab-btn ${isSignUp ? "active" : ""}`}
-            onClick={() => openAuthModal("signup")}
-          >
-            Create Account
-          </button>
-        </div>
-
-        {/* Google OAuth Button */}
-        <button
-          type="button"
-          className="auth-google-btn"
-          onClick={handleGoogleClick}
-          disabled={submitting}
-        >
-          <GoogleIcon />
-          <span>
-            {isSignUp ? "Sign up with Google" : "Continue with Google"}
-          </span>
-        </button>
-
-        {/* Divider */}
-        <div className="auth-divider">
-          <span className="auth-divider-line" />
-          <span className="auth-divider-text">or with email</span>
-          <span className="auth-divider-line" />
-        </div>
-
-        {/* Form */}
-        <form className="auth-form" onSubmit={handleSubmit}>
-          {error && (
-            <div className="auth-error-banner" role="alert">
-              <AlertCircle size={15} />
-              <span>{error}</span>
+            <div className="auth-setup-header">
+              <div className="auth-google-badge">
+                <GoogleIcon />
+                <span>Google OAuth 2.0</span>
+              </div>
+              <h3 className="auth-setup-title">Real Google Sign-In</h3>
+              <p className="auth-setup-desc">
+                Sign in with your authentic Google account to use your original details (real name, original email, and Google profile picture).
+              </p>
             </div>
-          )}
 
-          {isSignUp && (
-            <div className="auth-field">
-              <label className="auth-label" htmlFor="auth-name">
-                Full Name
+            {setupError && (
+              <div className="auth-error-banner" role="alert">
+                <AlertCircle size={15} />
+                <span>{setupError}</span>
+              </div>
+            )}
+
+            <div className="auth-setup-field">
+              <label className="auth-label" htmlFor="google-client-id">
+                Google OAuth Web Client ID
               </label>
               <div className="auth-input-wrapper">
-                <User size={16} className="auth-input-icon" />
+                <Key size={16} className="auth-input-icon" />
                 <input
-                  id="auth-name"
+                  id="google-client-id"
                   type="text"
                   className="auth-input"
-                  placeholder="e.g. Maya Patel"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  required
+                  placeholder="e.g. 123456789-abcdef.apps.googleusercontent.com"
+                  value={tempClientId}
+                  onChange={(e) => setTempClientId(e.target.value)}
                   autoFocus
                 />
               </div>
             </div>
-          )}
 
-          <div className="auth-field">
-            <label className="auth-label" htmlFor="auth-email">
-              Email Address
-            </label>
-            <div className="auth-input-wrapper">
-              <Mail size={16} className="auth-input-icon" />
-              <input
-                id="auth-email"
-                type="email"
-                className="auth-input"
-                placeholder="name@example.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-              />
-            </div>
-          </div>
-
-          <div className="auth-field">
-            <label className="auth-label" htmlFor="auth-password">
-              <span>Password</span>
-              {!isSignUp && (
-                <button
-                  type="button"
-                  className="auth-text-link"
-                  style={{ fontSize: "0.72rem" }}
-                  onClick={() =>
-                    alert("Password reset instructions will be sent to your email.")
-                  }
-                >
-                  Forgot?
-                </button>
-              )}
-            </label>
-            <div className="auth-input-wrapper">
-              <Lock size={16} className="auth-input-icon" />
-              <input
-                id="auth-password"
-                type={showPassword ? "text" : "password"}
-                className="auth-input"
-                placeholder={isSignUp ? "At least 6 characters" : "Enter your password"}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-              />
+            {/* Quick helper for Authorized Origin */}
+            <div className="auth-origin-box">
+              <div className="auth-origin-info">
+                <span className="auth-origin-label">Authorized JavaScript Origin:</span>
+                <code className="auth-origin-code">{window.location.origin}</code>
+              </div>
               <button
                 type="button"
-                className="auth-eye-btn"
-                onClick={() => setShowPassword(!showPassword)}
-                tabIndex={-1}
-                aria-label={showPassword ? "Hide password" : "Show password"}
+                className="auth-copy-btn"
+                onClick={copyOriginToClipboard}
+                title="Copy origin to clipboard"
               >
-                {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                {copiedOrigin ? <Check size={13} color="#10b981" /> : <Copy size={13} />}
+                <span>{copiedOrigin ? "Copied" : "Copy"}</span>
               </button>
             </div>
 
-            {isSignUp && password && (
-              <div className="password-strength">
-                <div
-                  className={`password-strength-bar strength-${getPasswordStrength()}`}
-                />
+            {/* Step-by-step guidance */}
+            <div className="auth-setup-guide">
+              <div className="auth-guide-step">
+                <span className="step-num">1</span>
+                <span>
+                  Open{" "}
+                  <a
+                    href="https://console.cloud.google.com/apis/credentials"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="auth-external-link"
+                  >
+                    Google Cloud Console <ExternalLink size={11} />
+                  </a>
+                </span>
               </div>
-            )}
+              <div className="auth-guide-step">
+                <span className="step-num">2</span>
+                <span>
+                  Click <strong>Create Credentials</strong> &rarr; <strong>OAuth client ID</strong> &rarr; <strong>Web Application</strong>
+                </span>
+              </div>
+              <div className="auth-guide-step">
+                <span className="step-num">3</span>
+                <span>
+                  Add <code>{window.location.origin}</code> to <strong>Authorized JavaScript origins</strong>
+                </span>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              className="auth-submit-btn"
+              onClick={handleSaveAndSignInGoogle}
+              disabled={submitting}
+            >
+              {submitting ? (
+                <span>Launching Google...</span>
+              ) : (
+                <>
+                  <Sparkles size={16} />
+                  <span>Save & Sign In with Google</span>
+                </>
+              )}
+            </button>
+
+            <button
+              type="button"
+              className="auth-demo-alt-btn"
+              onClick={handleUseDemoAccount}
+            >
+              Or continue with a Demo Google Account for now
+            </button>
           </div>
+        ) : (
+          /* ========================================================
+             STANDARD AUTHENTICATION MODAL VIEW
+             ======================================================== */
+          <>
+            {/* Brand Header */}
+            <div className="auth-header">
+              <div className="auth-brand-badge">
+                <img src={logo} alt="" className="auth-brand-logo" />
+                <span>LearnOS Account</span>
+              </div>
+              <h2 id="auth-modal-title" className="auth-title">
+                {isSignUp ? "Create your account" : "Welcome back"}
+              </h2>
+              <p className="auth-subtitle">
+                {isSignUp
+                  ? "Start mastering skills with your AI learning operating system."
+                  : "Sign in to resume your interviews, syllabus, and roadmaps."}
+              </p>
+            </div>
 
-          <button
-            type="submit"
-            className="auth-submit-btn"
-            disabled={submitting}
-          >
-            {submitting ? (
-              <span>Connecting...</span>
-            ) : isSignUp ? (
-              <>
-                <Sparkles size={16} />
-                <span>Create Free Account</span>
-              </>
-            ) : (
-              <>
-                <Zap size={16} />
-                <span>Sign In to LearnOS</span>
-              </>
-            )}
-          </button>
-        </form>
-
-        {/* Footer switch note */}
-        <div className="auth-switch-note">
-          {isSignUp ? (
-            <>
-              Already have an account?
+            {/* Tab Switcher */}
+            <div className="auth-tabs">
               <button
                 type="button"
-                className="auth-text-link"
+                className={`auth-tab-btn ${!isSignUp ? "active" : ""}`}
                 onClick={() => openAuthModal("signin")}
               >
                 Sign In
               </button>
-            </>
-          ) : (
-            <>
-              Don't have an account yet?
               <button
                 type="button"
-                className="auth-text-link"
+                className={`auth-tab-btn ${isSignUp ? "active" : ""}`}
                 onClick={() => openAuthModal("signup")}
               >
-                Create one now
+                Create Account
               </button>
-            </>
-          )}
-        </div>
+            </div>
 
-        {/* Supabase connection status / Dev Mode Indicator */}
-        <div className="auth-dev-badge">
-          <span>
-            <span
-              style={{
-                width: 7,
-                height: 7,
-                borderRadius: "50%",
-                background: isSupabaseConfigured ? "#10b981" : "#38bdf8",
-                display: "inline-block",
-              }}
-            />
-            {isSupabaseConfigured
-              ? "Live Supabase Auth"
-              : "Demo Fallback Active"}
-          </span>
+            {/* Google OAuth Action */}
+            <div className="auth-google-wrapper">
+              <button
+                type="button"
+                className="auth-google-btn"
+                onClick={handleGoogleClick}
+                disabled={submitting}
+              >
+                <GoogleIcon />
+                <span>
+                  {isSignUp ? "Sign up with Google" : "Continue with Google"}
+                </span>
+              </button>
 
-          {!isSupabaseConfigured && (
-            <button
-              type="button"
-              className="auth-quick-fill-btn"
-              onClick={autofillDemoAccount}
-              title="Click to fill test credentials"
-            >
-              Fill Test Credentials
-            </button>
-          )}
-        </div>
+              <button
+                type="button"
+                className="auth-google-gear-btn"
+                onClick={() => setShowGoogleSetup(true)}
+                title="Configure Real Google OAuth Client ID"
+                aria-label="Google Authentication Settings"
+              >
+                <Settings size={15} />
+              </button>
+            </div>
+
+            {isGoogleConfigured && (
+              <div className="auth-google-status-pill">
+                <span
+                  style={{
+                    width: 6,
+                    height: 6,
+                    borderRadius: "50%",
+                    background: "#10b981",
+                    display: "inline-block",
+                  }}
+                />
+                Real Google Authenticator Active
+              </div>
+            )}
+
+            {/* Divider */}
+            <div className="auth-divider">
+              <span className="auth-divider-line" />
+              <span className="auth-divider-text">or with email</span>
+              <span className="auth-divider-line" />
+            </div>
+
+            {/* Form */}
+            <form className="auth-form" onSubmit={handleSubmit}>
+              {error && (
+                <div className="auth-error-banner" role="alert">
+                  <AlertCircle size={15} />
+                  <span>{error}</span>
+                </div>
+              )}
+
+              {isSignUp && (
+                <div className="auth-field">
+                  <label className="auth-label" htmlFor="auth-name">
+                    Full Name
+                  </label>
+                  <div className="auth-input-wrapper">
+                    <User size={16} className="auth-input-icon" />
+                    <input
+                      id="auth-name"
+                      type="text"
+                      className="auth-input"
+                      placeholder="e.g. Maya Patel"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      required
+                      autoFocus
+                    />
+                  </div>
+                </div>
+              )}
+
+              <div className="auth-field">
+                <label className="auth-label" htmlFor="auth-email">
+                  Email Address
+                </label>
+                <div className="auth-input-wrapper">
+                  <Mail size={16} className="auth-input-icon" />
+                  <input
+                    id="auth-email"
+                    type="email"
+                    className="auth-input"
+                    placeholder="name@example.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    required
+                  />
+                </div>
+              </div>
+
+              <div className="auth-field">
+                <label className="auth-label" htmlFor="auth-password">
+                  <span>Password</span>
+                  {!isSignUp && (
+                    <button
+                      type="button"
+                      className="auth-text-link"
+                      style={{ fontSize: "0.72rem" }}
+                      onClick={() =>
+                        alert("Password reset instructions will be sent to your email.")
+                      }
+                    >
+                      Forgot?
+                    </button>
+                  )}
+                </label>
+                <div className="auth-input-wrapper">
+                  <Lock size={16} className="auth-input-icon" />
+                  <input
+                    id="auth-password"
+                    type={showPassword ? "text" : "password"}
+                    className="auth-input"
+                    placeholder={isSignUp ? "At least 6 characters" : "Enter your password"}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    required
+                  />
+                  <button
+                    type="button"
+                    className="auth-eye-btn"
+                    onClick={() => setShowPassword(!showPassword)}
+                    tabIndex={-1}
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                  >
+                    {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                  </button>
+                </div>
+
+                {isSignUp && password && (
+                  <div className="password-strength">
+                    <div
+                      className={`password-strength-bar strength-${getPasswordStrength()}`}
+                    />
+                  </div>
+                )}
+              </div>
+
+              <button
+                type="submit"
+                className="auth-submit-btn"
+                disabled={submitting}
+              >
+                {submitting ? (
+                  <span>Connecting...</span>
+                ) : isSignUp ? (
+                  <>
+                    <Sparkles size={16} />
+                    <span>Create Free Account</span>
+                  </>
+                ) : (
+                  <>
+                    <Zap size={16} />
+                    <span>Sign In to LearnOS</span>
+                  </>
+                )}
+              </button>
+            </form>
+
+            {/* Footer switch note */}
+            <div className="auth-switch-note">
+              {isSignUp ? (
+                <>
+                  Already have an account?
+                  <button
+                    type="button"
+                    className="auth-text-link"
+                    onClick={() => openAuthModal("signin")}
+                  >
+                    Sign In
+                  </button>
+                </>
+              ) : (
+                <>
+                  Don't have an account yet?
+                  <button
+                    type="button"
+                    className="auth-text-link"
+                    onClick={() => openAuthModal("signup")}
+                  >
+                    Create one now
+                  </button>
+                </>
+              )}
+            </div>
+
+            {/* Supabase connection status / Dev Mode Indicator */}
+            <div className="auth-dev-badge">
+              <span>
+                <span
+                  style={{
+                    width: 7,
+                    height: 7,
+                    borderRadius: "50%",
+                    background:
+                      isSupabaseConfigured || isGoogleConfigured
+                        ? "#10b981"
+                        : "#38bdf8",
+                    display: "inline-block",
+                  }}
+                />
+                {isSupabaseConfigured
+                  ? "Live Supabase Auth"
+                  : isGoogleConfigured
+                  ? "Real Google Auth Ready"
+                  : "Demo Fallback Active"}
+              </span>
+
+              <div style={{ display: "flex", gap: "6px" }}>
+                {!isSupabaseConfigured && (
+                  <button
+                    type="button"
+                    className="auth-quick-fill-btn"
+                    onClick={autofillDemoAccount}
+                    title="Fill test email credentials"
+                  >
+                    Demo Fill
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="auth-quick-fill-btn"
+                  onClick={() => setShowGoogleSetup(true)}
+                  title="Configure Real Google OAuth Client ID"
+                >
+                  {isGoogleConfigured ? "Google Config" : "Setup Google"}
+                </button>
+              </div>
+            </div>
+          </>
+        )}
       </div>
     </div>
   );

@@ -1,5 +1,13 @@
 import { createClient, type SupabaseClient, type User as SupabaseUser } from "@supabase/supabase-js";
 import type { AuthUser } from "../types/auth";
+import {
+  signInWithGoogleOAuth,
+  isGoogleAuthConfigured,
+  getGoogleClientId,
+  setGoogleClientId,
+} from "./googleAuth";
+
+export { isGoogleAuthConfigured, getGoogleClientId, setGoogleClientId };
 
 // Environment variables from Vite (.env or system)
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL?.trim();
@@ -95,9 +103,14 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
 }
 
 /**
- * Sign In with Google OAuth
+ * Sign In with Google OAuth (supports both real Google Identity Services and Supabase OAuth)
  */
-export async function signInWithGoogle(): Promise<{ error?: string }> {
+export async function signInWithGoogle(customClientId?: string): Promise<{
+  user?: AuthUser;
+  error?: string;
+  needsSetup?: boolean;
+}> {
+  // Option 1: Live Supabase Auth
   if (supabase) {
     try {
       const { error } = await supabase.auth.signInWithOAuth({
@@ -117,7 +130,22 @@ export async function signInWithGoogle(): Promise<{ error?: string }> {
     }
   }
 
-  // Instant Dev/Demo Fallback: Generates an authentic Google authenticated user
+  // Option 2: Real Google Identity Services (GIS) OAuth
+  if (customClientId || isGoogleAuthConfigured()) {
+    return await signInWithGoogleOAuth(customClientId, notifyListeners);
+  }
+
+  // Option 3: Prompt for Google OAuth Client ID setup so user can sign in with original details
+  return {
+    needsSetup: true,
+    error: "Google OAuth Client ID is required to sign in with your real Google account.",
+  };
+}
+
+/**
+ * Dev / Demo Fallback: Explicitly generates an authentic demo Google user
+ */
+export function signInWithGoogleDemo(): { user: AuthUser } {
   const demoGoogleUser: AuthUser = {
     id: `google-user-${Date.now()}`,
     email: "alex.learnos@gmail.com",
@@ -129,7 +157,7 @@ export async function signInWithGoogle(): Promise<{ error?: string }> {
 
   localStorage.setItem(DEMO_USER_KEY, JSON.stringify(demoGoogleUser));
   notifyListeners(demoGoogleUser);
-  return {};
+  return { user: demoGoogleUser };
 }
 
 /**

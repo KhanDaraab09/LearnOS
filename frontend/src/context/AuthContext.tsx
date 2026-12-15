@@ -3,8 +3,11 @@ import type { AuthUser } from "../types/auth";
 import {
   getCurrentUser,
   isSupabaseConfigured,
+  getGoogleClientId,
+  setGoogleClientId,
   signInWithEmail,
   signInWithGoogle,
+  signInWithGoogleDemo,
   signOut,
   signUpWithEmail,
   subscribeToAuthChanges,
@@ -14,7 +17,15 @@ interface AuthContextType {
   user: AuthUser | null;
   loading: boolean;
   isSupabaseConfigured: boolean;
-  signInWithGoogle: () => Promise<{ error?: string }>;
+  isGoogleConfigured: boolean;
+  googleClientId: string;
+  saveGoogleClientId: (clientId: string) => void;
+  signInWithGoogle: (customClientId?: string) => Promise<{
+    user?: AuthUser;
+    error?: string;
+    needsSetup?: boolean;
+  }>;
+  signInWithGoogleDemo: () => { user: AuthUser };
   signUpWithEmail: (
     email: string,
     password: string,
@@ -67,11 +78,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const handleSignInWithGoogle = async () => {
+  const [googleClientId, setGoogleClientIdState] = useState<string>(getGoogleClientId());
+  const isGoogleConfigured = isSupabaseConfigured || Boolean(googleClientId);
+
+  const saveGoogleClientId = (id: string) => {
+    setGoogleClientId(id);
+    setGoogleClientIdState(id.trim());
+  };
+
+  const handleSignInWithGoogle = async (customClientId?: string) => {
     setLoading(true);
-    const result = await signInWithGoogle();
+    const result = await signInWithGoogle(customClientId);
     setLoading(false);
     return result;
+  };
+
+  const handleSignInWithGoogleDemo = () => {
+    return signInWithGoogleDemo();
   };
 
   const handleSignUpWithEmail = async (
@@ -114,7 +137,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         user,
         loading,
         isSupabaseConfigured,
+        isGoogleConfigured,
+        googleClientId,
+        saveGoogleClientId,
         signInWithGoogle: handleSignInWithGoogle,
+        signInWithGoogleDemo: handleSignInWithGoogleDemo,
         signUpWithEmail: handleSignUpWithEmail,
         signInWithEmail: handleSignInWithEmail,
         logout: handleLogout,
