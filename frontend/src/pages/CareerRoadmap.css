@@ -480,17 +480,33 @@
 }
 
 @media (max-width: 640px) {
+  .career-roadmap-page {
+    gap: 16px;
+  }
+  .roadmap-config-panel {
+    padding: 16px;
+  }
+  .preset-roles-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .roadmap-form-row {
     flex-direction: column;
     align-items: stretch;
   }
   .config-field {
     width: 100%;
+    min-width: 0;
   }
   .banner-stats {
     width: 100%;
   }
   .stat-box {
     flex: 1;
+  }
+}
+
+@media (max-width: 400px) {
+  .preset-roles-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

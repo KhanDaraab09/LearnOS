@@ -400,8 +400,8 @@ export function LandingInterviewDemo({
 
   return (
     <div className="rounded-2xl glass-panel p-4 sm:p-5 md:p-6 border border-slate-200 dark:border-secondary-fixed/30 cobalt-glow relative overflow-hidden bg-white/95 dark:bg-surface-container-lowest/90 shadow-2xl">
-      <div className="absolute -top-24 -right-24 w-72 h-72 bg-lime-400/15 dark:bg-secondary-fixed/15 rounded-full blur-[90px] pointer-events-none" />
-      <div className="absolute -bottom-24 -left-24 w-72 h-72 bg-blue-500/15 dark:bg-primary-container/20 rounded-full blur-[90px] pointer-events-none" />
+      <div className="ambient-orb-lime absolute -top-24 -right-24 w-72 h-72 rounded-full pointer-events-none" />
+      <div className="ambient-orb-blue absolute -bottom-24 -left-24 w-72 h-72 rounded-full pointer-events-none" />
 
       {/* Compact Studio Header */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3.5 border-b border-slate-200 dark:border-outline-variant/20">
@@ -439,14 +439,14 @@ export function LandingInterviewDemo({
         </div>
 
         {/* Session Controls */}
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto shrink-0">
           {ttsSupported && (
             <>
               <select
                 aria-label="Select AI interviewer voice"
                 value={selectedVoiceId}
                 onChange={(e) => handleVoiceChange(e.target.value)}
-                className="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-surface-container-high font-mono text-[11px] text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-outline-variant/40 cursor-pointer focus:outline-none focus:border-blue-400"
+                className="flex-1 sm:flex-initial min-w-0 max-w-full px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-surface-container-high font-mono text-[11px] text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-outline-variant/40 cursor-pointer focus:outline-none focus:border-blue-400"
                 title="Choose interviewer voice"
               >
                 {NEURAL_VOICE_OPTIONS.map((v) => (
@@ -602,7 +602,7 @@ export function LandingInterviewDemo({
                   }`}
                   style={{
                     animationPlayState: eqActive ? "running" : "paused",
-                    height: eqActive ? undefined : "8px",
+                    transform: eqActive ? undefined : "scaleY(0.22)",
                   }}
                 />
               ))}
@@ -720,7 +720,7 @@ export function LandingInterviewDemo({
                 value={displayAnswer}
                 onChange={(e) => setAnswerText(e.target.value)}
                 placeholder="Click 'Speak Answer' to use your mic, or type your response right here..."
-                className="w-full rounded-lg border border-slate-200 dark:border-outline-variant/30 bg-slate-50 dark:bg-surface-container-high/50 px-2.5 py-2 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 dark:focus:border-secondary-fixed resize-none"
+                className="w-full rounded-lg border border-slate-200 dark:border-outline-variant/30 bg-slate-50 dark:bg-surface-container-high/50 px-2.5 py-2 text-sm sm:text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 dark:focus:border-secondary-fixed resize-none"
               />
 
               {statusError && (

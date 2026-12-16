@@ -41,13 +41,16 @@
 html {
   min-width: 320px;
   min-height: 100%;
+  overflow-x: clip;
   scroll-behavior: smooth;
 }
 
 body {
   min-width: 320px;
   min-height: 100vh;
+  min-height: 100dvh;
   margin: 0;
+  overflow-x: clip;
   background: var(--bg);
   color: var(--text);
 }
@@ -4375,5 +4378,53 @@ footer > span {
 @keyframes moon-rotate-in {
   0% { transform: rotate(90deg) scale(0.5); opacity: 0; }
   100% { transform: rotate(0deg) scale(1); opacity: 1; }
+}
+
+/* =========================================
+   MOBILE PHONE PERFORMANCE & LAYOUT POLISH
+   ========================================= */
+
+@media (max-width: 768px) {
+  .app {
+    overflow-x: clip;
+  }
+
+  /* Keep scrolling 60fps on mobile by avoiding heavy continuous box-shadow/blur animations */
+  .ai-hero .ai-brain-aura,
+  .ai-hero .ai-energy-field {
+    animation: none;
+  }
+
+  .practice-actions,
+  .interview-language-switcher,
+  .voice-controls-group {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+}
+
+@media (max-width: 520px) {
+  .practice-voice-row {
+    padding: 8px 10px;
+  }
+
+  .practice-actions > button {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+
+  .interview-question-header,
+  .answer-header-row {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .voice-controls-group {
+    width: 100%;
+  }
+
+  .interview-voice-lang-select {
+    flex: 1;
+  }
 }
 

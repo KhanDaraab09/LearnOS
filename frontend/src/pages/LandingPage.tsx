@@ -22,6 +22,9 @@ export function LandingPage({ dark, onToggleTheme, onNavigate }: LandingPageProp
   // Code Snippet Copy State
   const [copiedCode, setCopiedCode] = useState(false);
 
+  // Mobile Header Drawer State
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
   // Auto-cycle the 3D deck carousel every 4.8 seconds
   useEffect(() => {
     if (isPaused) return;
@@ -46,6 +49,7 @@ export function LandingPage({ dark, onToggleTheme, onNavigate }: LandingPageProp
   };
 
   const scrollToSection = (id: string) => {
+    setMobileMenuOpen(false);
     const el = document.getElementById(id);
     if (el) {
       el.scrollIntoView({ behavior: "smooth" });
@@ -54,31 +58,34 @@ export function LandingPage({ dark, onToggleTheme, onNavigate }: LandingPageProp
 
   return (
     <div className={`learnos-landing ${dark ? "dark" : ""}`}>
-      {/* Ambient Atmospheric Glows */}
+      {/* Lightweight GPU-Friendly Ambient Atmospheric Glows (no heavy CSS filter:blur pass) */}
       <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
-        <div className="absolute -top-32 left-1/4 w-[500px] h-[500px] bg-blue-400 dark:bg-primary-container rounded-full blur-[160px] opacity-25 dark:opacity-30 animate-ambient-1" />
-        <div className="absolute top-[700px] -right-32 w-[480px] h-[480px] bg-lime-300 dark:bg-secondary-fixed rounded-full blur-[180px] opacity-20 dark:opacity-20 animate-ambient-2" />
-        <div className="absolute top-[1600px] -left-20 w-[520px] h-[520px] bg-blue-400 dark:bg-primary-container rounded-full blur-[190px] opacity-20 dark:opacity-20 animate-ambient-1" />
-        <div className="absolute bottom-20 left-1/3 w-[520px] h-[520px] bg-lime-300 dark:bg-secondary-fixed rounded-full blur-[190px] opacity-25 dark:opacity-20 animate-ambient-2" />
+        <div className="ambient-orb-blue absolute -top-32 left-1/4 w-[420px] sm:w-[560px] h-[420px] sm:h-[560px] rounded-full animate-ambient-1" />
+        <div className="ambient-orb-lime absolute top-[620px] -right-32 w-[400px] sm:w-[520px] h-[400px] sm:h-[520px] rounded-full animate-ambient-2" />
+        <div className="ambient-orb-blue hidden md:block absolute top-[1500px] -left-24 w-[540px] h-[540px] rounded-full animate-ambient-1" />
+        <div className="ambient-orb-lime hidden md:block absolute bottom-10 left-1/3 w-[540px] h-[540px] rounded-full animate-ambient-2" />
         <div className="absolute inset-0 bg-gradient-to-b from-blue-50/40 via-transparent to-lime-50/30 dark:from-primary-container/10 dark:via-transparent dark:to-secondary-fixed/5 pointer-events-none" />
       </div>
 
       {/* Header / Navigation Bar */}
-      <header className="top-0 sticky z-50 bg-white/90 dark:bg-surface/90 backdrop-blur-md border-b border-slate-200 dark:border-outline-variant/30 shadow-sm transition-colors duration-200">
-        <div className="flex justify-between items-center w-full px-6 md:px-12 max-w-7xl mx-auto h-16">
+      <header className="top-0 sticky z-50 bg-white/95 dark:bg-surface/95 md:backdrop-blur-md border-b border-slate-200 dark:border-outline-variant/30 shadow-sm transition-colors duration-200">
+        <div className="flex justify-between items-center w-full px-3.5 sm:px-6 md:px-12 max-w-7xl mx-auto h-14 sm:h-16 gap-2">
           {/* Brand Logo */}
           <button
-            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-            className="flex items-center gap-3 group bg-transparent border-none p-0 cursor-pointer text-left"
+            onClick={() => {
+              setMobileMenuOpen(false);
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
+            className="flex items-center gap-2 sm:gap-3 group bg-transparent border-none p-0 cursor-pointer text-left shrink-0"
           >
-            <div className="relative h-11 flex items-center justify-center p-0.5 group-hover:scale-105 transition-transform duration-300">
+            <div className="relative h-9 sm:h-11 flex items-center justify-center p-0.5 group-hover:scale-105 transition-transform duration-300">
               <img
                 alt="LearnOS Logo"
-                className="h-10 w-auto max-w-[130px] object-contain drop-shadow"
+                className="h-8 sm:h-10 w-auto max-w-[110px] sm:max-w-[130px] object-contain drop-shadow"
                 src={dark ? "/images/learnos-logo.png" : "/images/learnos-logo-light.png"}
               />
             </div>
-            <span className="text-xl font-bold font-['Space_Grotesk'] text-slate-950 dark:text-white tracking-tight group-hover:text-blue-500 dark:group-hover:text-primary transition-colors">
+            <span className="text-lg sm:text-xl font-bold font-['Space_Grotesk'] text-slate-950 dark:text-white tracking-tight group-hover:text-blue-500 dark:group-hover:text-primary transition-colors">
               LearnOS
             </span>
           </button>
@@ -122,11 +129,11 @@ export function LandingPage({ dark, onToggleTheme, onNavigate }: LandingPageProp
           </nav>
 
           {/* Trailing Action Controls */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
             {/* Light / Dark Theme Toggle Button */}
             <button
               aria-label={dark ? "Switch to Light Mode" : "Switch to Dark Mode"}
-              className="dynamic-theme-toggle flex items-center gap-2 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-outline-variant/40 bg-slate-100 hover:bg-slate-200 dark:bg-surface-container-high/60 dark:hover:bg-surface-container-high text-slate-700 dark:text-slate-200 transition-all active:scale-95 text-xs font-mono cursor-pointer shadow-sm"
+              className="dynamic-theme-toggle flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-lg border border-slate-200 dark:border-outline-variant/40 bg-slate-100 hover:bg-slate-200 dark:bg-surface-container-high/60 dark:hover:bg-surface-container-high text-slate-700 dark:text-slate-200 transition-all active:scale-95 text-xs font-mono cursor-pointer shadow-sm"
               onClick={(e) => onToggleTheme(e)}
               title={dark ? "Switch to Light Mode (Sun)" : "Switch to Dark Mode (Moon)"}
             >
@@ -145,15 +152,17 @@ export function LandingPage({ dark, onToggleTheme, onNavigate }: LandingPageProp
                   light_mode
                 </span>
               )}
-              <span className="font-semibold text-[11px] tracking-wide">{dark ? "Dark" : "Light"}</span>
+              <span className="hidden sm:inline font-semibold text-[11px] tracking-wide">
+                {dark ? "Dark" : "Light"}
+              </span>
             </button>
 
             {/* User Profile / Auth Actions */}
             {user ? (
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5 sm:gap-2">
                 <button
                   onClick={() => onNavigate("Overview")}
-                  className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-outline-variant/40 bg-white dark:bg-surface-container-high/60 hover:bg-slate-50 dark:hover:bg-surface-container-high text-slate-800 dark:text-slate-100 transition-all font-mono text-xs cursor-pointer shadow-sm"
+                  className="hidden sm:flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-outline-variant/40 bg-white dark:bg-surface-container-high/60 hover:bg-slate-50 dark:hover:bg-surface-container-high text-slate-800 dark:text-slate-100 transition-all font-mono text-xs cursor-pointer shadow-sm"
                   title={`Signed in as ${user.name}`}
                 >
                   {user.avatarUrl ? (
@@ -168,19 +177,20 @@ export function LandingPage({ dark, onToggleTheme, onNavigate }: LandingPageProp
                       {user.name.charAt(0).toUpperCase()}
                     </span>
                   )}
-                  <span className="max-w-[100px] truncate font-medium">
+                  <span className="max-w-[90px] truncate font-medium">
                     {user.name.split(" ")[0]}
                   </span>
                 </button>
                 <button
-                  className="lime-glow-btn font-mono text-xs font-bold px-3.5 py-1.5 rounded-lg flex items-center gap-1.5 active:scale-95 cursor-pointer"
+                  className="lime-glow-btn font-mono text-[11px] sm:text-xs font-bold px-2.5 sm:px-3.5 py-1.5 rounded-lg flex items-center gap-1 active:scale-95 cursor-pointer"
                   onClick={() => onNavigate("Overview")}
                 >
                   <span className="material-symbols-outlined text-[16px]">bolt</span>
-                  <span>Workspace</span>
+                  <span className="hidden sm:inline">Workspace</span>
+                  <span className="sm:hidden">App</span>
                 </button>
                 <button
-                  className="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-outline-variant/40 bg-slate-100 dark:bg-surface-container-high/40 text-slate-600 dark:text-slate-300 hover:text-red-500 dark:hover:text-red-400 font-mono text-xs cursor-pointer transition-colors"
+                  className="px-2 sm:px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-outline-variant/40 bg-slate-100 dark:bg-surface-container-high/40 text-slate-600 dark:text-slate-300 hover:text-red-500 dark:hover:text-red-400 font-mono text-xs cursor-pointer transition-colors"
                   onClick={() => logout()}
                   title="Sign Out"
                 >
@@ -188,45 +198,84 @@ export function LandingPage({ dark, onToggleTheme, onNavigate }: LandingPageProp
                 </button>
               </div>
             ) : (
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5 sm:gap-2">
                 <button
-                  className="font-mono text-xs font-semibold px-3 py-1.5 rounded-lg border border-slate-200 dark:border-outline-variant/40 bg-transparent hover:bg-slate-100 dark:hover:bg-surface-container-high text-slate-700 dark:text-slate-200 transition-all active:scale-95 cursor-pointer"
+                  className="font-mono text-[11px] sm:text-xs font-semibold px-2.5 sm:px-3 py-1.5 rounded-lg border border-slate-200 dark:border-outline-variant/40 bg-transparent hover:bg-slate-100 dark:hover:bg-surface-container-high text-slate-700 dark:text-slate-200 transition-all active:scale-95 cursor-pointer whitespace-nowrap"
                   onClick={() => openAuthModal("signin")}
                 >
                   Sign In
                 </button>
                 <button
-                  className="lime-glow-btn font-mono text-xs font-bold px-3.5 py-1.5 rounded-lg flex items-center gap-1.5 active:scale-95 cursor-pointer"
+                  className="lime-glow-btn font-mono text-[11px] sm:text-xs font-bold px-2.5 sm:px-3.5 py-1.5 rounded-lg flex items-center gap-1 active:scale-95 cursor-pointer whitespace-nowrap"
                   onClick={() => openAuthModal("signup")}
                 >
-                  <span className="material-symbols-outlined text-[16px]">person_add</span>
-                  <span>Create Account</span>
+                  <span className="material-symbols-outlined text-[15px] sm:text-[16px]">person_add</span>
+                  <span className="hidden sm:inline">Create Account</span>
+                  <span className="sm:hidden">Join</span>
                 </button>
               </div>
             )}
+
+            {/* Mobile Nav Menu Toggle */}
+            <button
+              type="button"
+              aria-label="Toggle navigation menu"
+              aria-expanded={mobileMenuOpen}
+              onClick={() => setMobileMenuOpen((v) => !v)}
+              className="md:hidden flex items-center justify-center w-8 h-8 rounded-lg border border-slate-200 dark:border-outline-variant/40 bg-slate-100 dark:bg-surface-container-high/60 text-slate-700 dark:text-slate-200 cursor-pointer"
+            >
+              <span className="material-symbols-outlined text-[18px]">
+                {mobileMenuOpen ? "close" : "menu"}
+              </span>
+            </button>
           </div>
         </div>
+
+        {/* Mobile Slide-Down Navigation Drawer */}
+        {mobileMenuOpen && (
+          <div className="md:hidden border-t border-slate-200 dark:border-outline-variant/20 bg-white dark:bg-surface-container-lowest px-4 py-3 space-y-1.5">
+            {[
+              { id: "features", label: "Features" },
+              { id: "interviewiq", label: "InterviewIQ Live Demo" },
+              { id: "for-students", label: "AI Tutor" },
+              { id: "how-it-works", label: "How It Works" },
+              { id: "faq", label: "FAQ" },
+            ].map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => scrollToSection(item.id)}
+                className="w-full text-left px-3 py-2 rounded-lg font-mono text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-surface-container-high bg-transparent border-none cursor-pointer flex items-center justify-between"
+              >
+                <span>{item.label}</span>
+                <span className="material-symbols-outlined text-[15px] text-slate-400">
+                  chevron_right
+                </span>
+              </button>
+            ))}
+          </div>
+        )}
       </header>
 
       <main className="relative z-10">
         {/* HERO SECTION */}
-        <section className="relative pt-14 pb-20 md:pt-20 md:pb-28 px-6 md:px-12 max-w-7xl mx-auto">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+        <section className="relative pt-8 pb-12 sm:pt-14 sm:pb-20 md:pt-20 md:pb-24 px-4 sm:px-6 md:px-12 max-w-7xl mx-auto">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-8 items-center">
             {/* Left Column: Value Proposition & CTAs */}
-            <div className="lg:col-span-6 flex flex-col items-start space-y-6">
+            <div className="lg:col-span-6 flex flex-col items-start space-y-5 sm:space-y-6">
               {/* Next-Gen Pill Badge */}
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full glass-panel border border-slate-200 dark:border-outline-variant/40 shadow-sm">
                 <span className="relative flex h-2 w-2">
                   <span className="radar-ring absolute inline-flex h-full w-full rounded-full bg-lime-400 opacity-75" />
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-lime-500 dark:bg-secondary-fixed" />
                 </span>
-                <span className="font-mono text-[11px] font-bold text-lime-700 dark:text-secondary-fixed tracking-wide uppercase">
+                <span className="font-mono text-[10px] sm:text-[11px] font-bold text-lime-700 dark:text-secondary-fixed tracking-wide uppercase">
                   ⚡ Next-Gen AI Learning Workspace
                 </span>
               </div>
 
               {/* Main Headline */}
-              <h1 className="text-4xl md:text-6xl font-bold font-['Space_Grotesk'] text-slate-950 dark:text-white tracking-tight leading-tight m-0">
+              <h1 className="text-3xl sm:text-5xl md:text-6xl font-bold font-['Space_Grotesk'] text-slate-950 dark:text-white tracking-tight leading-tight m-0">
                 Your Learning.
                 <br />
                 <span className="inline-flex items-center">
@@ -245,9 +294,9 @@ export function LandingPage({ dark, onToggleTheme, onNavigate }: LandingPageProp
               </p>
 
               {/* CTAs */}
-              <div className="flex flex-wrap items-center gap-4 pt-2 w-full sm:w-auto">
+              <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 sm:gap-4 pt-1 sm:pt-2 w-full">
                 <button
-                  className="lime-glow-btn font-mono text-xs font-bold px-6 py-3.5 rounded-lg flex items-center gap-2.5 shadow-lg active:scale-95 cursor-pointer"
+                  className="lime-glow-btn font-mono text-xs font-bold px-5 sm:px-6 py-3.5 rounded-lg flex items-center justify-center gap-2.5 shadow-lg active:scale-95 cursor-pointer w-full sm:w-auto"
                   onClick={() => {
                     if (user) {
                       onNavigate("Overview");
@@ -260,7 +309,7 @@ export function LandingPage({ dark, onToggleTheme, onNavigate }: LandingPageProp
                   <span>{user ? "Deploy LearnOS Workspace" : "Get Started Free (Google / Email)"}</span>
                 </button>
                 <button
-                  className="glass-panel text-slate-800 dark:text-slate-200 hover:text-blue-600 dark:hover:text-primary hover:border-blue-400 dark:hover:border-primary-container/80 transition-all font-mono text-xs font-semibold px-6 py-3.5 rounded-lg flex items-center gap-2 cursor-pointer border"
+                  className="glass-panel text-slate-800 dark:text-slate-200 hover:text-blue-600 dark:hover:text-primary hover:border-blue-400 dark:hover:border-primary-container/80 transition-all font-mono text-xs font-semibold px-5 sm:px-6 py-3.5 rounded-lg flex items-center justify-center gap-2 cursor-pointer border w-full sm:w-auto"
                   onClick={() => scrollToSection("features")}
                 >
                   <span className="material-symbols-outlined text-[20px]">explore</span>
@@ -269,7 +318,7 @@ export function LandingPage({ dark, onToggleTheme, onNavigate }: LandingPageProp
               </div>
 
               {/* Live Metric Strip */}
-              <div className="pt-4 flex items-center gap-6 text-xs font-mono text-slate-500 dark:text-slate-400 border-t border-slate-200 dark:border-outline-variant/30 w-full">
+              <div className="pt-4 flex flex-wrap items-center gap-3 sm:gap-6 text-xs font-mono text-slate-500 dark:text-slate-400 border-t border-slate-200 dark:border-outline-variant/30 w-full">
                 <div className="flex items-center gap-2">
                   <span className="material-symbols-outlined text-lime-500 text-[18px]">verified</span>
                   <span>Gemini 3.5 Flash Powered</span>
@@ -287,7 +336,7 @@ export function LandingPage({ dark, onToggleTheme, onNavigate }: LandingPageProp
               onMouseEnter={() => setIsPaused(true)}
               onMouseLeave={() => setIsPaused(false)}
             >
-              <div className="relative rounded-2xl glass-panel border border-blue-400/40 dark:border-primary/40 shadow-2xl cobalt-glow overflow-hidden bg-white/95 dark:bg-surface-container-lowest/95 backdrop-blur-xl border-lime-500/30">
+              <div className="relative rounded-2xl glass-panel border border-blue-400/40 dark:border-primary/40 shadow-2xl cobalt-glow overflow-hidden bg-white/95 dark:bg-surface-container-lowest/95 md:backdrop-blur-xl border-lime-500/30">
                 {/* Window Header */}
                 <div className="flex items-center justify-between px-4 py-3 border-b border-slate-200 dark:border-outline-variant/30 bg-slate-100/80 dark:bg-surface-container-high/50">
                   <div className="flex items-center gap-3">
@@ -776,7 +825,7 @@ export function LandingPage({ dark, onToggleTheme, onNavigate }: LandingPageProp
                 </div>
 
                 {/* Bottom Dots Indicator */}
-                <div className="px-4 py-2 border-t border-slate-200 dark:border-outline-variant/30 bg-slate-100/60 dark:bg-surface-container-high/40 flex items-center justify-between text-[10px] font-mono text-slate-500 dark:text-slate-400">
+                <div className="px-3 sm:px-4 py-2 border-t border-slate-200 dark:border-outline-variant/30 bg-slate-100/60 dark:bg-surface-container-high/40 flex items-center justify-between text-[10px] font-mono text-slate-500 dark:text-slate-400 gap-2">
                   <div className="flex items-center gap-1.5">
                     {[0, 1, 2].map((idx) => (
                       <button
@@ -791,7 +840,7 @@ export function LandingPage({ dark, onToggleTheme, onNavigate }: LandingPageProp
                       />
                     ))}
                   </div>
-                  <span>Click card or tabs to explore module</span>
+                  <span className="truncate">Tap tabs to switch modules</span>
                 </div>
               </div>
             </div>
@@ -799,7 +848,7 @@ export function LandingPage({ dark, onToggleTheme, onNavigate }: LandingPageProp
         </section>
 
         {/* PROBLEM VS SOLUTION COMPARISON */}
-        <section className="py-20 px-6 md:px-12 max-w-7xl mx-auto border-t border-slate-200 dark:border-outline-variant/20">
+        <section className="py-12 sm:py-16 md:py-20 px-4 sm:px-6 md:px-12 max-w-7xl mx-auto border-t border-slate-200 dark:border-outline-variant/20">
           <div className="text-center max-w-3xl mx-auto mb-16">
             <span className="font-mono text-xs text-lime-700 dark:text-secondary-fixed tracking-widest uppercase font-semibold">
               WHY STUDYING IS HARD
@@ -938,7 +987,7 @@ export function LandingPage({ dark, onToggleTheme, onNavigate }: LandingPageProp
 
         {/* 6 CORE MODULAR ENGINES */}
         <section
-          className="py-20 px-6 md:px-12 max-w-7xl mx-auto border-t border-slate-200 dark:border-outline-variant/20"
+          className="py-12 sm:py-16 md:py-20 px-4 sm:px-6 md:px-12 max-w-7xl mx-auto border-t border-slate-200 dark:border-outline-variant/20"
           id="features"
         >
           <div className="text-center max-w-3xl mx-auto mb-16">
@@ -1134,7 +1183,7 @@ export function LandingPage({ dark, onToggleTheme, onNavigate }: LandingPageProp
 
         {/* FLAGSHIP INTERVIEWIQ STUDIO (LIVE 2-QUESTION GUEST DEMO) */}
         <section
-          className="py-8 md:py-10 px-6 md:px-12 max-w-7xl mx-auto border-t border-slate-200 dark:border-outline-variant/20"
+          className="py-8 md:py-10 px-4 sm:px-6 md:px-12 max-w-7xl mx-auto border-t border-slate-200 dark:border-outline-variant/20"
           id="interviewiq"
         >
           <LandingInterviewDemo
@@ -1146,7 +1195,7 @@ export function LandingPage({ dark, onToggleTheme, onNavigate }: LandingPageProp
 
         {/* 3-STEP WORKFLOW */}
         <section
-          className="py-20 px-6 md:px-12 max-w-7xl mx-auto border-t border-slate-200 dark:border-outline-variant/20"
+          className="py-12 sm:py-16 md:py-20 px-4 sm:px-6 md:px-12 max-w-7xl mx-auto border-t border-slate-200 dark:border-outline-variant/20"
           id="how-it-works"
         >
           <div className="text-center max-w-3xl mx-auto mb-16">
@@ -1238,7 +1287,7 @@ export function LandingPage({ dark, onToggleTheme, onNavigate }: LandingPageProp
 
         {/* TARGET PROFILES */}
         <section
-          className="py-20 px-6 md:px-12 max-w-7xl mx-auto border-t border-slate-200 dark:border-outline-variant/20"
+          className="py-12 sm:py-16 md:py-20 px-4 sm:px-6 md:px-12 max-w-7xl mx-auto border-t border-slate-200 dark:border-outline-variant/20"
           id="for-students"
         >
           <div className="text-center max-w-3xl mx-auto mb-16">
@@ -1367,7 +1416,7 @@ export function LandingPage({ dark, onToggleTheme, onNavigate }: LandingPageProp
 
         {/* FAQS SECTION */}
         <section
-          className="py-20 px-6 md:px-12 max-w-4xl mx-auto border-t border-slate-200 dark:border-outline-variant/20"
+          className="py-12 sm:py-16 md:py-20 px-4 sm:px-6 md:px-12 max-w-4xl mx-auto border-t border-slate-200 dark:border-outline-variant/20"
           id="faq"
         >
           <div className="text-center mb-16">
@@ -1508,10 +1557,10 @@ export function LandingPage({ dark, onToggleTheme, onNavigate }: LandingPageProp
         </section>
 
         {/* BOTTOM CALL TO ACTION BANNER */}
-        <section className="py-24 px-6 md:px-12 max-w-7xl mx-auto" id="deploy">
-          <div className="relative rounded-3xl glass-panel p-10 md:p-16 border border-lime-500/50 dark:border-secondary-fixed/40 cobalt-glow text-center overflow-hidden bg-white/95 dark:bg-surface-container-lowest/80">
-            <div className="absolute -bottom-20 -right-20 w-80 h-80 bg-blue-500/20 dark:bg-primary-container/25 rounded-full blur-[120px] pointer-events-none" />
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-lime-400/20 dark:bg-secondary-fixed rounded-full blur-[140px] opacity-25 dark:opacity-15 pointer-events-none" />
+        <section className="py-12 sm:py-20 md:py-24 px-4 sm:px-6 md:px-12 max-w-7xl mx-auto" id="deploy">
+          <div className="relative rounded-3xl glass-panel p-6 sm:p-10 md:p-16 border border-lime-500/50 dark:border-secondary-fixed/40 cobalt-glow text-center overflow-hidden bg-white/95 dark:bg-surface-container-lowest/80">
+            <div className="ambient-orb-blue absolute -bottom-20 -right-20 w-72 h-72 rounded-full pointer-events-none" />
+            <div className="ambient-orb-lime absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 rounded-full opacity-50 pointer-events-none" />
             <div className="relative z-10 max-w-3xl mx-auto space-y-6">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-lime-500/15 dark:bg-secondary-fixed/10 border border-lime-600/30 dark:border-secondary-fixed/30 text-lime-800 dark:text-secondary-fixed font-mono text-[11px] font-semibold">
                 <span className="relative flex h-2 w-2">

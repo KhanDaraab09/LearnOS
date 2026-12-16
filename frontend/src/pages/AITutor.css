@@ -466,11 +466,41 @@
 }
 
 @media (max-width: 640px) {
+  .ai-tutor-page {
+    gap: 14px;
+  }
   .tutor-control-bar {
     flex-direction: column;
     align-items: stretch;
+    padding: 12px 14px;
+    gap: 10px;
+  }
+  .control-item {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .control-item input,
+  .control-item select {
+    min-width: 0;
+    flex: 1;
   }
   .auto-speak-toggle {
     margin-left: 0;
+  }
+  .tutor-chat-container {
+    height: calc(100dvh - 230px);
+    min-height: 380px;
+  }
+  .messages-stream {
+    padding: 14px;
+    gap: 12px;
+  }
+  .message-bubble-wrapper {
+    max-width: 94%;
+    gap: 8px;
+  }
+  .message-bubble {
+    padding: 11px 14px;
+    font-size: 13px;
   }
 }

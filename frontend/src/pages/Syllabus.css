@@ -1237,6 +1237,25 @@
 }
 
 @media (max-width: 640px) {
+  .syllabus-page {
+    gap: 16px;
+  }
+  .syllabus-overview-card {
+    padding: 16px;
+  }
+  .add-subject-btn {
+    width: 100%;
+    justify-content: center;
+  }
+  .modal-backdrop {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    padding: 12px;
+  }
+  .modal-card {
+    padding: 16px;
+    max-height: 92dvh;
+  }
   .form-row-2 {
     grid-template-columns: 1fr;
   }
