@@ -222,8 +222,10 @@ export function AuthModal() {
       aria-modal="true"
       aria-labelledby="auth-modal-title"
     >
-      <div className="auth-modal-card">
-        <div className="auth-modal-glow" aria-hidden="true" />
+      <div className="auth-modal-shell">
+        <div className="auth-modal-backdrop-glow" aria-hidden="true" />
+        <div className="auth-modal-card">
+          <div className="auth-modal-glow" aria-hidden="true" />
 
         <button
           className="auth-close-btn"
@@ -470,7 +472,7 @@ export function AuthModal() {
               </button>
             </div>
 
-            {/* Google Sign-In via Firebase */}
+            {/* Google Sign-In */}
             <div className="auth-google-wrapper">
               <button
                 type="button"
@@ -483,32 +485,7 @@ export function AuthModal() {
                   {isSignUp ? "Sign up with Google" : "Continue with Google"}
                 </span>
               </button>
-
-              <button
-                type="button"
-                className="auth-google-gear-btn"
-                onClick={() => setShowFirebaseSetup(true)}
-                title="Configure Firebase Authentication"
-                aria-label="Firebase Authentication Settings"
-              >
-                <Settings size={15} />
-              </button>
             </div>
-
-            {isFirebaseConfigured && (
-              <div className="auth-google-status-pill">
-                <span
-                  style={{
-                    width: 6,
-                    height: 6,
-                    borderRadius: "50%",
-                    background: "#10b981",
-                    display: "inline-block",
-                  }}
-                />
-                Firebase Google Auth Active
-              </div>
-            )}
 
             {/* Divider */}
             <div className="auth-divider">
@@ -660,44 +637,34 @@ export function AuthModal() {
               )}
             </div>
 
-            {/* Firebase connection status / Dev Mode Indicator */}
-            <div className="auth-dev-badge">
-              <span>
-                <span
-                  style={{
-                    width: 7,
-                    height: 7,
-                    borderRadius: "50%",
-                    background: isFirebaseConfigured ? "#10b981" : "#38bdf8",
-                    display: "inline-block",
-                  }}
-                />
-                {isFirebaseConfigured ? "Firebase Auth Ready" : "Demo Fallback Active"}
-              </span>
-
-              <div style={{ display: "flex", gap: "6px" }}>
-                {!isFirebaseConfigured && (
-                  <button
-                    type="button"
-                    className="auth-quick-fill-btn"
-                    onClick={autofillDemoAccount}
-                    title="Fill test email credentials"
-                  >
-                    Demo Fill
-                  </button>
-                )}
+            {/* Show minimal demo fill only when Firebase isn't configured */}
+            {!isFirebaseConfigured && (
+              <div className="auth-dev-badge">
+                <span>
+                  <span
+                    style={{
+                      width: 7,
+                      height: 7,
+                      borderRadius: "50%",
+                      background: "#38bdf8",
+                      display: "inline-block",
+                    }}
+                  />
+                  Demo Mode
+                </span>
                 <button
                   type="button"
                   className="auth-quick-fill-btn"
-                  onClick={() => setShowFirebaseSetup(true)}
-                  title="Configure Firebase Authentication"
+                  onClick={autofillDemoAccount}
+                  title="Fill test email credentials"
                 >
-                  {isFirebaseConfigured ? "Firebase Config" : "Setup Firebase"}
+                  Demo Fill
                 </button>
               </div>
-            </div>
+            )}
           </>
         )}
+        </div>
       </div>
     </div>
   );
