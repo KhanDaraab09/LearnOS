@@ -1,13 +1,17 @@
 import { useEffect, useRef, useState } from "react";
-import { ChevronUp, LogOut, Settings, ShieldCheck, UserCheck } from "lucide-react";
+import { ChevronUp, LogOut, Settings, ShieldCheck, Sparkles, UserCheck } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import "./UserAccountDropdown.css";
 
 interface UserAccountDropdownProps {
   collapsed?: boolean;
+  onOpenFeatureTour?: () => void;
 }
 
-export function UserAccountDropdown({ collapsed = false }: UserAccountDropdownProps) {
+export function UserAccountDropdown({
+  collapsed = false,
+  onOpenFeatureTour,
+}: UserAccountDropdownProps) {
   const { user, logout, openAuthModal } = useAuth();
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -112,6 +116,19 @@ export function UserAccountDropdown({ collapsed = false }: UserAccountDropdownPr
           </div>
 
           <div className="dropdown-items">
+            {onOpenFeatureTour && (
+              <button
+                className="dropdown-item"
+                onClick={() => {
+                  setOpen(false);
+                  onOpenFeatureTour();
+                }}
+              >
+                <Sparkles size={15} />
+                <span>Flagship Feature Tour</span>
+              </button>
+            )}
+
             <button
               className="dropdown-item"
               onClick={() => {

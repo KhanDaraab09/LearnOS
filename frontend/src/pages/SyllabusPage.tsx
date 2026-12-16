@@ -29,6 +29,7 @@ import {
   type TopicBreakdownResponse,
   type VideoItem,
 } from "../lib/api";
+import { scopedStorageKey } from "../lib/userStorage";
 import "./Syllabus.css";
 
 export type TopicStatus = "not_started" | "in_progress" | "completed";
@@ -85,7 +86,7 @@ const DEFAULT_SUBJECTS: Subject[] = [
           {
             id: "top-1-1",
             title: "Dynamic Arrays & In-Place Reversal",
-            status: "completed",
+            status: "not_started",
             priority: "High",
             estimatedMinutes: 45,
             notes: "Master amortized O(1) appending and pointer traversal.",
@@ -104,7 +105,7 @@ const DEFAULT_SUBJECTS: Subject[] = [
           {
             id: "top-1-2",
             title: "Hash Tables & Collision Resolution Techniques",
-            status: "completed",
+            status: "not_started",
             priority: "High",
             estimatedMinutes: 60,
             notes: "Chaining vs Open Addressing (Linear Probing, Quadratic).",
@@ -224,7 +225,7 @@ const DEFAULT_SUBJECTS: Subject[] = [
           {
             id: "top-2-1",
             title: "Process Control Block (PCB) & Context Switching",
-            status: "completed",
+            status: "not_started",
             priority: "High",
             estimatedMinutes: 40,
             notes: "CPU state saving, register restoration, kernel overhead.",
@@ -300,7 +301,7 @@ const DEFAULT_SUBJECTS: Subject[] = [
           {
             id: "top-3-1",
             title: "Functional Dependencies & 1NF, 2NF, 3NF Normalization",
-            status: "completed",
+            status: "not_started",
             priority: "High",
             estimatedMinutes: 60,
             notes: "Eliminating redundancy and insertion/deletion anomalies.",
@@ -363,7 +364,7 @@ interface SyllabusPageProps {
 export function SyllabusPage({ onNavigateToTutor }: SyllabusPageProps) {
   const [subjects, setSubjects] = useState<Subject[]>(() => {
     try {
-      const stored = localStorage.getItem("learnos_syllabus_data");
+      const stored = localStorage.getItem(scopedStorageKey("learnos_syllabus_data"));
       if (stored) {
         const parsed = JSON.parse(stored);
         if (Array.isArray(parsed) && parsed.length > 0) return parsed;
@@ -453,10 +454,13 @@ export function SyllabusPage({ onNavigateToTutor }: SyllabusPageProps) {
     videos: [],
   });
 
-  // Persist subjects to localStorage
+  // Persist subjects to localStorage per account
   useEffect(() => {
     try {
-      localStorage.setItem("learnos_syllabus_data", JSON.stringify(subjects));
+      localStorage.setItem(
+        scopedStorageKey("learnos_syllabus_data"),
+        JSON.stringify(subjects)
+      );
     } catch {
       // Storage quota or restriction fallback
     }

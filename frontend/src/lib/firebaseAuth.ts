@@ -20,6 +20,10 @@ import {
   type User as FirebaseUser,
 } from "firebase/auth";
 import type { AuthUser } from "../types/auth";
+import {
+  ensureFreshAccountInitialized,
+  resetUserWorkspaceData,
+} from "./userStorage";
 
 export interface FirebaseWebConfig {
   apiKey: string;
@@ -46,6 +50,16 @@ const listeners = new Set<AuthCallback>();
 
 function notifyListeners(user: AuthUser | null) {
   listeners.forEach((callback) => callback(user));
+}
+
+function commitAuthenticatedUser(user: AuthUser, forceReset = false): AuthUser {
+  localStorage.setItem(DEMO_USER_KEY, JSON.stringify(user));
+  if (forceReset) {
+    resetUserWorkspaceData(user.id);
+  }
+  ensureFreshAccountInitialized(user.id);
+  notifyListeners(user);
+  return user;
 }
 
 function isPlaceholder(val?: string): boolean {
@@ -230,9 +244,7 @@ function attachFirebaseListener(auth: Auth) {
 
   firebaseUnsubscribe = onAuthStateChanged(auth, (fbUser) => {
     if (fbUser) {
-      const mapped = mapFirebaseUser(fbUser);
-      localStorage.setItem(DEMO_USER_KEY, JSON.stringify(mapped));
-      notifyListeners(mapped);
+      commitAuthenticatedUser(mapFirebaseUser(fbUser));
     } else {
       try {
         const raw = localStorage.getItem(DEMO_USER_KEY);
@@ -240,6 +252,7 @@ function attachFirebaseListener(auth: Auth) {
           const parsed = JSON.parse(raw) as AuthUser;
           // Preserve explicit demo users when Firebase isn't signed in
           if (parsed.id.startsWith("user-") || parsed.id.startsWith("google-user-")) {
+            ensureFreshAccountInitialized(parsed.id);
             notifyListeners(parsed);
             return;
           }
@@ -256,9 +269,7 @@ function attachFirebaseListener(auth: Auth) {
   getRedirectResult(auth)
     .then((res) => {
       if (res?.user) {
-        const mapped = mapFirebaseUser(res.user);
-        localStorage.setItem(DEMO_USER_KEY, JSON.stringify(mapped));
-        notifyListeners(mapped);
+        commitAuthenticatedUser(mapFirebaseUser(res.user));
       }
     })
     .catch((err) => {
@@ -347,9 +358,7 @@ export async function signInWithGoogle(customConfig?: FirebaseWebConfig): Promis
 
   try {
     const credential = await signInWithPopup(auth, provider);
-    const mapped = mapFirebaseUser(credential.user);
-    localStorage.setItem(DEMO_USER_KEY, JSON.stringify(mapped));
-    notifyListeners(mapped);
+    const mapped = commitAuthenticatedUser(mapFirebaseUser(credential.user));
     return { user: mapped };
   } catch (err: unknown) {
     const code = (err as { code?: string })?.code;
@@ -376,9 +385,7 @@ export function signInWithGoogleDemo(): { user: AuthUser } {
     createdAt: new Date().toISOString(),
   };
 
-  localStorage.setItem(DEMO_USER_KEY, JSON.stringify(demoGoogleUser));
-  notifyListeners(demoGoogleUser);
-  return { user: demoGoogleUser };
+  return { user: commitAuthenticatedUser(demoGoogleUser, true) };
 }
 
 export async function signUpWithEmail(
@@ -407,9 +414,7 @@ export async function signUpWithEmail(
         ...mapFirebaseUser(cred.user),
         name: cleanName || mapFirebaseUser(cred.user).name,
       };
-      localStorage.setItem(DEMO_USER_KEY, JSON.stringify(mapped));
-      notifyListeners(mapped);
-      return { user: mapped };
+      return { user: commitAuthenticatedUser(mapped, true) };
     } catch (err) {
       return { error: formatFirebaseError(err, "Failed to create account") };
     }
@@ -439,9 +444,7 @@ export async function signUpWithEmail(
       createdAt: new Date().toISOString(),
     };
 
-    localStorage.setItem(DEMO_USER_KEY, JSON.stringify(newUser));
-    notifyListeners(newUser);
-    return { user: newUser };
+    return { user: commitAuthenticatedUser(newUser, true) };
   } catch {
     return { error: "Failed to create local account" };
   }
@@ -461,9 +464,7 @@ export async function signInWithEmail(
   if (auth) {
     try {
       const cred = await signInWithEmailAndPassword(auth, cleanEmail, password);
-      const mapped = mapFirebaseUser(cred.user);
-      localStorage.setItem(DEMO_USER_KEY, JSON.stringify(mapped));
-      notifyListeners(mapped);
+      const mapped = commitAuthenticatedUser(mapFirebaseUser(cred.user));
       return { user: mapped };
     } catch (err) {
       return { error: formatFirebaseError(err, "Sign in failed") };
@@ -489,9 +490,7 @@ export async function signInWithEmail(
         provider: "email",
         createdAt: new Date().toISOString(),
       };
-      localStorage.setItem(DEMO_USER_KEY, JSON.stringify(authUser));
-      notifyListeners(authUser);
-      return { user: authUser };
+      return { user: commitAuthenticatedUser(authUser) };
     }
 
     const createdUser: AuthUser = {
@@ -506,9 +505,7 @@ export async function signInWithEmail(
     };
     users.push({ email: cleanEmail, pass: password, name: createdUser.name, id: createdUser.id });
     localStorage.setItem(DEMO_USERS_DB_KEY, JSON.stringify(users));
-    localStorage.setItem(DEMO_USER_KEY, JSON.stringify(createdUser));
-    notifyListeners(createdUser);
-    return { user: createdUser };
+    return { user: commitAuthenticatedUser(createdUser, true) };
   } catch {
     return { error: "Authentication failed" };
   }

@@ -19,6 +19,7 @@ import {
   generateCareerRoadmap,
   type CareerRoadmapResponse,
 } from "../lib/api";
+import { scopedStorageKey } from "../lib/userStorage";
 import "./CareerRoadmap.css";
 
 const PRESET_ROLES = [
@@ -45,7 +46,7 @@ export function CareerRoadmapPage({ onNavigateToInterview }: CareerRoadmapPagePr
 
   const [roadmap, setRoadmap] = useState<CareerRoadmapResponse | null>(() => {
     try {
-      const saved = localStorage.getItem("learnos_career_roadmap");
+      const saved = localStorage.getItem(scopedStorageKey("learnos_career_roadmap"));
       if (saved) return JSON.parse(saved);
     } catch {
       // LocalStorage fallback
@@ -55,7 +56,9 @@ export function CareerRoadmapPage({ onNavigateToInterview }: CareerRoadmapPagePr
 
   const [completedSkills, setCompletedSkills] = useState<Record<string, boolean>>(() => {
     try {
-      const saved = localStorage.getItem("learnos_roadmap_completed_skills");
+      const saved = localStorage.getItem(
+        scopedStorageKey("learnos_roadmap_completed_skills")
+      );
       if (saved) return JSON.parse(saved);
     } catch {
       // Fallback
@@ -66,7 +69,10 @@ export function CareerRoadmapPage({ onNavigateToInterview }: CareerRoadmapPagePr
   useEffect(() => {
     if (roadmap) {
       try {
-        localStorage.setItem("learnos_career_roadmap", JSON.stringify(roadmap));
+        localStorage.setItem(
+          scopedStorageKey("learnos_career_roadmap"),
+          JSON.stringify(roadmap)
+        );
       } catch {
         // Storage quota fallback
       }
@@ -75,7 +81,10 @@ export function CareerRoadmapPage({ onNavigateToInterview }: CareerRoadmapPagePr
 
   useEffect(() => {
     try {
-      localStorage.setItem("learnos_roadmap_completed_skills", JSON.stringify(completedSkills));
+      localStorage.setItem(
+        scopedStorageKey("learnos_roadmap_completed_skills"),
+        JSON.stringify(completedSkills)
+      );
     } catch {
       // Storage quota fallback
     }

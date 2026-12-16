@@ -24,6 +24,7 @@ import {
   stopSpeaking,
   isSpeechRecognitionSupported,
 } from "../lib/speech";
+import { scopedStorageKey } from "../lib/userStorage";
 import "./AITutor.css";
 
 const QUICK_PROMPTS = [
@@ -58,7 +59,7 @@ export function AITutorPage({ initialSubject = "Computer Science", initialTopic 
   // Chat History
   const [messages, setMessages] = useState<ChatMessage[]>(() => {
     try {
-      const saved = localStorage.getItem("learnos_tutor_chat");
+      const saved = localStorage.getItem(scopedStorageKey("learnos_tutor_chat"));
       if (saved) return JSON.parse(saved);
     } catch {
       // LocalStorage fallback
@@ -85,10 +86,13 @@ export function AITutorPage({ initialSubject = "Computer Science", initialTopic 
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, loading]);
 
-  // Persist chat
+  // Persist chat per account
   useEffect(() => {
     try {
-      localStorage.setItem("learnos_tutor_chat", JSON.stringify(messages));
+      localStorage.setItem(
+        scopedStorageKey("learnos_tutor_chat"),
+        JSON.stringify(messages)
+      );
     } catch {
       // Storage fallback
     }

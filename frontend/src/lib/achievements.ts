@@ -1,4 +1,5 @@
 // LearnOS Level Progression, Time/Progress Badges & Downloadable Certificate/Member Badge Generator
+import { scopedStorageKey } from "./userStorage";
 
 export interface LevelTier {
   level: number;
@@ -99,16 +100,18 @@ const ACTIVE_DAYS_KEY = "learnos_active_days";
 export function recordActiveStudySeconds(deltaSeconds: number): number {
   let total = 0;
   try {
-    const raw = localStorage.getItem(STUDY_TIME_KEY);
+    const studyKey = scopedStorageKey(STUDY_TIME_KEY);
+    const activeDaysKey = scopedStorageKey(ACTIVE_DAYS_KEY);
+    const raw = localStorage.getItem(studyKey);
     total = Math.max(0, Number(raw) || 0) + Math.max(0, deltaSeconds);
-    localStorage.setItem(STUDY_TIME_KEY, String(total));
+    localStorage.setItem(studyKey, String(total));
 
     const today = new Date().toISOString().slice(0, 10);
-    const daysRaw = localStorage.getItem(ACTIVE_DAYS_KEY);
+    const daysRaw = localStorage.getItem(activeDaysKey);
     const days: string[] = daysRaw ? JSON.parse(daysRaw) : [];
     if (Array.isArray(days) && !days.includes(today)) {
       days.push(today);
-      localStorage.setItem(ACTIVE_DAYS_KEY, JSON.stringify(days.slice(-90)));
+      localStorage.setItem(activeDaysKey, JSON.stringify(days.slice(-90)));
     }
   } catch {
     // Ignore storage errors
@@ -128,7 +131,9 @@ export function getLearningStatsSnapshot(): LearningStatsSnapshot {
   let activeDays = 1;
 
   try {
-    const syllabusRaw = localStorage.getItem("learnos_syllabus_data");
+    const syllabusRaw = localStorage.getItem(
+      scopedStorageKey("learnos_syllabus_data")
+    );
     if (syllabusRaw) {
       const subjects = JSON.parse(syllabusRaw);
       if (Array.isArray(subjects)) {
@@ -141,16 +146,15 @@ export function getLearningStatsSnapshot(): LearningStatsSnapshot {
           });
         });
       }
-    } else {
-      topicsCompleted = 4;
-      totalTopics = 12;
     }
   } catch {
     // Fallback
   }
 
   try {
-    const historyRaw = localStorage.getItem("learnos_interview_history");
+    const historyRaw = localStorage.getItem(
+      scopedStorageKey("learnos_interview_history")
+    );
     if (historyRaw) {
       const hist = JSON.parse(historyRaw);
       if (Array.isArray(hist)) {
@@ -167,7 +171,7 @@ export function getLearningStatsSnapshot(): LearningStatsSnapshot {
   }
 
   try {
-    const tutorRaw = localStorage.getItem("learnos_tutor_chat");
+    const tutorRaw = localStorage.getItem(scopedStorageKey("learnos_tutor_chat"));
     if (tutorRaw) {
       const msgs = JSON.parse(tutorRaw);
       if (Array.isArray(msgs)) {
@@ -179,18 +183,27 @@ export function getLearningStatsSnapshot(): LearningStatsSnapshot {
   }
 
   try {
-    const skillsRaw = localStorage.getItem("learnos_roadmap_completed_skills");
+    const skillsRaw = localStorage.getItem(
+      scopedStorageKey("learnos_roadmap_completed_skills")
+    );
     if (skillsRaw) {
       const skills = JSON.parse(skillsRaw);
-      if (Array.isArray(skills)) roadmapSkillsDone = skills.length;
+      if (Array.isArray(skills)) {
+        roadmapSkillsDone = skills.length;
+      } else if (skills && typeof skills === "object") {
+        roadmapSkillsDone = Object.values(skills).filter(Boolean).length;
+      }
     }
   } catch {
     // Ignore
   }
 
   try {
-    studySeconds = Math.max(0, Number(localStorage.getItem(STUDY_TIME_KEY)) || 0);
-    const daysRaw = localStorage.getItem(ACTIVE_DAYS_KEY);
+    studySeconds = Math.max(
+      0,
+      Number(localStorage.getItem(scopedStorageKey(STUDY_TIME_KEY))) || 0
+    );
+    const daysRaw = localStorage.getItem(scopedStorageKey(ACTIVE_DAYS_KEY));
     if (daysRaw) {
       const days = JSON.parse(daysRaw);
       if (Array.isArray(days) && days.length > 0) {
