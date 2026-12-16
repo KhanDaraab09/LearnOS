@@ -1,28 +1,30 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import type { AuthUser } from "../types/auth";
 import { API_BASE_URL } from "../lib/api";
-import { setRuntimeGoogleClientId } from "../lib/googleAuth";
 import {
+  ensureFirebaseAuth,
   getCurrentUser,
-  isSupabaseConfigured,
-  getGoogleClientId,
-  setGoogleClientId,
+  getFirebaseConfig,
+  isFirebaseConfigured,
+  isValidFirebaseConfig,
+  saveFirebaseConfig,
+  setRuntimeFirebaseConfig,
   signInWithEmail,
   signInWithGoogle,
   signInWithGoogleDemo,
   signOut,
   signUpWithEmail,
   subscribeToAuthChanges,
-} from "../lib/supabase";
+  type FirebaseWebConfig,
+} from "../lib/firebaseAuth";
 
 interface AuthContextType {
   user: AuthUser | null;
   loading: boolean;
-  isSupabaseConfigured: boolean;
-  isGoogleConfigured: boolean;
-  googleClientId: string;
-  saveGoogleClientId: (clientId: string) => void;
-  signInWithGoogle: (customClientId?: string) => Promise<{
+  isFirebaseConfigured: boolean;
+  firebaseConfig: FirebaseWebConfig;
+  saveAndInitFirebase: (config: FirebaseWebConfig) => Promise<void>;
+  signInWithGoogle: (customConfig?: FirebaseWebConfig) => Promise<{
     user?: AuthUser;
     error?: string;
     needsSetup?: boolean;
@@ -51,11 +53,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [authModalMode, setAuthModalMode] = useState<"signin" | "signup">("signin");
+  const [firebaseConfig, setFirebaseConfigState] = useState<FirebaseWebConfig>(() =>
+    getFirebaseConfig()
+  );
+
+  const firebaseReady = isValidFirebaseConfig(firebaseConfig);
 
   useEffect(() => {
     let mounted = true;
 
-    // Load initial user
     getCurrentUser().then((currentUser) => {
       if (mounted) {
         setUser(currentUser);
@@ -63,7 +69,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     });
 
-    // Listen to auth changes
     const unsubscribe = subscribeToAuthChanges((updatedUser) => {
       if (mounted) {
         setUser(updatedUser);
@@ -80,20 +85,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const [googleClientId, setGoogleClientIdState] = useState<string>(getGoogleClientId());
-  const isGoogleConfigured = isSupabaseConfigured || Boolean(googleClientId);
-
-  // Hydrate runtime Google Client ID from backend env if not baked at build time
+  // Optional hydration from backend env vars if not already configured locally
   useEffect(() => {
-    if (googleClientId) return;
+    if (firebaseReady) return;
     let active = true;
     fetch(`${API_BASE_URL}/api/auth/status`)
       .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        const remoteId = typeof data?.google_client_id === "string" ? data.google_client_id.trim() : "";
-        if (active && remoteId) {
-          setRuntimeGoogleClientId(remoteId);
-          setGoogleClientIdState(remoteId);
+      .then(async (data) => {
+        const remote = data?.firebase_config as Partial<FirebaseWebConfig> | undefined;
+        if (active && remote && isValidFirebaseConfig(remote)) {
+          setRuntimeFirebaseConfig(remote);
+          const merged = getFirebaseConfig();
+          setFirebaseConfigState(merged);
+          await ensureFirebaseAuth(merged);
         }
       })
       .catch(() => {
@@ -102,16 +106,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => {
       active = false;
     };
-  }, [googleClientId]);
+  }, [firebaseReady]);
 
-  const saveGoogleClientId = (id: string) => {
-    setGoogleClientId(id);
-    setGoogleClientIdState(id.trim());
+  const saveAndInitFirebase = async (config: FirebaseWebConfig) => {
+    saveFirebaseConfig(config);
+    const updated = getFirebaseConfig();
+    setFirebaseConfigState(updated);
+    await ensureFirebaseAuth(updated);
   };
 
-  const handleSignInWithGoogle = async (customClientId?: string) => {
+  const handleSignInWithGoogle = async (customConfig?: FirebaseWebConfig) => {
     setLoading(true);
-    const result = await signInWithGoogle(customClientId);
+    const result = await signInWithGoogle(customConfig);
     setLoading(false);
     return result;
   };
@@ -159,10 +165,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       value={{
         user,
         loading,
-        isSupabaseConfigured,
-        isGoogleConfigured,
-        googleClientId,
-        saveGoogleClientId,
+        isFirebaseConfigured: firebaseReady || isFirebaseConfigured(),
+        firebaseConfig,
+        saveAndInitFirebase,
         signInWithGoogle: handleSignInWithGoogle,
         signInWithGoogleDemo: handleSignInWithGoogleDemo,
         signUpWithEmail: handleSignUpWithEmail,

@@ -1,0 +1,885 @@
+// LearnOS Level Progression, Time/Progress Badges & Downloadable Certificate/Member Badge Generator
+
+export interface LevelTier {
+  level: number;
+  title: string;
+  subtitle: string;
+  minXp: number;
+  accent: string;
+  perk: string;
+}
+
+export const LEVEL_TIERS: LevelTier[] = [
+  {
+    level: 1,
+    title: "Novice Initiate",
+    subtitle: "Workspace Activated",
+    minXp: 0,
+    accent: "#38bdf8",
+    perk: "Official LearnOS Member Badge unlocked",
+  },
+  {
+    level: 2,
+    title: "Systems Explorer",
+    subtitle: "Building Momentum",
+    minXp: 200,
+    accent: "#22d3ee",
+    perk: "Core Syllabus & AI Tutor rhythm established",
+  },
+  {
+    level: 3,
+    title: "Algorithm Tactician",
+    subtitle: "Sharp Execution",
+    minXp: 450,
+    accent: "#a78bfa",
+    perk: "Consistent multi-module mastery",
+  },
+  {
+    level: 4,
+    title: "Architecture Builder",
+    subtitle: "Deep Synthesis",
+    minXp: 800,
+    accent: "#a3e635",
+    perk: "InterviewIQ & Roadmap synergy",
+  },
+  {
+    level: 5,
+    title: "Interview Vanguard",
+    subtitle: "High-Stakes Ready",
+    minXp: 1250,
+    accent: "#facc15",
+    perk: "Senior-grade readiness tier",
+  },
+  {
+    level: 6,
+    title: "LearnOS Grandmaster",
+    subtitle: "Cognitive Elite",
+    minXp: 1800,
+    accent: "#d4ff24",
+    perk: "Full Mastery Certificate distinction",
+  },
+];
+
+export type BadgeCategory = "membership" | "progress" | "time";
+
+export interface AchievementBadge {
+  id: string;
+  title: string;
+  description: string;
+  category: BadgeCategory;
+  requirementLabel: string;
+  currentValue: number;
+  targetValue: number;
+  unit: string;
+  xpReward: number;
+  unlocked: boolean;
+  accent: string;
+}
+
+export interface LearningStatsSnapshot {
+  topicsCompleted: number;
+  totalTopics: number;
+  interviewsCompleted: number;
+  bestInterviewScore: number;
+  tutorMessagesSent: number;
+  roadmapSkillsDone: number;
+  studySeconds: number;
+  activeDays: number;
+  xp: number;
+  currentLevel: LevelTier;
+  nextLevel: LevelTier | null;
+  levelProgressPct: number;
+  badges: AchievementBadge[];
+  unlockedCount: number;
+}
+
+const STUDY_TIME_KEY = "learnos_study_time_seconds";
+const ACTIVE_DAYS_KEY = "learnos_active_days";
+
+export function recordActiveStudySeconds(deltaSeconds: number): number {
+  let total = 0;
+  try {
+    const raw = localStorage.getItem(STUDY_TIME_KEY);
+    total = Math.max(0, Number(raw) || 0) + Math.max(0, deltaSeconds);
+    localStorage.setItem(STUDY_TIME_KEY, String(total));
+
+    const today = new Date().toISOString().slice(0, 10);
+    const daysRaw = localStorage.getItem(ACTIVE_DAYS_KEY);
+    const days: string[] = daysRaw ? JSON.parse(daysRaw) : [];
+    if (Array.isArray(days) && !days.includes(today)) {
+      days.push(today);
+      localStorage.setItem(ACTIVE_DAYS_KEY, JSON.stringify(days.slice(-90)));
+    }
+  } catch {
+    // Ignore storage errors
+  }
+  return total;
+}
+
+export function getLearningStatsSnapshot(): LearningStatsSnapshot {
+  let topicsCompleted = 0;
+  let totalTopics = 0;
+  let interviewsCompleted = 0;
+  let bestInterviewScore = 0;
+  let highScoreCount = 0;
+  let tutorMessagesSent = 0;
+  let roadmapSkillsDone = 0;
+  let studySeconds = 0;
+  let activeDays = 1;
+
+  try {
+    const syllabusRaw = localStorage.getItem("learnos_syllabus_data");
+    if (syllabusRaw) {
+      const subjects = JSON.parse(syllabusRaw);
+      if (Array.isArray(subjects)) {
+        subjects.forEach((s: any) => {
+          s.units?.forEach((u: any) => {
+            u.topics?.forEach((t: any) => {
+              totalTopics += 1;
+              if (t.status === "completed") topicsCompleted += 1;
+            });
+          });
+        });
+      }
+    } else {
+      topicsCompleted = 4;
+      totalTopics = 12;
+    }
+  } catch {
+    // Fallback
+  }
+
+  try {
+    const historyRaw = localStorage.getItem("learnos_interview_history");
+    if (historyRaw) {
+      const hist = JSON.parse(historyRaw);
+      if (Array.isArray(hist)) {
+        interviewsCompleted = hist.length;
+        hist.forEach((item: any) => {
+          const s = Number(item?.score) || 0;
+          if (s > bestInterviewScore) bestInterviewScore = s;
+          if (s >= 80) highScoreCount += 1;
+        });
+      }
+    }
+  } catch {
+    // Ignore
+  }
+
+  try {
+    const tutorRaw = localStorage.getItem("learnos_tutor_chat");
+    if (tutorRaw) {
+      const msgs = JSON.parse(tutorRaw);
+      if (Array.isArray(msgs)) {
+        tutorMessagesSent = msgs.filter((m: any) => m?.role === "user").length;
+      }
+    }
+  } catch {
+    // Ignore
+  }
+
+  try {
+    const skillsRaw = localStorage.getItem("learnos_roadmap_completed_skills");
+    if (skillsRaw) {
+      const skills = JSON.parse(skillsRaw);
+      if (Array.isArray(skills)) roadmapSkillsDone = skills.length;
+    }
+  } catch {
+    // Ignore
+  }
+
+  try {
+    studySeconds = Math.max(0, Number(localStorage.getItem(STUDY_TIME_KEY)) || 0);
+    const daysRaw = localStorage.getItem(ACTIVE_DAYS_KEY);
+    if (daysRaw) {
+      const days = JSON.parse(daysRaw);
+      if (Array.isArray(days) && days.length > 0) {
+        activeDays = days.length;
+      }
+    }
+  } catch {
+    // Ignore
+  }
+
+  const studyMinutes = Math.floor(studySeconds / 60);
+
+  // XP Calculation across all modules + time
+  const xp =
+    topicsCompleted * 50 +
+    interviewsCompleted * 80 +
+    highScoreCount * 40 +
+    roadmapSkillsDone * 35 +
+    tutorMessagesSent * 15 +
+    Math.floor(studyMinutes / 2) * 10;
+
+  let currentLevel = LEVEL_TIERS[0];
+  let nextLevel: LevelTier | null = LEVEL_TIERS[1];
+
+  for (let i = 0; i < LEVEL_TIERS.length; i += 1) {
+    if (xp >= LEVEL_TIERS[i].minXp) {
+      currentLevel = LEVEL_TIERS[i];
+      nextLevel = LEVEL_TIERS[i + 1] ?? null;
+    }
+  }
+
+  const levelProgressPct = nextLevel
+    ? Math.min(
+        100,
+        Math.max(
+          0,
+          Math.round(((xp - currentLevel.minXp) / (nextLevel.minXp - currentLevel.minXp)) * 100)
+        )
+      )
+    : 100;
+
+  const badges: AchievementBadge[] = [
+    {
+      id: "learnos-member",
+      title: "LearnOS Founding Member",
+      description: "Official verified member of the LearnOS Cognitive Learning Workspace.",
+      category: "membership",
+      requirementLabel: "Join LearnOS Workspace",
+      currentValue: 1,
+      targetValue: 1,
+      unit: "member",
+      xpReward: 50,
+      unlocked: true,
+      accent: "#d4ff24",
+    },
+    {
+      id: "focus-5m",
+      title: "Quick Spark (5m Focus)",
+      description: "Invest 5 minutes of active study time inside LearnOS.",
+      category: "time",
+      requirementLabel: "5 minutes active study",
+      currentValue: Math.min(5, studyMinutes),
+      targetValue: 5,
+      unit: "min",
+      xpReward: 40,
+      unlocked: studyMinutes >= 5,
+      accent: "#38bdf8",
+    },
+    {
+      id: "focus-20m",
+      title: "Deep Focus (20m Session)",
+      description: "Maintain 20 minutes of cumulative deep-work study time.",
+      category: "time",
+      requirementLabel: "20 minutes active study",
+      currentValue: Math.min(20, studyMinutes),
+      targetValue: 20,
+      unit: "min",
+      xpReward: 100,
+      unlocked: studyMinutes >= 20,
+      accent: "#22d3ee",
+    },
+    {
+      id: "focus-60m",
+      title: "Marathon Mind (1 Hour)",
+      description: "Complete 60 minutes of focused learning across LearnOS modules.",
+      category: "time",
+      requirementLabel: "60 minutes active study",
+      currentValue: Math.min(60, studyMinutes),
+      targetValue: 60,
+      unit: "min",
+      xpReward: 200,
+      unlocked: studyMinutes >= 60,
+      accent: "#a78bfa",
+    },
+    {
+      id: "multi-day",
+      title: "Consistency Pioneer",
+      description: "Return across 3 separate study days to build lasting retention.",
+      category: "time",
+      requirementLabel: "3 active study days",
+      currentValue: Math.min(3, activeDays),
+      targetValue: 3,
+      unit: "days",
+      xpReward: 120,
+      unlocked: activeDays >= 3,
+      accent: "#f59e0b",
+    },
+    {
+      id: "syllabus-starter",
+      title: "Syllabus Initiator",
+      description: "Complete at least 3 syllabus topics in My Syllabus.",
+      category: "progress",
+      requirementLabel: "3 topics completed",
+      currentValue: Math.min(3, topicsCompleted),
+      targetValue: 3,
+      unit: "topics",
+      xpReward: 75,
+      unlocked: topicsCompleted >= 3,
+      accent: "#39b992",
+    },
+    {
+      id: "syllabus-crusher",
+      title: "Curriculum Crusher",
+      description: "Complete 8 or more syllabus topics with structured mastery.",
+      category: "progress",
+      requirementLabel: "8 topics completed",
+      currentValue: Math.min(8, topicsCompleted),
+      targetValue: 8,
+      unit: "topics",
+      xpReward: 180,
+      unlocked: topicsCompleted >= 8,
+      accent: "#10b981",
+    },
+    {
+      id: "first-interview",
+      title: "Voice Sparring Debut",
+      description: "Complete your first evaluated AI interview in InterviewIQ.",
+      category: "progress",
+      requirementLabel: "1 interview completed",
+      currentValue: Math.min(1, interviewsCompleted),
+      targetValue: 1,
+      unit: "interview",
+      xpReward: 90,
+      unlocked: interviewsCompleted >= 1,
+      accent: "#60a5fa",
+    },
+    {
+      id: "interview-ace",
+      title: "InterviewIQ Ace (80+)",
+      description: "Achieve a rubric score of 80/100 or higher in InterviewIQ.",
+      category: "progress",
+      requirementLabel: "Score 80+ in InterviewIQ",
+      currentValue: Math.min(80, bestInterviewScore),
+      targetValue: 80,
+      unit: "pts",
+      xpReward: 150,
+      unlocked: bestInterviewScore >= 80,
+      accent: "#d4ff24",
+    },
+    {
+      id: "socratic-scholar",
+      title: "Socratic Scholar",
+      description: "Ask 5+ deep-dive questions to your AI Tutor.",
+      category: "progress",
+      requirementLabel: "5 AI Tutor questions",
+      currentValue: Math.min(5, tutorMessagesSent),
+      targetValue: 5,
+      unit: "prompts",
+      xpReward: 80,
+      unlocked: tutorMessagesSent >= 5,
+      accent: "#c084fc",
+    },
+    {
+      id: "roadmap-navigator",
+      title: "Career Navigator",
+      description: "Check off 5+ skills in your personalized Career Roadmap.",
+      category: "progress",
+      requirementLabel: "5 roadmap skills mastered",
+      currentValue: Math.min(5, roadmapSkillsDone),
+      targetValue: 5,
+      unit: "skills",
+      xpReward: 130,
+      unlocked: roadmapSkillsDone >= 5,
+      accent: "#f472b6",
+    },
+  ];
+
+  return {
+    topicsCompleted,
+    totalTopics,
+    interviewsCompleted,
+    bestInterviewScore,
+    tutorMessagesSent,
+    roadmapSkillsDone,
+    studySeconds,
+    activeDays,
+    xp,
+    currentLevel,
+    nextLevel,
+    levelProgressPct,
+    badges,
+    unlockedCount: badges.filter((b) => b.unlocked).length,
+  };
+}
+
+export function formatStudyDuration(seconds: number): string {
+  const mins = Math.floor(seconds / 60);
+  const hrs = Math.floor(mins / 60);
+  const remMins = mins % 60;
+  if (hrs > 0) return `${hrs}h ${remMins}m`;
+  if (mins > 0) return `${mins}m`;
+  return `${Math.max(1, seconds)}s`;
+}
+
+export function buildMemberSerial(name: string): string {
+  let hash = 0;
+  const seed = name.trim() || "LearnOS Member";
+  for (let i = 0; i < seed.length; i += 1) {
+    hash = (hash * 31 + seed.charCodeAt(i)) >>> 0;
+  }
+  const code = (hash % 900000 + 100000).toString(16).toUpperCase().padStart(5, "0");
+  return `LOS-2026-${code}`;
+}
+
+// ---------------------------------------------------------
+// HIGH-RES CLIENT-SIDE PNG CREDENTIAL GENERATORS
+// ---------------------------------------------------------
+
+function drawRoundedRect(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number
+) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+function triggerCanvasDownload(canvas: HTMLCanvasElement, filename: string) {
+  const dataUrl = canvas.toDataURL("image/png");
+  const link = document.createElement("a");
+  link.download = filename;
+  link.href = dataUrl;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+}
+
+export function downloadMemberBadgePng(params: {
+  memberName: string;
+  stats: LearningStatsSnapshot;
+  memberId: string;
+  issueDate: string;
+}) {
+  const { memberName, stats, memberId, issueDate } = params;
+  const W = 1080;
+  const H = 1350;
+  const canvas = document.createElement("canvas");
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  // Background gradient
+  const bg = ctx.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, "#05070e");
+  bg.addColorStop(0.55, "#0b1224");
+  bg.addColorStop(1, "#030407");
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  // Ambient glows
+  const glow1 = ctx.createRadialGradient(W * 0.85, H * 0.14, 20, W * 0.85, H * 0.14, 460);
+  glow1.addColorStop(0, "rgba(212, 255, 36, 0.24)");
+  glow1.addColorStop(1, "rgba(212, 255, 36, 0)");
+  ctx.fillStyle = glow1;
+  ctx.fillRect(0, 0, W, H);
+
+  const glow2 = ctx.createRadialGradient(W * 0.15, H * 0.85, 20, W * 0.15, H * 0.85, 480);
+  glow2.addColorStop(0, "rgba(21, 88, 201, 0.32)");
+  glow2.addColorStop(1, "rgba(21, 88, 201, 0)");
+  ctx.fillStyle = glow2;
+  ctx.fillRect(0, 0, W, H);
+
+  // Subtle dot grid
+  ctx.fillStyle = "rgba(148, 163, 184, 0.12)";
+  for (let gx = 60; gx < W - 40; gx += 40) {
+    for (let gy = 60; gy < H - 40; gy += 40) {
+      ctx.beginPath();
+      ctx.arc(gx, gy, 1.4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  // Outer card border
+  drawRoundedRect(ctx, 48, 48, W - 96, H - 96, 40);
+  ctx.fillStyle = "rgba(13, 18, 32, 0.86)";
+  ctx.fill();
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = "rgba(212, 255, 36, 0.45)";
+  ctx.stroke();
+
+  // Top Header pill
+  drawRoundedRect(ctx, 96, 98, 410, 52, 26);
+  ctx.fillStyle = "rgba(212, 255, 36, 0.14)";
+  ctx.fill();
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = "rgba(212, 255, 36, 0.45)";
+  ctx.stroke();
+
+  ctx.fillStyle = "#d4ff24";
+  ctx.font = "700 22px monospace";
+  ctx.fillText("● OFFICIAL LEARNOS MEMBER", 124, 132);
+
+  // Brand top right
+  ctx.fillStyle = "#f8fafc";
+  ctx.font = "800 34px sans-serif";
+  ctx.textAlign = "right";
+  ctx.fillText("LearnOS", W - 96, 135);
+  ctx.textAlign = "left";
+
+  // Center Holographic Emblem Ring
+  const cx = W / 2;
+  const cy = 410;
+  const ringGrad = ctx.createLinearGradient(cx - 170, cy - 170, cx + 170, cy + 170);
+  ringGrad.addColorStop(0, "#d4ff24");
+  ringGrad.addColorStop(0.5, "#38bdf8");
+  ringGrad.addColorStop(1, "#1558c9");
+
+  ctx.beginPath();
+  ctx.arc(cx, cy, 175, 0, Math.PI * 2);
+  ctx.strokeStyle = ringGrad;
+  ctx.lineWidth = 10;
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(cx, cy, 148, 0, Math.PI * 2);
+  ctx.fillStyle = "rgba(21, 88, 201, 0.18)";
+  ctx.fill();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.16)";
+  ctx.stroke();
+
+  // Level number inside emblem
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#94a3b8";
+  ctx.font = "700 24px monospace";
+  ctx.fillText("CLEARANCE RANK", cx, cy - 46);
+
+  ctx.fillStyle = "#d4ff24";
+  ctx.font = "900 104px sans-serif";
+  ctx.fillText(`LVL ${stats.currentLevel.level}`, cx, cy + 48);
+
+  ctx.fillStyle = "#e2e8f0";
+  ctx.font = "600 22px monospace";
+  ctx.fillText(stats.currentLevel.title.toUpperCase(), cx, cy + 92);
+
+  // Member Name
+  ctx.fillStyle = "#94a3b8";
+  ctx.font = "600 22px monospace";
+  ctx.fillText("ISSUED TO MEMBER", cx, 675);
+
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "800 56px sans-serif";
+  const safeName = (memberName.trim() || "LearnOS Member").slice(0, 26);
+  ctx.fillText(safeName, cx, 745);
+
+  // Member rank subtitle
+  ctx.fillStyle = "#38bdf8";
+  ctx.font = "600 26px sans-serif";
+  ctx.fillText(`${stats.currentLevel.subtitle} • ${stats.xp.toLocaleString()} XP`, cx, 795);
+
+  // 3 Stats Boxes
+  const boxY = 865;
+  const boxW = 276;
+  const boxH = 155;
+  const gap = 26;
+  const startX = (W - (boxW * 3 + gap * 2)) / 2;
+
+  const cards = [
+    { label: "BADGES UNLOCKED", value: `${stats.unlockedCount}/${stats.badges.length}` },
+    { label: "TOPICS MASTERED", value: String(stats.topicsCompleted) },
+    { label: "STUDY TIME", value: formatStudyDuration(stats.studySeconds) },
+  ];
+
+  cards.forEach((c, i) => {
+    const bx = startX + i * (boxW + gap);
+    drawRoundedRect(ctx, bx, boxY, boxW, boxH, 22);
+    ctx.fillStyle = "rgba(30, 41, 59, 0.55)";
+    ctx.fill();
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.12)";
+    ctx.stroke();
+
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "700 18px monospace";
+    ctx.fillText(c.label, bx + boxW / 2, boxY + 52);
+
+    ctx.fillStyle = i === 0 ? "#d4ff24" : "#ffffff";
+    ctx.font = "800 44px sans-serif";
+    ctx.fillText(c.value, bx + boxW / 2, boxY + 114);
+  });
+
+  // Footer verification strip
+  drawRoundedRect(ctx, 96, 1090, W - 192, 145, 24);
+  ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
+  ctx.fill();
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = "rgba(56, 189, 248, 0.28)";
+  ctx.stroke();
+
+  ctx.textAlign = "left";
+  ctx.fillStyle = "#94a3b8";
+  ctx.font = "600 18px monospace";
+  ctx.fillText("MEMBER ID", 136, 1142);
+  ctx.fillStyle = "#f8fafc";
+  ctx.font = "700 26px monospace";
+  ctx.fillText(memberId, 136, 1184);
+
+  ctx.textAlign = "right";
+  ctx.fillStyle = "#94a3b8";
+  ctx.font = "600 18px monospace";
+  ctx.fillText("ISSUED ON", W - 136, 1142);
+  ctx.fillStyle = "#d4ff24";
+  ctx.font = "700 26px monospace";
+  ctx.fillText(issueDate, W - 136, 1184);
+
+  triggerCanvasDownload(
+    canvas,
+    `LearnOS-Member-Badge-${safeName.replace(/[^a-z0-9]+/gi, "-")}.png`
+  );
+}
+
+export function downloadCertificatePng(params: {
+  memberName: string;
+  stats: LearningStatsSnapshot;
+  memberId: string;
+  issueDate: string;
+}) {
+  const { memberName, stats, memberId, issueDate } = params;
+  const W = 1600;
+  const H = 1130;
+  const canvas = document.createElement("canvas");
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  // Deep obsidian background
+  const bg = ctx.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, "#04060c");
+  bg.addColorStop(0.5, "#0a1122");
+  bg.addColorStop(1, "#030407");
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  // Subtle corner glows
+  const g1 = ctx.createRadialGradient(140, 140, 20, 140, 140, 520);
+  g1.addColorStop(0, "rgba(21, 88, 201, 0.28)");
+  g1.addColorStop(1, "rgba(21, 88, 201, 0)");
+  ctx.fillStyle = g1;
+  ctx.fillRect(0, 0, W, H);
+
+  const g2 = ctx.createRadialGradient(W - 140, H - 140, 20, W - 140, H - 140, 520);
+  g2.addColorStop(0, "rgba(212, 255, 36, 0.2)");
+  g2.addColorStop(1, "rgba(212, 255, 36, 0)");
+  ctx.fillStyle = g2;
+  ctx.fillRect(0, 0, W, H);
+
+  // Double certificate frame
+  drawRoundedRect(ctx, 44, 44, W - 88, H - 88, 28);
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = "rgba(212, 255, 36, 0.55)";
+  ctx.stroke();
+
+  drawRoundedRect(ctx, 64, 64, W - 128, H - 128, 20);
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = "rgba(148, 163, 184, 0.28)";
+  ctx.stroke();
+
+  // Header
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#d4ff24";
+  ctx.font = "700 22px monospace";
+  ctx.fillText("LEARNOS COGNITIVE LEARNING OPERATING SYSTEM", W / 2, 145);
+
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "800 62px sans-serif";
+  ctx.fillText("CERTIFICATE OF ACHIEVEMENT", W / 2, 225);
+
+  // Accent divider
+  const lineGrad = ctx.createLinearGradient(W / 2 - 220, 0, W / 2 + 220, 0);
+  lineGrad.addColorStop(0, "rgba(56, 189, 248, 0)");
+  lineGrad.addColorStop(0.5, "#d4ff24");
+  lineGrad.addColorStop(1, "rgba(56, 189, 248, 0)");
+  ctx.fillStyle = lineGrad;
+  ctx.fillRect(W / 2 - 220, 252, 440, 3);
+
+  ctx.fillStyle = "#94a3b8";
+  ctx.font = "500 26px sans-serif";
+  ctx.fillText("This official credential proudly certifies that", W / 2, 325);
+
+  // Recipient Name
+  const safeName = (memberName.trim() || "LearnOS Member").slice(0, 32);
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "800 76px sans-serif";
+  ctx.fillText(safeName, W / 2, 420);
+
+  // Underline under name
+  ctx.fillStyle = "rgba(255, 255, 255, 0.16)";
+  ctx.fillRect(W / 2 - 360, 448, 720, 2);
+
+  // Description
+  ctx.fillStyle = "#cbd5e1";
+  ctx.font = "500 26px sans-serif";
+  ctx.fillText(
+    `has achieved Rank Level ${stats.currentLevel.level} (${stats.currentLevel.title}) in LearnOS`,
+    W / 2,
+    515
+  );
+  ctx.fillStyle = "#94a3b8";
+  ctx.font = "500 22px sans-serif";
+  ctx.fillText(
+    `earning ${stats.xp.toLocaleString()} XP across AI InterviewIQ sparring, syllabus mastery, and deep-focus sessions.`,
+    W / 2,
+    558
+  );
+
+  // 4 Achievement Metric Cards
+  const mW = 290;
+  const mH = 140;
+  const mGap = 28;
+  const mStartX = (W - (mW * 4 + mGap * 3)) / 2;
+  const mY = 625;
+
+  const metrics = [
+    { label: "CURRENT LEVEL", val: `LVL ${stats.currentLevel.level}` },
+    { label: "BADGES EARNED", val: `${stats.unlockedCount} / ${stats.badges.length}` },
+    { label: "INTERVIEWS", val: `${stats.interviewsCompleted}` },
+    { label: "STUDY TIME", val: formatStudyDuration(stats.studySeconds) },
+  ];
+
+  metrics.forEach((m, idx) => {
+    const mx = mStartX + idx * (mW + mGap);
+    drawRoundedRect(ctx, mx, mY, mW, mH, 18);
+    ctx.fillStyle = "rgba(22, 30, 50, 0.72)";
+    ctx.fill();
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = idx === 0 ? "rgba(212, 255, 36, 0.5)" : "rgba(255, 255, 255, 0.14)";
+    ctx.stroke();
+
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "700 17px monospace";
+    ctx.fillText(m.label, mx + mW / 2, mY + 46);
+
+    ctx.fillStyle = idx === 0 ? "#d4ff24" : "#f8fafc";
+    ctx.font = "800 40px sans-serif";
+    ctx.fillText(m.val, mx + mW / 2, mY + 102);
+  });
+
+  // Bottom Signature, Official Seal & Verification ID
+  // Left: Signature
+  ctx.textAlign = "left";
+  ctx.fillStyle = "#d4ff24";
+  ctx.font = "italic 700 32px Georgia, serif";
+  ctx.fillText("LearnOS Engine", 140, 935);
+  ctx.fillStyle = "rgba(255, 255, 255, 0.25)";
+  ctx.fillRect(140, 952, 280, 2);
+  ctx.fillStyle = "#94a3b8";
+  ctx.font = "600 18px monospace";
+  ctx.fillText("VERIFIED COGNITIVE PLATFORM", 140, 985);
+
+  // Center: Official Gold/Lime Seal
+  ctx.textAlign = "center";
+  ctx.beginPath();
+  ctx.arc(W / 2, 925, 68, 0, Math.PI * 2);
+  ctx.fillStyle = "rgba(212, 255, 36, 0.12)";
+  ctx.fill();
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = "#d4ff24";
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(W / 2, 925, 54, 0, Math.PI * 2);
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.35)";
+  ctx.stroke();
+
+  ctx.fillStyle = "#d4ff24";
+  ctx.font = "800 20px monospace";
+  ctx.fillText("LEARNOS", W / 2, 920);
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "700 14px monospace";
+  ctx.fillText("CERTIFIED", W / 2, 944);
+
+  // Right: Issue Date & Serial
+  ctx.textAlign = "right";
+  ctx.fillStyle = "#f8fafc";
+  ctx.font = "700 24px monospace";
+  ctx.fillText(issueDate, W - 140, 935);
+  ctx.fillStyle = "rgba(255, 255, 255, 0.25)";
+  ctx.fillRect(W - 420, 952, 280, 2);
+  ctx.fillStyle = "#94a3b8";
+  ctx.font = "600 18px monospace";
+  ctx.fillText(`CREDENTIAL ID: ${memberId}`, W - 140, 985);
+
+  triggerCanvasDownload(
+    canvas,
+    `LearnOS-Certificate-${safeName.replace(/[^a-z0-9]+/gi, "-")}.png`
+  );
+}
+
+export function downloadSingleBadgePng(params: {
+  badge: AchievementBadge;
+  memberName: string;
+  issueDate: string;
+}) {
+  const { badge, memberName, issueDate } = params;
+  const SIZE = 1080;
+  const canvas = document.createElement("canvas");
+  canvas.width = SIZE;
+  canvas.height = SIZE;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  const bg = ctx.createLinearGradient(0, 0, SIZE, SIZE);
+  bg.addColorStop(0, "#05070e");
+  bg.addColorStop(1, "#0d1426");
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, SIZE, SIZE);
+
+  drawRoundedRect(ctx, 52, 52, SIZE - 104, SIZE - 104, 42);
+  ctx.fillStyle = "rgba(13, 18, 32, 0.9)";
+  ctx.fill();
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = badge.accent;
+  ctx.stroke();
+
+  ctx.textAlign = "center";
+  ctx.fillStyle = badge.accent;
+  ctx.font = "700 24px monospace";
+  ctx.fillText("LEARNOS ACHIEVEMENT BADGE", SIZE / 2, 145);
+
+  // Emblem circle
+  ctx.beginPath();
+  ctx.arc(SIZE / 2, 415, 165, 0, Math.PI * 2);
+  ctx.fillStyle = "rgba(255, 255, 255, 0.04)";
+  ctx.fill();
+  ctx.lineWidth = 8;
+  ctx.strokeStyle = badge.accent;
+  ctx.stroke();
+
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "900 64px sans-serif";
+  ctx.fillText(`+${badge.xpReward} XP`, SIZE / 2, 425);
+  ctx.fillStyle = "#94a3b8";
+  ctx.font = "700 22px monospace";
+  ctx.fillText("UNLOCKED", SIZE / 2, 472);
+
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "800 50px sans-serif";
+  ctx.fillText(badge.title, SIZE / 2, 680);
+
+  ctx.fillStyle = "#cbd5e1";
+  ctx.font = "500 24px sans-serif";
+  ctx.fillText(badge.requirementLabel.toUpperCase(), SIZE / 2, 735);
+
+  const safeName = (memberName.trim() || "LearnOS Member").slice(0, 28);
+  ctx.fillStyle = badge.accent;
+  ctx.font = "700 32px sans-serif";
+  ctx.fillText(`Awarded to ${safeName}`, SIZE / 2, 860);
+
+  ctx.fillStyle = "#64748b";
+  ctx.font = "600 20px monospace";
+  ctx.fillText(`LEARNOS • ${issueDate}`, SIZE / 2, 935);
+
+  triggerCanvasDownload(
+    canvas,
+    `LearnOS-Badge-${badge.id}-${safeName.replace(/[^a-z0-9]+/gi, "-")}.png`
+  );
+}

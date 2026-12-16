@@ -9,6 +9,7 @@
   width: 100%;
   max-width: 1200px;
   margin: 0 auto;
+  text-align: left;
 }
 
 .roadmap-header h1 {
@@ -21,24 +22,28 @@
 /* Config Panel */
 .roadmap-config-panel {
   padding: 24px;
-  border-radius: 16px;
+  border-radius: 18px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  background: radial-gradient(ellipse at 95% 0%, rgba(168, 85, 247, 0.1), transparent 50%), var(--surface);
-  border: 1px solid var(--border);
+  gap: 18px;
+  background:
+    radial-gradient(ellipse at 95% 0%, rgba(21, 88, 201, 0.2), transparent 55%),
+    radial-gradient(ellipse at 5% 100%, rgba(212, 255, 36, 0.08), transparent 50%),
+    var(--surface);
+  border: 1px solid rgba(56, 189, 248, 0.25);
   box-shadow: var(--shadow);
+  animation: card-reveal 300ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .roadmap-config-panel h3 {
   margin: 0;
   font-size: 18px;
-  font-weight: 700;
+  font-weight: 800;
 }
 
 .preset-roles-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
   gap: 10px;
 }
 
@@ -46,29 +51,46 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 10px 14px;
+  padding: 11px 14px;
   background: var(--surface-secondary);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 12px;
   color: var(--text);
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
   text-align: left;
-  transition: all 0.2s ease;
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), border-color 180ms ease, background 180ms ease, box-shadow 180ms ease;
 }
+
+.preset-role-btn svg {
+  color: #818cf8;
+  flex-shrink: 0;
+  transition: transform 180ms ease;
+}
+
+.preset-role-btn:nth-child(2) svg { color: #38bdf8; }
+.preset-role-btn:nth-child(3) svg { color: #10b981; }
+.preset-role-btn:nth-child(4) svg { color: #a855f7; }
+.preset-role-btn:nth-child(5) svg { color: #06b6d4; }
+.preset-role-btn:nth-child(6) svg { color: #f59e0b; }
 
 .preset-role-btn:hover {
   background: var(--surface);
-  border-color: rgba(168, 85, 247, 0.4);
-  transform: translateY(-1px);
+  border-color: rgba(129, 140, 248, 0.5);
+  box-shadow: 0 6px 16px rgba(129, 140, 248, 0.14);
+  transform: translateY(-2px);
+}
+
+.preset-role-btn:hover svg {
+  transform: scale(1.12);
 }
 
 .preset-role-btn.active {
-  background: rgba(168, 85, 247, 0.12);
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.18), rgba(56, 189, 248, 0.12));
   border-color: #a855f7;
-  color: #a855f7;
-  box-shadow: 0 0 0 1px #a855f7;
+  color: var(--text);
+  box-shadow: 0 0 0 1px rgba(168, 85, 247, 0.5), 0 8px 20px rgba(168, 85, 247, 0.16);
 }
 
 /* Form Row */
@@ -153,16 +175,17 @@
 
 /* Summary Banner */
 .roadmap-summary-banner {
-  padding: 24px;
-  border-radius: 16px;
+  padding: 24px 26px;
+  border-radius: 18px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 24px;
   flex-wrap: wrap;
-  background: linear-gradient(135deg, rgba(57, 159, 232, 0.08), rgba(168, 85, 247, 0.08)), var(--surface);
-  border: 1px solid rgba(168, 85, 247, 0.25);
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.11), rgba(168, 85, 247, 0.12)), var(--surface);
+  border: 1px solid rgba(168, 85, 247, 0.3);
   box-shadow: var(--shadow);
+  animation: card-reveal 340ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .banner-left {
@@ -233,17 +256,30 @@
 }
 
 .milestone-card {
-  padding: 22px;
-  border-radius: 16px;
+  padding: 24px;
+  border-radius: 18px;
   border: 1px solid var(--border);
+  border-left: 4px solid #38bdf8;
   display: flex;
   flex-direction: column;
   gap: 18px;
-  transition: all 0.2s ease;
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1), border-color 200ms ease, box-shadow 200ms ease;
+  animation: card-reveal 360ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.milestone-card:nth-child(4n + 2) {
+  border-left-color: #a855f7;
+}
+.milestone-card:nth-child(4n + 3) {
+  border-left-color: #10b981;
+}
+.milestone-card:nth-child(4n + 4) {
+  border-left-color: #f59e0b;
 }
 
 .milestone-card:hover {
-  border-color: rgba(57, 159, 232, 0.3);
+  border-color: rgba(56, 189, 248, 0.45);
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
 }
 
 .milestone-header {
@@ -261,10 +297,29 @@
 .milestone-phase-tag {
   font-size: 11px;
   font-weight: 700;
-  padding: 3px 8px;
-  border-radius: 6px;
-  background: rgba(57, 159, 232, 0.15);
-  color: #399fe8;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.15);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  color: #38bdf8;
+}
+
+.milestone-card:nth-child(4n + 2) .milestone-phase-tag {
+  background: rgba(168, 85, 247, 0.15);
+  border-color: rgba(168, 85, 247, 0.32);
+  color: #c084fc;
+}
+
+.milestone-card:nth-child(4n + 3) .milestone-phase-tag {
+  background: rgba(16, 185, 129, 0.15);
+  border-color: rgba(16, 185, 129, 0.32);
+  color: #34d399;
+}
+
+.milestone-card:nth-child(4n + 4) .milestone-phase-tag {
+  background: rgba(245, 158, 11, 0.15);
+  border-color: rgba(245, 158, 11, 0.32);
+  color: #fbbf24;
 }
 
 .milestone-duration-tag {

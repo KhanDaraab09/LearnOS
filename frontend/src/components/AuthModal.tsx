@@ -7,6 +7,7 @@ import {
   ExternalLink,
   Eye,
   EyeOff,
+  Flame,
   Key,
   Lock,
   Mail,
@@ -17,6 +18,11 @@ import {
   Zap,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
+import {
+  isValidFirebaseConfig,
+  parseFirebaseConfigSnippet,
+  type FirebaseWebConfig,
+} from "../lib/firebaseAuth";
 import "./AuthModal.css";
 
 const logo = "/images/learnos-logo.png";
@@ -55,10 +61,9 @@ export function AuthModal() {
     signInWithGoogleDemo,
     signUpWithEmail,
     signInWithEmail,
-    isSupabaseConfigured,
-    isGoogleConfigured,
-    googleClientId,
-    saveGoogleClientId,
+    isFirebaseConfigured,
+    firebaseConfig,
+    saveAndInitFirebase,
   } = useAuth();
 
   const [name, setName] = useState("");
@@ -68,15 +73,16 @@ export function AuthModal() {
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
-  // Real Google Sign-In setup state
-  const [showGoogleSetup, setShowGoogleSetup] = useState(false);
-  const [tempClientId, setTempClientId] = useState(googleClientId || "");
-  const [copiedOrigin, setCopiedOrigin] = useState(false);
+  // Firebase Web Config setup panel state
+  const [showFirebaseSetup, setShowFirebaseSetup] = useState(false);
+  const [configDraft, setConfigDraft] = useState<FirebaseWebConfig>(firebaseConfig);
+  const [snippetInput, setSnippetInput] = useState("");
+  const [copiedDomain, setCopiedDomain] = useState(false);
   const [setupError, setSetupError] = useState("");
 
   useEffect(() => {
-    setTempClientId(googleClientId);
-  }, [googleClientId]);
+    setConfigDraft(firebaseConfig);
+  }, [firebaseConfig]);
 
   // Close on Escape key and prevent background body scrolling
   useEffect(() => {
@@ -96,7 +102,6 @@ export function AuthModal() {
     }
   }, [isAuthModalOpen, closeAuthModal]);
 
-  // Reset form when modal opens or mode changes
   useEffect(() => {
     setError("");
     setPassword("");
@@ -106,6 +111,7 @@ export function AuthModal() {
   if (!isAuthModalOpen) return null;
 
   const isSignUp = authModalMode === "signup";
+  const authorizedHost = window.location.hostname || "localhost";
 
   const getPasswordStrength = () => {
     if (!password) return null;
@@ -120,38 +126,58 @@ export function AuthModal() {
     const res = await signInWithGoogle();
     setSubmitting(false);
     if (res?.needsSetup) {
-      setShowGoogleSetup(true);
+      setShowFirebaseSetup(true);
     } else if (res?.error) {
       setError(res.error);
     }
   };
 
-  const handleSaveAndSignInGoogle = async () => {
+  const handleSnippetChange = (raw: string) => {
+    setSnippetInput(raw);
+    const parsed = parseFirebaseConfigSnippet(raw);
+    if (parsed) {
+      setConfigDraft((prev) => ({
+        apiKey: parsed.apiKey || prev.apiKey,
+        authDomain: parsed.authDomain || prev.authDomain,
+        projectId: parsed.projectId || prev.projectId,
+        storageBucket: parsed.storageBucket || prev.storageBucket || "",
+        messagingSenderId: parsed.messagingSenderId || prev.messagingSenderId || "",
+        appId: parsed.appId || prev.appId,
+      }));
+      setSetupError("");
+    }
+  };
+
+  const handleSaveAndSignInFirebase = async () => {
     setSetupError("");
-    if (!tempClientId.trim()) {
-      setSetupError("Please enter your Google OAuth Web Client ID.");
+    if (!isValidFirebaseConfig(configDraft)) {
+      setSetupError(
+        "Enter apiKey, authDomain, projectId, and appId (or paste your firebaseConfig snippet)."
+      );
       return;
     }
-    saveGoogleClientId(tempClientId.trim());
+
     setSubmitting(true);
-    const res = await signInWithGoogle(tempClientId.trim());
+    await saveAndInitFirebase(configDraft);
+    const res = await signInWithGoogle(configDraft);
     setSubmitting(false);
+
     if (res?.error) {
       setSetupError(res.error);
     } else {
-      setShowGoogleSetup(false);
+      setShowFirebaseSetup(false);
     }
   };
 
   const handleUseDemoAccount = () => {
     signInWithGoogleDemo();
-    setShowGoogleSetup(false);
+    setShowFirebaseSetup(false);
   };
 
-  const copyOriginToClipboard = () => {
-    navigator.clipboard.writeText(window.location.origin);
-    setCopiedOrigin(true);
-    setTimeout(() => setCopiedOrigin(false), 2000);
+  const copyDomainToClipboard = () => {
+    navigator.clipboard.writeText(authorizedHost);
+    setCopiedDomain(true);
+    setTimeout(() => setCopiedDomain(false), 2000);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -207,16 +233,16 @@ export function AuthModal() {
           <X size={16} />
         </button>
 
-        {showGoogleSetup ? (
+        {showFirebaseSetup ? (
           /* ========================================================
-             REAL GOOGLE AUTHENTICATION SETUP PANEL
+             FIREBASE AUTHENTICATION SETUP PANEL
              ======================================================== */
           <div className="auth-setup-panel">
             <button
               type="button"
               className="auth-back-link"
               onClick={() => {
-                setShowGoogleSetup(false);
+                setShowFirebaseSetup(false);
                 setSetupError("");
               }}
             >
@@ -224,13 +250,13 @@ export function AuthModal() {
             </button>
 
             <div className="auth-setup-header">
-              <div className="auth-google-badge">
-                <GoogleIcon />
-                <span>Google OAuth 2.0</span>
+              <div className="auth-google-badge auth-firebase-badge">
+                <Flame size={13} />
+                <span>Firebase Authentication</span>
               </div>
-              <h3 className="auth-setup-title">Real Google Sign-In</h3>
+              <h3 className="auth-setup-title">Connect Firebase Google Auth</h3>
               <p className="auth-setup-desc">
-                Sign in with your authentic Google account to use your original details (real name, original email, and Google profile picture).
+                Paste your Firebase <code>firebaseConfig</code> snippet below or enter your Web App keys to sign in with Google via Firebase.
               </p>
             </div>
 
@@ -242,37 +268,111 @@ export function AuthModal() {
             )}
 
             <div className="auth-setup-field">
-              <label className="auth-label" htmlFor="google-client-id">
-                Google OAuth Web Client ID
+              <label className="auth-label" htmlFor="firebase-snippet">
+                Quick Paste (`firebaseConfig` snippet or JSON)
               </label>
-              <div className="auth-input-wrapper">
-                <Key size={16} className="auth-input-icon" />
-                <input
-                  id="google-client-id"
-                  type="text"
-                  className="auth-input"
-                  placeholder="e.g. 123456789-abcdef.apps.googleusercontent.com"
-                  value={tempClientId}
-                  onChange={(e) => setTempClientId(e.target.value)}
-                  autoFocus
-                />
+              <textarea
+                id="firebase-snippet"
+                className="auth-snippet-input"
+                rows={2}
+                placeholder={'Paste const firebaseConfig = { apiKey: "...", authDomain: "...", projectId: "...", appId: "..." };'}
+                value={snippetInput}
+                onChange={(e) => handleSnippetChange(e.target.value)}
+              />
+            </div>
+
+            <div className="auth-firebase-grid">
+              <div className="auth-setup-field">
+                <label className="auth-label" htmlFor="fb-api-key">
+                  API Key
+                </label>
+                <div className="auth-input-wrapper">
+                  <Key size={14} className="auth-input-icon" />
+                  <input
+                    id="fb-api-key"
+                    type="text"
+                    className="auth-input"
+                    placeholder="AIzaSy..."
+                    value={configDraft.apiKey}
+                    onChange={(e) =>
+                      setConfigDraft((prev) => ({ ...prev, apiKey: e.target.value }))
+                    }
+                  />
+                </div>
+              </div>
+
+              <div className="auth-setup-field">
+                <label className="auth-label" htmlFor="fb-project-id">
+                  Project ID
+                </label>
+                <div className="auth-input-wrapper">
+                  <Flame size={14} className="auth-input-icon" />
+                  <input
+                    id="fb-project-id"
+                    type="text"
+                    className="auth-input"
+                    placeholder="your-project-id"
+                    value={configDraft.projectId}
+                    onChange={(e) =>
+                      setConfigDraft((prev) => ({ ...prev, projectId: e.target.value }))
+                    }
+                  />
+                </div>
+              </div>
+
+              <div className="auth-setup-field">
+                <label className="auth-label" htmlFor="fb-auth-domain">
+                  Auth Domain
+                </label>
+                <div className="auth-input-wrapper">
+                  <Settings size={14} className="auth-input-icon" />
+                  <input
+                    id="fb-auth-domain"
+                    type="text"
+                    className="auth-input"
+                    placeholder="project.firebaseapp.com"
+                    value={configDraft.authDomain}
+                    onChange={(e) =>
+                      setConfigDraft((prev) => ({ ...prev, authDomain: e.target.value }))
+                    }
+                  />
+                </div>
+              </div>
+
+              <div className="auth-setup-field">
+                <label className="auth-label" htmlFor="fb-app-id">
+                  App ID
+                </label>
+                <div className="auth-input-wrapper">
+                  <Sparkles size={14} className="auth-input-icon" />
+                  <input
+                    id="fb-app-id"
+                    type="text"
+                    className="auth-input"
+                    placeholder="1:123456:web:abc..."
+                    value={configDraft.appId}
+                    onChange={(e) =>
+                      setConfigDraft((prev) => ({ ...prev, appId: e.target.value }))
+                    }
+                  />
+                </div>
               </div>
             </div>
 
-            {/* Quick helper for Authorized Origin */}
+            {/* Authorized Domain Helper */}
             <div className="auth-origin-box">
               <div className="auth-origin-info">
-                <span className="auth-origin-label">Authorized JavaScript Origin:</span>
-                <code className="auth-origin-code">{window.location.origin}</code>
+                <span className="auth-origin-label">Firebase Authorized Domain:</span>
+                <code className="auth-origin-code">{authorizedHost}</code>
               </div>
               <button
                 type="button"
                 className="auth-copy-btn"
-                onClick={copyOriginToClipboard}
-                title="Copy origin to clipboard"
+                onClick={copyDomainToClipboard}
+                title="Copy domain to clipboard"
               >
-                {copiedOrigin ? <Check size={13} color="#10b981" /> : <Copy size={13} />}
-                <span>{copiedOrigin ? "Copied" : "Copy"}</span>
+                {copiedDomain ? <Check size={13} color="#10b981" /> : <Copy size={13} />}
+                <span>{copiedDomain ? "Copied" : "Copy"}</span>
               </button>
             </div>
 
@@ -283,25 +383,26 @@ export function AuthModal() {
                 <span>
                   Open{" "}
                   <a
-                    href="https://console.cloud.google.com/apis/credentials"
+                    href="https://console.firebase.google.com/"
                     target="_blank"
                     rel="noreferrer"
                     className="auth-external-link"
                   >
-                    Google Cloud Console <ExternalLink size={11} />
-                  </a>
+                    Firebase Console <ExternalLink size={11} />
+                  </a>{" "}
+                  &rarr; Project Settings &rarr; Add Web App
                 </span>
               </div>
               <div className="auth-guide-step">
                 <span className="step-num">2</span>
                 <span>
-                  Click <strong>Create Credentials</strong> &rarr; <strong>OAuth client ID</strong> &rarr; <strong>Web Application</strong>
+                  In <strong>Authentication &rarr; Sign-in method</strong>, enable <strong>Google</strong> &amp; <strong>Email/Password</strong>
                 </span>
               </div>
               <div className="auth-guide-step">
                 <span className="step-num">3</span>
                 <span>
-                  Add <code>{window.location.origin}</code> to <strong>Authorized JavaScript origins</strong>
+                  Add <code>{authorizedHost}</code> under <strong>Authentication &rarr; Settings &rarr; Authorized domains</strong>
                 </span>
               </div>
             </div>
@@ -309,14 +410,14 @@ export function AuthModal() {
             <button
               type="button"
               className="auth-submit-btn"
-              onClick={handleSaveAndSignInGoogle}
+              onClick={handleSaveAndSignInFirebase}
               disabled={submitting}
             >
               {submitting ? (
-                <span>Launching Google...</span>
+                <span>Connecting Firebase...</span>
               ) : (
                 <>
-                  <Sparkles size={16} />
+                  <GoogleIcon />
                   <span>Save & Sign In with Google</span>
                 </>
               )}
@@ -369,7 +470,7 @@ export function AuthModal() {
               </button>
             </div>
 
-            {/* Google OAuth Action */}
+            {/* Google Sign-In via Firebase */}
             <div className="auth-google-wrapper">
               <button
                 type="button"
@@ -386,15 +487,15 @@ export function AuthModal() {
               <button
                 type="button"
                 className="auth-google-gear-btn"
-                onClick={() => setShowGoogleSetup(true)}
-                title="Configure Real Google OAuth Client ID"
-                aria-label="Google Authentication Settings"
+                onClick={() => setShowFirebaseSetup(true)}
+                title="Configure Firebase Authentication"
+                aria-label="Firebase Authentication Settings"
               >
                 <Settings size={15} />
               </button>
             </div>
 
-            {isGoogleConfigured && (
+            {isFirebaseConfigured && (
               <div className="auth-google-status-pill">
                 <span
                   style={{
@@ -405,7 +506,7 @@ export function AuthModal() {
                     display: "inline-block",
                   }}
                 />
-                Real Google Authenticator Active
+                Firebase Google Auth Active
               </div>
             )}
 
@@ -559,7 +660,7 @@ export function AuthModal() {
               )}
             </div>
 
-            {/* Supabase connection status / Dev Mode Indicator */}
+            {/* Firebase connection status / Dev Mode Indicator */}
             <div className="auth-dev-badge">
               <span>
                 <span
@@ -567,22 +668,15 @@ export function AuthModal() {
                     width: 7,
                     height: 7,
                     borderRadius: "50%",
-                    background:
-                      isSupabaseConfigured || isGoogleConfigured
-                        ? "#10b981"
-                        : "#38bdf8",
+                    background: isFirebaseConfigured ? "#10b981" : "#38bdf8",
                     display: "inline-block",
                   }}
                 />
-                {isSupabaseConfigured
-                  ? "Live Supabase Auth"
-                  : isGoogleConfigured
-                  ? "Real Google Auth Ready"
-                  : "Demo Fallback Active"}
+                {isFirebaseConfigured ? "Firebase Auth Ready" : "Demo Fallback Active"}
               </span>
 
               <div style={{ display: "flex", gap: "6px" }}>
-                {!isSupabaseConfigured && (
+                {!isFirebaseConfigured && (
                   <button
                     type="button"
                     className="auth-quick-fill-btn"
@@ -595,10 +689,10 @@ export function AuthModal() {
                 <button
                   type="button"
                   className="auth-quick-fill-btn"
-                  onClick={() => setShowGoogleSetup(true)}
-                  title="Configure Real Google OAuth Client ID"
+                  onClick={() => setShowFirebaseSetup(true)}
+                  title="Configure Firebase Authentication"
                 >
-                  {isGoogleConfigured ? "Google Config" : "Setup Google"}
+                  {isFirebaseConfigured ? "Firebase Config" : "Setup Firebase"}
                 </button>
               </div>
             </div>

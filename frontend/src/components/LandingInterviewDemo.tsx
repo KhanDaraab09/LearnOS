@@ -6,15 +6,13 @@ import {
   type InterviewType,
 } from "../lib/api";
 import {
-  getSavedVoiceId,
   isSpeechRecognitionSupported,
   isSpeechSynthesisSupported,
-  NEURAL_VOICE_OPTIONS,
-  setSavedVoiceId,
   speakText,
   startListening,
   stopListening,
   stopSpeaking,
+  unlockAudioPlayback,
 } from "../lib/speech";
 
 const MAX_DEMO_QUESTIONS = 2;
@@ -185,7 +183,6 @@ export function LandingInterviewDemo({
 
   // Audio / Voice state
   const [voiceEnabled, setVoiceEnabled] = useState(true);
-  const [selectedVoiceId, setSelectedVoiceId] = useState<string>(() => getSavedVoiceId());
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [isListening, setIsListening] = useState(false);
   const [interimTranscript, setInterimTranscript] = useState("");
@@ -206,12 +203,11 @@ export function LandingInterviewDemo({
     };
   }, []);
 
-  const speakQuestion = (text: string, voiceOverride?: string) => {
+  const speakQuestion = (text: string) => {
     if (!ttsSupported || !voiceEnabled) return;
     stopSpeaking();
     speakText(text, {
-      lang: "en-US",
-      voiceId: voiceOverride || selectedVoiceId,
+      lang: "en-IN",
       rate: 1.0,
       onStart: () => setIsSpeaking(true),
       onEnd: () => setIsSpeaking(false),
@@ -219,16 +215,9 @@ export function LandingInterviewDemo({
     });
   };
 
-  const handleVoiceChange = (newVoiceId: string) => {
-    setSelectedVoiceId(newVoiceId);
-    setSavedVoiceId(newVoiceId);
-    if (voiceEnabled && currentQuestion && sessionPhase === "answering") {
-      speakQuestion(currentQuestion, newVoiceId);
-    }
-  };
-
   const handleStartQuestion = async (presetOverride?: DemoPreset) => {
     if (demoExhausted) return;
+    unlockAudioPlayback();
     const preset = presetOverride || selectedPreset;
 
     stopListening();
@@ -441,36 +430,20 @@ export function LandingInterviewDemo({
         {/* Session Controls */}
         <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto shrink-0">
           {ttsSupported && (
-            <>
-              <select
-                aria-label="Select AI interviewer voice"
-                value={selectedVoiceId}
-                onChange={(e) => handleVoiceChange(e.target.value)}
-                className="flex-1 sm:flex-initial min-w-0 max-w-full px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-surface-container-high font-mono text-[11px] text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-outline-variant/40 cursor-pointer focus:outline-none focus:border-blue-400"
-                title="Choose interviewer voice"
-              >
-                {NEURAL_VOICE_OPTIONS.map((v) => (
-                  <option key={v.id} value={v.id}>
-                    🎙 {v.shortLabel}
-                  </option>
-                ))}
-              </select>
-
-              <button
-                type="button"
-                onClick={() => {
-                  if (isSpeaking) stopSpeaking();
-                  setVoiceEnabled((v) => !v);
-                }}
-                className="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-surface-container-high font-mono text-[11px] text-slate-700 dark:text-slate-200 flex items-center gap-1.5 border border-slate-200 dark:border-outline-variant/40 cursor-pointer hover:border-blue-400 transition-colors"
-                title={voiceEnabled ? "Mute AI voice readout" : "Enable AI voice readout"}
-              >
-                <span className="material-symbols-outlined text-[15px]">
-                  {voiceEnabled ? "volume_up" : "volume_off"}
-                </span>
-                <span>{voiceEnabled ? "Voice On" : "Muted"}</span>
-              </button>
-            </>
+            <button
+              type="button"
+              onClick={() => {
+                if (isSpeaking) stopSpeaking();
+                setVoiceEnabled((v) => !v);
+              }}
+              className="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-surface-container-high font-mono text-[11px] text-slate-700 dark:text-slate-200 flex items-center gap-1.5 border border-slate-200 dark:border-outline-variant/40 cursor-pointer hover:border-blue-400 transition-colors"
+              title={voiceEnabled ? "Mute Neerja voice readout" : "Enable Neerja voice readout"}
+            >
+              <span className="material-symbols-outlined text-[15px]">
+                {voiceEnabled ? "volume_up" : "volume_off"}
+              </span>
+              <span>{voiceEnabled ? "Voice On" : "Muted"}</span>
+            </button>
           )}
 
           {demoExhausted ? (

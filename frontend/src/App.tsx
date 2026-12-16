@@ -45,19 +45,24 @@ import {
   speakText,
   stopSpeaking,
   isSpeechRecognitionSupported,
-  NEURAL_VOICE_OPTIONS,
-  getSavedVoiceId,
-  setSavedVoiceId,
+  unlockAudioPlayback,
 } from "./lib/speech";
 
 import { SyllabusPage } from "./pages/SyllabusPage";
 import { CareerRoadmapPage } from "./pages/CareerRoadmapPage";
 import { AITutorPage } from "./pages/AITutorPage";
+import { AchievementsPage } from "./pages/AchievementsPage";
 import { LandingPage } from "./pages/LandingPage";
 import { WaveThemeTransition } from "./components/WaveThemeTransition";
+import { Brain3DViewer } from "./components/Brain3DViewer";
 import { AuthModal } from "./components/AuthModal";
 import { UserAccountDropdown } from "./components/UserAccountDropdown";
 import { useAuth } from "./context/AuthContext";
+import {
+  getLearningStatsSnapshot,
+  recordActiveStudySeconds,
+} from "./lib/achievements";
+import { getDailyQuote, getLocalDateKey } from "./lib/dailyQuotes";
 import "./App.css";
 
 type Page =
@@ -183,6 +188,33 @@ function App() {
   const [page, setPage] = useState<Page>("Landing");
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [dailyDateKey, setDailyDateKey] = useState(() => getLocalDateKey());
+  const [quoteOffset, setQuoteOffset] = useState(0);
+
+  useEffect(() => {
+    const syncDailyQuote = () => {
+      const todayKey = getLocalDateKey();
+      setDailyDateKey((prev) => {
+        if (prev !== todayKey) {
+          setQuoteOffset(0);
+          return todayKey;
+        }
+        return prev;
+      });
+    };
+
+    const intervalId = window.setInterval(syncDailyQuote, 60_000);
+    document.addEventListener("visibilitychange", syncDailyQuote);
+    return () => {
+      window.clearInterval(intervalId);
+      document.removeEventListener("visibilitychange", syncDailyQuote);
+    };
+  }, []);
+
+  const dailyQuote = getDailyQuote(
+    quoteOffset,
+    new Date(`${dailyDateKey}T12:00:00`)
+  );
 
   const [interviewType, setInterviewType] =
     useState<InterviewType>("HR Interview");
@@ -235,7 +267,6 @@ function App() {
 
   // Interview Voice States (English, Hindi, Hinglish)
   const [interviewLanguage, setInterviewLanguage] = useState<"english" | "hindi" | "hinglish">("english");
-  const [selectedVoiceId, setSelectedVoiceId] = useState<string>(() => getSavedVoiceId());
   const [autoSpeakQuestion, setAutoSpeakQuestion] = useState(false);
   const [isSpeakingQuestion, setIsSpeakingQuestion] = useState(false);
   const [isSpeakingModelAnswer, setIsSpeakingModelAnswer] = useState(false);
@@ -275,9 +306,39 @@ function App() {
     }
   }, [history]);
 
+  const [achievementSummary, setAchievementSummary] = useState(() => {
+    const snap = getLearningStatsSnapshot();
+    return {
+      unlockedCount: snap.unlockedCount,
+      level: snap.currentLevel.level,
+      levelTitle: snap.currentLevel.title,
+    };
+  });
+
+  // Track active study time every 15 seconds while the user is actively viewing LearnOS
+  useEffect(() => {
+    const refreshAchievements = () => {
+      const snap = getLearningStatsSnapshot();
+      setAchievementSummary({
+        unlockedCount: snap.unlockedCount,
+        level: snap.currentLevel.level,
+        levelTitle: snap.currentLevel.title,
+      });
+    };
+
+    const interval = window.setInterval(() => {
+      if (document.visibilityState === "visible" && page !== "Landing") {
+        recordActiveStudySeconds(15);
+        refreshAchievements();
+      }
+    }, 15000);
+
+    return () => window.clearInterval(interval);
+  }, [page]);
+
   useEffect(() => {
     setMobileOpen(false);
-    // Refresh syllabus count when returning to overview
+    // Refresh syllabus & achievement counts when switching pages
     try {
       const stored = localStorage.getItem("learnos_syllabus_data");
       if (stored) {
@@ -295,7 +356,13 @@ function App() {
     } catch {
       // Storage fallback
     }
-  }, [page]);
+    const snap = getLearningStatsSnapshot();
+    setAchievementSummary({
+      unlockedCount: snap.unlockedCount,
+      level: snap.currentLevel.level,
+      levelTitle: snap.currentLevel.title,
+    });
+  }, [page, history]);
 
   useEffect(() => {
     if (!orbOpening) return;
@@ -348,7 +415,6 @@ function App() {
     setIsSpeakingFeedback(false);
     speakText(question, {
       lang: getInterviewVoiceLang(),
-      voiceId: selectedVoiceId,
       rate: 1.0,
       onEnd: () => setIsSpeakingQuestion(false),
       onError: () => setIsSpeakingQuestion(false),
@@ -368,7 +434,6 @@ function App() {
     setIsSpeakingFeedback(false);
     speakText(result.model_answer, {
       lang: getInterviewVoiceLang(),
-      voiceId: selectedVoiceId,
       rate: 1.0,
       onEnd: () => setIsSpeakingModelAnswer(false),
       onError: () => setIsSpeakingModelAnswer(false),
@@ -394,7 +459,6 @@ function App() {
 
     speakText(feedbackText, {
       lang: getInterviewVoiceLang(),
-      voiceId: selectedVoiceId,
       rate: 1.0,
       onEnd: () => setIsSpeakingFeedback(false),
       onError: () => setIsSpeakingFeedback(false),
@@ -446,6 +510,7 @@ function App() {
   async function startInterview() {
     if (loadingQuestion || loadingEvaluation) return;
 
+    unlockAudioPlayback();
     setLoadingQuestion(true);
     resetPractice();
 
@@ -462,7 +527,6 @@ function App() {
         setIsSpeakingQuestion(true);
         speakText(response.question, {
           lang: getInterviewVoiceLang(),
-          voiceId: selectedVoiceId,
           rate: 1.0,
           onEnd: () => setIsSpeakingQuestion(false),
           onError: () => setIsSpeakingQuestion(false),
@@ -543,51 +607,6 @@ function App() {
     resetPractice();
   }
 
-  function renderPlaceholder(
-    title: string,
-    eyebrow: string,
-    description: string,
-    Icon: typeof Brain,
-    buttonText: string,
-    destination: Page
-  ) {
-    const headingByPage: Record<Page, string> = {
-      Landing: "Welcome to LearnOS.",
-      Overview: "",
-      "My Syllabus": "Your studies, organised.",
-      "AI Tutor": "Make difficult concepts clearer.",
-      InterviewIQ: "",
-      "Career Roadmap": "Build towards your next opportunity.",
-      Achievements: "Your progress deserves recognition.",
-    };
-
-    return (
-      <section className="page-content placeholder-page">
-        <p className="eyebrow">
-          <Icon size={15} />
-          {eyebrow}
-        </p>
-        <h1>{title}</h1>
-        <p className="muted">{description}</p>
-
-        <div className="placeholder-card panel">
-          <div className="placeholder-icon">
-            <Icon size={35} />
-          </div>
-          <span className="eyebrow">YOUR NEXT CHAPTER</span>
-          <h2>{headingByPage[title as Page] || title}</h2>
-          <p className="muted">{description}</p>
-          <button
-            className="primary-button"
-            onClick={() => navigateTo(destination)}
-          >
-            {buttonText}
-            <ArrowUpRight size={16} />
-          </button>
-        </div>
-      </section>
-    );
-  }
 
   function renderInterviewBrain() {
     const heroClasses = [
@@ -663,7 +682,12 @@ function App() {
           >
             <span className="ai-brain-aura" aria-hidden="true" />
             <span className="ai-brain-core">
-              <Brain size={76} strokeWidth={1.3} />
+              <Brain3DViewer
+                dark={dark}
+                thinking={loadingQuestion || loadingEvaluation}
+                awakening={orbOpening}
+                active={agentActivated}
+              />
             </span>
             <span className="ai-brain-pulse" aria-hidden="true" />
             <span className="ai-opening-burst" aria-hidden="true" />
@@ -998,26 +1022,6 @@ function App() {
                 </label>
               </div>
 
-              <label className="interview-label" htmlFor="interviewer-voice">
-                Interviewer Neural Voice
-              </label>
-              <select
-                id="interviewer-voice"
-                className="text-input"
-                value={selectedVoiceId}
-                onChange={(event) => {
-                  const nextVoice = event.target.value;
-                  setSelectedVoiceId(nextVoice);
-                  setSavedVoiceId(nextVoice);
-                }}
-              >
-                {NEURAL_VOICE_OPTIONS.map((v) => (
-                  <option key={v.id} value={v.id}>
-                    {v.label}
-                  </option>
-                ))}
-              </select>
-
               <label className="interview-label" htmlFor="role">
                 Target job role
               </label>
@@ -1284,6 +1288,7 @@ function App() {
           {pages.slice(0, 4).map(({ name, icon: Icon }) => (
             <button
               key={name}
+              data-tab={name}
               className={`nav-item ${page === name ? "selected" : ""}`}
               onClick={() => navigateTo(name)}
               title={collapsed ? name : undefined}
@@ -1304,6 +1309,7 @@ function App() {
           {pages.slice(4).map(({ name, icon: Icon }) => (
             <button
               key={name}
+              data-tab={name}
               className={`nav-item ${page === name ? "selected" : ""}`}
               onClick={() => navigateTo(name)}
               title={collapsed ? name : undefined}
@@ -1312,21 +1318,42 @@ function App() {
             >
               <Icon size={19} strokeWidth={1.8} />
               <span>{name}</span>
+              {name === "Achievements" && achievementSummary.unlockedCount > 0 && (
+                <span className="nav-badge">{achievementSummary.unlockedCount}</span>
+              )}
             </button>
           ))}
         </nav>
 
         <div className="sidebar-bottom">
           <div className="streak-card">
-            <span className="streak-label">YOUR DAILY REMINDER</span>
-            <h3>Progress over perfection.</h3>
-            <p>Small, consistent steps lead to meaningful results.</p>
+            <div className="streak-card-top">
+              <span className="streak-label">
+                <Sparkles size={11} />
+                DAILY SPARK
+              </span>
+              <div className="streak-card-meta">
+                <span className="streak-tag">{dailyQuote.tag}</span>
+                <button
+                  type="button"
+                  className="streak-refresh-btn"
+                  onClick={() => setQuoteOffset((prev) => prev + 1)}
+                  title="Shuffle quote"
+                  aria-label="Show another daily quote"
+                >
+                  <RotateCcw size={11} />
+                </button>
+              </div>
+            </div>
+            <h3>{dailyQuote.title}</h3>
+            <p>{dailyQuote.body}</p>
             <button
+              type="button"
               className="streak-link"
               onClick={() => navigateTo("My Syllabus")}
             >
-              Explore your studies
-              <ArrowUpRight size={14} />
+              <span>Explore your studies</span>
+              <ArrowUpRight size={15} />
             </button>
           </div>
 
@@ -1369,20 +1396,6 @@ function App() {
               className="landing-nav-btn"
               onClick={() => navigateTo("Landing")}
               title="Return to Landing Page"
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "6px",
-                fontSize: "12px",
-                fontWeight: 600,
-                padding: "6px 12px",
-                borderRadius: "8px",
-                border: "1px solid var(--border)",
-                background: "var(--surface)",
-                color: "var(--text)",
-                cursor: "pointer",
-                transition: "all 0.2s ease",
-              }}
             >
               <Home size={15} />
               <span>Landing Page</span>
@@ -1520,8 +1533,8 @@ function App() {
                   },
                   {
                     label: "Achievements",
-                    value: "4",
-                    note: "Sample dashboard data",
+                    value: String(achievementSummary.unlockedCount),
+                    note: `Lvl ${achievementSummary.level} • ${achievementSummary.levelTitle}`,
                     icon: Trophy,
                     color: "gold",
                   },
@@ -1591,15 +1604,12 @@ function App() {
             />
           )}
 
-          {page === "Achievements" &&
-            renderPlaceholder(
-              "Achievements",
-              "RECOGNISE YOUR PROGRESS",
-              "Celebrate your learning milestones and recognise how far you've come.",
-              Trophy,
-              "Start a practice session",
-              "InterviewIQ"
-            )}
+          {page === "Achievements" && (
+            <AchievementsPage
+              onNavigateToInterview={() => navigateTo("InterviewIQ")}
+              onNavigateToSyllabus={() => navigateTo("My Syllabus")}
+            />
+          )}
 
           <footer>
             <span>LearnOS</span>

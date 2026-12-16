@@ -10,5 +10,5 @@ export interface AuthUser {
 export interface AuthState {
   user: AuthUser | null;
   loading: boolean;
-  isSupabaseConfigured: boolean;
+  isFirebaseConfigured: boolean;
 }
