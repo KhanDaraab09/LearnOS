@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from "react";
+import { createPortal } from "react-dom";
 import {
   BookOpen,
   Plus,
@@ -943,6 +944,11 @@ export function SyllabusPage({ onNavigateToTutor }: SyllabusPageProps) {
     );
   };
 
+  const modalPortalTarget =
+    typeof document !== "undefined"
+      ? document.querySelector(".app") ?? document.body
+      : null;
+
   return (
     <section className="page-content syllabus-page">
       {/* Page Header */}
@@ -1461,10 +1467,13 @@ export function SyllabusPage({ onNavigateToTutor }: SyllabusPageProps) {
         </div>
       ) : null}
 
-      {/* MODAL 1: ADD NEW SUBJECT */}
+      {modalPortalTarget &&
+        createPortal(
+          <>
+            {/* MODAL 1: ADD NEW SUBJECT */}
       {isAddSubjectOpen && (
         <div className="modal-backdrop" onClick={() => setIsAddSubjectOpen(false)}>
-          <div className="modal-card panel" onClick={(e) => e.stopPropagation()}>
+          <div className="modal-card add-subject-modal panel" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
               <h3>Add Academic Subject</h3>
               <button className="modal-close-btn" onClick={() => setIsAddSubjectOpen(false)}>
@@ -1901,6 +1910,9 @@ export function SyllabusPage({ onNavigateToTutor }: SyllabusPageProps) {
           </div>
         </div>
       )}
+    </>,
+          modalPortalTarget
+        )}
     </section>
   );
 }

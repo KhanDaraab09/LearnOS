@@ -179,3 +179,49 @@
 .dropdown-item.danger:hover {
   background: rgba(239, 68, 68, 0.12);
 }
+
+/* Compact Topbar Account Pill Variant */
+.user-account-container.is-topbar {
+  width: auto;
+}
+
+.user-account-container.is-topbar .user-profile-trigger {
+  width: auto;
+  padding: 4px 10px 4px 5px;
+  gap: 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.user-account-container.is-topbar .user-avatar-wrapper {
+  width: 30px;
+  height: 30px;
+  font-size: 0.8rem;
+}
+
+.user-account-container.is-topbar .user-dropdown-arrow {
+  transform: rotate(180deg);
+}
+
+.user-account-container.is-topbar .user-dropdown-arrow.open {
+  transform: rotate(0deg);
+}
+
+.user-account-container.is-topbar .user-dropdown-menu {
+  top: calc(100% + 10px);
+  bottom: auto;
+  right: 0;
+  left: auto;
+}
+
+@media (max-width: 560px) {
+  .user-account-container.is-topbar .user-info-text,
+  .user-account-container.is-topbar .user-dropdown-arrow {
+    display: none;
+  }
+
+  .user-account-container.is-topbar .user-profile-trigger {
+    padding: 3px;
+  }
+}

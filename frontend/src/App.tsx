@@ -5,19 +5,12 @@ import {
   Brain,
   CheckCircle,
   Clock,
-  Code2,
-  GraduationCap,
   Home,
-  Languages,
   LayoutDashboard,
   Lightbulb,
-  Menu,
-  MessageSquare,
   Mic,
   MicOff,
   Moon,
-  PanelLeft,
-  PanelLeftClose,
   Play,
   Plus,
   RotateCcw,
@@ -26,7 +19,6 @@ import {
   Target,
   TrendingUp,
   Trophy,
-  Users,
   Volume2,
   VolumeX,
   X,
@@ -55,6 +47,10 @@ import { AchievementsPage } from "./pages/AchievementsPage";
 import { LandingPage } from "./pages/LandingPage";
 import { WaveThemeTransition } from "./components/WaveThemeTransition";
 import { NeonSphereOrb } from "./components/NeonSphereOrb";
+import {
+  SphereSetupModal,
+  type SphereInterviewConfig,
+} from "./components/SphereSetupModal";
 import { AuthModal } from "./components/AuthModal";
 import {
   FlagshipIntroModal,
@@ -66,7 +62,6 @@ import {
   getLearningStatsSnapshot,
   recordActiveStudySeconds,
 } from "./lib/achievements";
-import { getDailyQuote, getLocalDateKey } from "./lib/dailyQuotes";
 import {
   ensureFreshAccountInitialized,
   getActiveUserId,
@@ -101,12 +96,6 @@ const pages: { name: Page; icon: typeof LayoutDashboard }[] = [
   { name: "InterviewIQ", icon: Mic },
   { name: "Career Roadmap", icon: Target },
   { name: "Achievements", icon: Trophy },
-];
-
-const interviewTypes: InterviewType[] = [
-  "HR Interview",
-  "Technical Interview",
-  "Mock Interview",
 ];
 
 const activity = [
@@ -254,35 +243,6 @@ function App() {
   const [introFreshAccount, setIntroFreshAccount] = useState(false);
 
   const [page, setPage] = useState<Page>("Landing");
-  const [collapsed, setCollapsed] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const [dailyDateKey, setDailyDateKey] = useState(() => getLocalDateKey());
-  const [quoteOffset, setQuoteOffset] = useState(0);
-
-  useEffect(() => {
-    const syncDailyQuote = () => {
-      const todayKey = getLocalDateKey();
-      setDailyDateKey((prev) => {
-        if (prev !== todayKey) {
-          setQuoteOffset(0);
-          return todayKey;
-        }
-        return prev;
-      });
-    };
-
-    const intervalId = window.setInterval(syncDailyQuote, 60_000);
-    document.addEventListener("visibilitychange", syncDailyQuote);
-    return () => {
-      window.clearInterval(intervalId);
-      document.removeEventListener("visibilitychange", syncDailyQuote);
-    };
-  }, []);
-
-  const dailyQuote = getDailyQuote(
-    quoteOffset,
-    new Date(`${dailyDateKey}T12:00:00`)
-  );
 
   const [interviewType, setInterviewType] =
     useState<InterviewType>("HR Interview");
@@ -306,12 +266,14 @@ function App() {
 
   const [agentActivated, setAgentActivated] = useState(false);
   const [orbOpening, setOrbOpening] = useState(false);
+  const [sphereSetupOpen, setSphereSetupOpen] = useState(false);
   const [answerReady, setAnswerReady] = useState(false);
   const interviewStageRef = useRef<HTMLDivElement | null>(null);
 
   // Interview Voice States (English, Hindi, Hinglish)
   const [interviewLanguage, setInterviewLanguage] = useState<"english" | "hindi" | "hinglish">("english");
-  const [autoSpeakQuestion, setAutoSpeakQuestion] = useState(false);
+  const [autoSpeakQuestion, setAutoSpeakQuestion] = useState(true);
+  const [isPreparingSpeech, setIsPreparingSpeech] = useState(false);
   const [isSpeakingQuestion, setIsSpeakingQuestion] = useState(false);
   const [isSpeakingModelAnswer, setIsSpeakingModelAnswer] = useState(false);
   const [isSpeakingFeedback, setIsSpeakingFeedback] = useState(false);
@@ -367,6 +329,10 @@ function App() {
     }
 
     if (currentId) {
+      setPage((currentPage) =>
+        currentPage === "Landing" ? "Overview" : currentPage
+      );
+
       const firstTimeSeen = !hasSeenFlagshipIntro(currentId);
       const loggedInDuringSession = !isInitialHydration && accountChanged;
 
@@ -381,6 +347,9 @@ function App() {
       }
     } else {
       setIntroOpen(false);
+      if (accountChanged) {
+        setPage("Landing");
+      }
     }
 
     prevUserIdRef.current = currentId;
@@ -419,7 +388,6 @@ function App() {
   }, [page]);
 
   useEffect(() => {
-    setMobileOpen(false);
     // Refresh syllabus & achievement counts when switching pages
     setSyllabusCompletedCount(readScopedSyllabusCompleted(accountScope));
     setAchievementSummary(readAchievementSummary());
@@ -439,19 +407,16 @@ function App() {
       )
     : 0;
 
-  const bestScore = history.length
-    ? Math.max(...history.map((attempt) => attempt.score))
-    : 0;
-
   function navigateTo(nextPage: Page) {
-    setPage(nextPage);
-    setMobileOpen(false);
+    const resolvedPage: Page = user && nextPage === "Landing" ? "Overview" : nextPage;
+    setPage(resolvedPage);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   function resetPractice() {
     stopSpeaking();
     stopListening();
+    setIsPreparingSpeech(false);
     setIsSpeakingQuestion(false);
     setIsSpeakingModelAnswer(false);
     setIsSpeakingFeedback(false);
@@ -466,32 +431,48 @@ function App() {
 
   function handleSkipVoiceAndAnswer() {
     stopSpeaking();
+    setIsPreparingSpeech(false);
     setIsSpeakingQuestion(false);
     setAnswerReady(true);
   }
 
-  function handleToggleSpeakQuestion() {
-    if (isSpeakingQuestion) {
-      handleSkipVoiceAndAnswer();
-      return;
-    }
-    if (!question) return;
+  function speakQuestionFromSphere(
+    questionText: string,
+    voiceLangOverride?: "en-IN" | "hi-IN"
+  ) {
     stopSpeaking();
-    setIsSpeakingQuestion(true);
+    setIsPreparingSpeech(true);
+    setIsSpeakingQuestion(false);
     setIsSpeakingModelAnswer(false);
     setIsSpeakingFeedback(false);
-    speakText(question, {
-      lang: getInterviewVoiceLang(),
+
+    speakText(questionText, {
+      lang: voiceLangOverride || getInterviewVoiceLang(),
       rate: 1.0,
+      onPlaying: () => {
+        setIsPreparingSpeech(false);
+        setIsSpeakingQuestion(true);
+      },
       onEnd: () => {
+        setIsPreparingSpeech(false);
         setIsSpeakingQuestion(false);
         setAnswerReady(true);
       },
       onError: () => {
+        setIsPreparingSpeech(false);
         setIsSpeakingQuestion(false);
         setAnswerReady(true);
       },
     });
+  }
+
+  function handleToggleSpeakQuestion() {
+    if (isSpeakingQuestion || isPreparingSpeech) {
+      handleSkipVoiceAndAnswer();
+      return;
+    }
+    if (!question) return;
+    speakQuestionFromSphere(question);
   }
 
   function handleToggleSpeakModelAnswer() {
@@ -580,8 +561,23 @@ function App() {
     });
   }
 
-  async function startInterview() {
+  async function startInterview(overrideConfig?: SphereInterviewConfig) {
     if (loadingQuestion || loadingEvaluation) return;
+
+    const activeType = overrideConfig?.interviewType ?? interviewType;
+    const activeRole = (overrideConfig?.role ?? role).trim() || "Software Engineer";
+    const activeLevel = overrideConfig?.level ?? level;
+    const activeLang = overrideConfig?.language ?? interviewLanguage;
+    const shouldAutoSpeak = overrideConfig?.autoSpeakQuestion ?? autoSpeakQuestion;
+
+    if (overrideConfig) {
+      setInterviewType(activeType);
+      setRole(activeRole);
+      setLevel(activeLevel);
+      setInterviewLanguage(activeLang);
+      setAutoSpeakQuestion(shouldAutoSpeak);
+      setSphereSetupOpen(false);
+    }
 
     unlockAudioPlayback();
     setAgentActivated(true);
@@ -597,28 +593,17 @@ function App() {
 
     try {
       const response = await generateInterviewQuestion({
-        interview_type: interviewType,
-        role: role.trim() || "Software Engineer",
-        experience_level: level,
-        language: interviewLanguage,
+        interview_type: activeType,
+        role: activeRole,
+        experience_level: activeLevel,
+        language: activeLang,
       });
       setQuestion(response.question);
 
-      if (autoSpeakQuestion) {
+      if (shouldAutoSpeak) {
         setAnswerReady(false);
-        setIsSpeakingQuestion(true);
-        speakText(response.question, {
-          lang: getInterviewVoiceLang(),
-          rate: 1.0,
-          onEnd: () => {
-            setIsSpeakingQuestion(false);
-            setAnswerReady(true);
-          },
-          onError: () => {
-            setIsSpeakingQuestion(false);
-            setAnswerReady(true);
-          },
-        });
+        const voiceLocale = activeLang === "hindi" ? "hi-IN" : "en-IN";
+        speakQuestionFromSphere(response.question, voiceLocale);
       } else {
         setAnswerReady(true);
       }
@@ -638,10 +623,7 @@ function App() {
 
     unlockAudioPlayback();
     setOrbOpening(true);
-
-    window.setTimeout(() => {
-      setAgentActivated(true);
-    }, 850);
+    setSphereSetupOpen(true);
   }
 
   async function evaluateAnswer() {
@@ -691,12 +673,6 @@ function App() {
       setLoadingEvaluation(false);
     }
   }
-
-  function selectInterview(type: InterviewType) {
-    setInterviewType(type);
-    resetPractice();
-  }
-
 
   function renderInterviewBrain() {
     const heroClasses = [
@@ -788,21 +764,21 @@ function App() {
               aria-hidden="true"
             />
           </button>
+        </div>
 
-          <div className="ai-orb-caption" aria-live="polite">
-            <span className="ai-status-dot" />
-            <span>
-              {orbOpening
-                ? "AWAKENING YOUR AI AGENT"
-                : loadingQuestion
-                  ? "GENERATING YOUR QUESTION"
-                  : loadingEvaluation
-                    ? "ANALYSING YOUR ANSWER"
-                    : agentActivated
-                      ? "SELECT YOUR DETAILS BELOW & START"
-                      : "CLICK THE SPHERE TO BEGIN"}
-            </span>
-          </div>
+        <div className="ai-orb-caption" aria-live="polite">
+          <span className="ai-status-dot" />
+          <span>
+            {orbOpening
+              ? "AWAKENING YOUR AI AGENT"
+              : loadingQuestion
+                ? "GENERATING YOUR QUESTION"
+                : loadingEvaluation
+                  ? "ANALYSING YOUR ANSWER"
+                  : agentActivated
+                    ? "SELECT YOUR DETAILS BELOW & START"
+                    : "CLICK THE SPHERE TO BEGIN"}
+          </span>
         </div>
 
         <div className="ai-hero-footer">
@@ -961,7 +937,7 @@ function App() {
           </button>
           <button
             className="primary-button"
-            onClick={startInterview}
+            onClick={() => void startInterview()}
             disabled={loadingQuestion}
           >
             <Play size={16} />
@@ -974,23 +950,32 @@ function App() {
 
   function renderInterviewPage() {
     const interviewInSession = loadingQuestion || Boolean(question);
+    const isOneScreenHero = !interviewInSession;
 
     return (
-      <section className="page-content interview-page" ref={interviewStageRef}>
-        <p className="eyebrow">
-          <Mic size={15} />
-          YOUR PERSONAL AI INTERVIEW COACH
-        </p>
+      <section
+        className={`page-content interview-page ${
+          isOneScreenHero ? "interview-page-one-screen" : ""
+        }`}
+        ref={interviewStageRef}
+      >
+        <div className="interview-page-heading">
+          <div className="interview-page-title-row">
+            <p className="eyebrow">
+              <Mic size={14} />
+              YOUR PERSONAL AI INTERVIEW COACH
+            </p>
+            <h1 className="interview-title-typewriter">
+              <span>Interview</span>
+              <span className="accent">IQ.</span>
+            </h1>
+          </div>
 
-        <h1 className="interview-title-typewriter">
-          <span>Interview</span>
-          <span className="accent">IQ.</span>
-        </h1>
-
-        <p className="muted">
-          Practise interview questions and receive personalised feedback to
-          help you communicate with confidence.
-        </p>
+          <p className="muted">
+            Practise interview questions and receive personalised feedback to
+            help you communicate with confidence.
+          </p>
+        </div>
 
         {!interviewInSession && renderInterviewBrain()}
 
@@ -1012,26 +997,43 @@ function App() {
                 </span>
               </div>
 
-              <button
-                type="button"
-                className="sphere-change-setup-btn"
-                onClick={resetPractice}
-                disabled={loadingQuestion || loadingEvaluation}
-              >
-                <RotateCcw size={13} />
-                <span>Change role / setup</span>
-              </button>
+              <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+                <button
+                  type="button"
+                  className="sphere-change-setup-btn"
+                  onClick={() => setSphereSetupOpen(true)}
+                  disabled={loadingQuestion || loadingEvaluation}
+                >
+                  <Sparkles size={13} />
+                  <span>Edit setup</span>
+                </button>
+                <button
+                  type="button"
+                  className="sphere-change-setup-btn"
+                  onClick={resetPractice}
+                  disabled={loadingQuestion || loadingEvaluation}
+                >
+                  <RotateCcw size={13} />
+                  <span>End round</span>
+                </button>
+              </div>
             </div>
 
             <div className="sphere-interviewer-center">
               <div
                 className={`sphere-voice-emitter ${
                   isSpeakingQuestion ? "is-speaking" : ""
-                } ${loadingQuestion || loadingEvaluation ? "is-thinking" : ""}`}
+                } ${
+                  loadingQuestion || loadingEvaluation || isPreparingSpeech
+                    ? "is-thinking"
+                    : ""
+                }`}
               >
                 <NeonSphereOrb
                   speaking={isSpeakingQuestion}
-                  thinking={loadingQuestion || loadingEvaluation}
+                  thinking={
+                    loadingQuestion || loadingEvaluation || isPreparingSpeech
+                  }
                   active
                   compact
                 />
@@ -1046,11 +1048,13 @@ function App() {
                 <span>
                   {loadingQuestion
                     ? "NEURAL SPHERE PREPARING YOUR QUESTION..."
-                    : isSpeakingQuestion
-                      ? "AI INTERVIEWER SPEAKING FROM SPHERE..."
-                      : loadingEvaluation
-                        ? "ANALYSING YOUR RESPONSE..."
-                        : "YOUR TURN — ANSWER BELOW"}
+                    : isPreparingSpeech
+                      ? "SYNCING INTERVIEWER VOICE..."
+                      : isSpeakingQuestion
+                        ? "AI INTERVIEWER SPEAKING FROM SPHERE..."
+                        : loadingEvaluation
+                          ? "ANALYSING YOUR RESPONSE..."
+                          : "YOUR TURN — ANSWER BELOW"}
                 </span>
               </div>
 
@@ -1085,13 +1089,15 @@ function App() {
                     onClick={handleToggleSpeakQuestion}
                     title="Listen to question read aloud from the sphere"
                   >
-                    {isSpeakingQuestion ? (
+                    {isSpeakingQuestion || isPreparingSpeech ? (
                       <VolumeX size={14} />
                     ) : (
                       <Volume2 size={14} />
                     )}
                     <span>
-                      {isSpeakingQuestion ? "Stop voice" : "Replay voice"}
+                      {isSpeakingQuestion || isPreparingSpeech
+                        ? "Stop voice"
+                        : "Replay voice"}
                     </span>
                   </button>
                 </div>
@@ -1108,7 +1114,11 @@ function App() {
                       <span />
                     </div>
                     <div className="sphere-listening-copy">
-                      <strong>Listen to your AI interviewer</strong>
+                      <strong>
+                        {isPreparingSpeech
+                          ? "Connecting Neerja neural voice..."
+                          : "Listen to your AI interviewer"}
+                      </strong>
                       <span>
                         Your answer box will appear automatically once the question finishes speaking.
                       </span>
@@ -1242,181 +1252,9 @@ function App() {
                 </div>
               </div>
             )}
-          </section>
-        )}
-
-        {agentActivated && !interviewInSession && (
-          <div className="ai-unlocked-content">
-            <div className="practice-summary">
-              {[
-                {
-                  label: "Attempts completed",
-                  value: String(history.length),
-                  icon: TrendingUp,
-                },
-                {
-                  label: "Average score",
-                  value: history.length ? `${averageScore}/100` : "—",
-                  icon: Target,
-                },
-                {
-                  label: "Best score",
-                  value: history.length ? `${bestScore}/100` : "—",
-                  icon: Trophy,
-                },
-              ].map(({ label, value, icon: Icon }) => (
-                <article className="panel practice-stat" key={label}>
-                  <Icon size={22} />
-                  <span>{label}</span>
-                  <strong>{value}</strong>
-                </article>
-              ))}
-            </div>
-
-            <h3 className="interview-section-title">Choose your interview</h3>
-
-            <div className="interview-options">
-              {interviewTypes.map((type) => {
-                const Icon =
-                  type === "HR Interview"
-                    ? Users
-                    : type === "Technical Interview"
-                      ? Code2
-                      : MessageSquare;
-
-                const description =
-                  type === "HR Interview"
-                    ? "Practise introductions and behavioural questions."
-                    : type === "Technical Interview"
-                      ? "Test technical knowledge and problem-solving."
-                      : "Simulate an interview and review your answers.";
-
-                return (
-                  <article
-                    className={`panel interview-option ${
-                      interviewType === type ? "interview-option-selected" : ""
-                    }`}
-                    key={type}
-                  >
-                    <div className="interview-option-icon purple">
-                      <Icon size={22} />
-                    </div>
-                    <h3>{type}</h3>
-                    <p className="muted">{description}</p>
-                    <button
-                      className="primary-button"
-                      onClick={() => selectInterview(type)}
-                    >
-                      {interviewType === type ? "Selected" : "Choose"}
-                    </button>
-                  </article>
-                );
-              })}
-            </div>
-
-            <section className="panel interview-practice">
-              <div className="practice-room-top">
-                <div>
-                  <h3>Your practice room</h3>
-                  <p className="muted">{interviewType}</p>
-                </div>
-
-                {/* Interview Language Selector */}
-                <div className="interview-lang-selector-card">
-                  <div className="interview-lang-label-row">
-                    <Languages size={15} />
-                    <span>Language:</span>
-                  </div>
-                  <div className="interview-lang-buttons">
-                    <button
-                      type="button"
-                      className={`lang-pill-btn ${interviewLanguage === "english" ? "active" : ""}`}
-                      onClick={() => setInterviewLanguage("english")}
-                      title="Practice interview in English"
-                    >
-                      🇬🇧 English
-                    </button>
-                    <button
-                      type="button"
-                      className={`lang-pill-btn ${interviewLanguage === "hindi" ? "active" : ""}`}
-                      onClick={() => setInterviewLanguage("hindi")}
-                      title="हिन्दी में इंटरव्यू का अभ्यास करें"
-                    >
-                      🇮🇳 हिन्दी
-                    </button>
-                    <button
-                      type="button"
-                      className={`lang-pill-btn ${interviewLanguage === "hinglish" ? "active" : ""}`}
-                      onClick={() => setInterviewLanguage("hinglish")}
-                      title="Practice in conversational Hinglish"
-                    >
-                      🇮🇳 Hinglish
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              <div className="practice-voice-row">
-                <label className="voice-autospeak-toggle">
-                  <input
-                    type="checkbox"
-                    checked={autoSpeakQuestion}
-                    onChange={(e) => setAutoSpeakQuestion(e.target.checked)}
-                  />
-                  <span>Auto-read question aloud with interviewer's voice</span>
-                </label>
-              </div>
-
-              <label className="interview-label" htmlFor="role">
-                Target job role
-              </label>
-              <input
-                id="role"
-                className="text-input"
-                value={role}
-                onChange={(event) => setRole(event.target.value)}
-                placeholder="e.g. Junior Software Engineer"
-              />
-
-              <label className="interview-label" htmlFor="level">
-                Experience level
-              </label>
-              <select
-                id="level"
-                className="text-input"
-                value={level}
-                onChange={(event) => setLevel(event.target.value)}
-              >
-                <option value="Fresher">Fresher / Student</option>
-                <option value="Entry-level">Entry level</option>
-                <option value="Intermediate">Intermediate</option>
-                <option value="Experienced">Experienced</option>
-              </select>
-
-              <button
-                className="primary-button interview-start"
-                onClick={startInterview}
-                disabled={loadingQuestion || loadingEvaluation}
-              >
-                <Play size={16} />
-                {loadingQuestion
-                  ? "Generating question..."
-                  : `Start interview (${interviewLanguage === "hindi" ? "हिन्दी" : interviewLanguage === "hinglish" ? "Hinglish" : "English"})`}
-              </button>
-
-              {error && (
-                <div className="interview-feedback" role="alert">
-                  <X size={20} />
-                  <div>
-                    <strong>Something went wrong</strong>
-                    <p>{error}</p>
-                  </div>
-                </div>
-              )}
-            </section>
 
             {history.length > 0 && (
-              <section className="panel interview-history">
+              <div className="panel interview-history" style={{ width: "100%", marginTop: "8px" }}>
                 <div className="section-heading">
                   <div>
                     <h3>Recent interview attempts</h3>
@@ -1439,7 +1277,7 @@ function App() {
                     <Clock size={21} />
                   </div>
                 </div>
-                {history.map((attempt) => (
+                {history.slice(0, 5).map((attempt) => (
                   <div className="history-row" key={attempt.id}>
                     <div className="history-icon">
                       <Mic size={19} />
@@ -1454,21 +1292,26 @@ function App() {
                     </strong>
                   </div>
                 ))}
-              </section>
-            )}
-
-            <div className="interview-tip">
-              <Lightbulb size={20} />
-              <div>
-                <strong>Interview tip</strong>
-                <p>
-                  Use real examples and explain what you did, why you did it,
-                  and what you learned from the experience.
-                </p>
               </div>
-            </div>
-          </div>
+            )}
+          </section>
         )}
+
+        <SphereSetupModal
+          open={sphereSetupOpen}
+          userName={user?.name}
+          initialConfig={{
+            interviewType,
+            role,
+            level,
+            language: interviewLanguage,
+            autoSpeakQuestion,
+          }}
+          onClose={() => setSphereSetupOpen(false)}
+          onStartInterview={(cfg) => {
+            void startInterview(cfg);
+          }}
+        />
       </section>
     );
   }
@@ -1503,7 +1346,9 @@ function App() {
     </>
   );
 
-  if (page === "Landing") {
+  const activePage: Page = user && page === "Landing" ? "Overview" : page;
+
+  if (activePage === "Landing") {
     return (
       <>
         <LandingPage
@@ -1517,172 +1362,43 @@ function App() {
   }
 
   return (
-    <div className={`app ${dark ? "dark" : ""} ${collapsed ? "sidebar-collapsed" : ""}`}>
-      {mobileOpen && (
-        <button
-          className="mobile-overlay"
-          aria-label="Close navigation"
-          onClick={() => setMobileOpen(false)}
-        />
-      )}
-
-      <aside
-        className={`sidebar ${mobileOpen ? "mobile-open" : ""} ${
-          collapsed ? "sidebar-icon-only" : ""
-        }`}
-      >
-        <button
-          className="brand brand-button"
-          onClick={() => navigateTo("Landing")}
-          aria-label="LearnOS landing page"
-          title="Back to Landing Page"
-        >
-          <span className="brand-logo">
-            <img src={logo} alt="" />
-          </span>
-          <span className="brand-name">
-            Learn<span className="accent">OS</span>
-          </span>
-        </button>
-
-        <div className="workspace-switcher">
-          <div className="workspace-avatar">
-            <GraduationCap size={19} />
-          </div>
-          <div className="workspace-info">
-            <strong>LearnOS Workspace</strong>
-            <small>Personal learning</small>
-          </div>
-          <ArrowUpRight size={15} className="workspace-arrow" />
-        </div>
-
-        <p className="nav-caption">WORKSPACE</p>
-        <nav className="navigation" aria-label="Workspace navigation">
-          {pages.slice(0, 4).map(({ name, icon: Icon }) => (
-            <button
-              key={name}
-              data-tab={name}
-              className={`nav-item ${page === name ? "selected" : ""}`}
-              onClick={() => navigateTo(name)}
-              title={collapsed ? name : undefined}
-              aria-label={name}
-              aria-current={page === name ? "page" : undefined}
-            >
-              <Icon size={19} strokeWidth={1.8} />
-              <span>{name}</span>
-              {name === "InterviewIQ" && history.length > 0 && (
-                <span className="nav-badge">{history.length}</span>
-              )}
-            </button>
-          ))}
-        </nav>
-
-        <p className="nav-caption personal-caption">PERSONAL</p>
-        <nav className="navigation" aria-label="Personal navigation">
-          {pages.slice(4).map(({ name, icon: Icon }) => (
-            <button
-              key={name}
-              data-tab={name}
-              className={`nav-item ${page === name ? "selected" : ""}`}
-              onClick={() => navigateTo(name)}
-              title={collapsed ? name : undefined}
-              aria-label={name}
-              aria-current={page === name ? "page" : undefined}
-            >
-              <Icon size={19} strokeWidth={1.8} />
-              <span>{name}</span>
-              {name === "Achievements" && achievementSummary.unlockedCount > 0 && (
-                <span className="nav-badge">{achievementSummary.unlockedCount}</span>
-              )}
-            </button>
-          ))}
-        </nav>
-
-        <div className="sidebar-bottom">
-          <div className="streak-card">
-            <div className="streak-card-top">
-              <span className="streak-label">
-                <Sparkles size={11} />
-                DAILY SPARK
-              </span>
-              <div className="streak-card-meta">
-                <span className="streak-tag">{dailyQuote.tag}</span>
-                <button
-                  type="button"
-                  className="streak-refresh-btn"
-                  onClick={() => setQuoteOffset((prev) => prev + 1)}
-                  title="Shuffle quote"
-                  aria-label="Show another daily quote"
-                >
-                  <RotateCcw size={11} />
-                </button>
-              </div>
-            </div>
-            <h3>{dailyQuote.title}</h3>
-            <p>{dailyQuote.body}</p>
-            <button
-              type="button"
-              className="streak-link"
-              onClick={() => navigateTo("My Syllabus")}
-            >
-              <span>Explore your studies</span>
-              <ArrowUpRight size={15} />
-            </button>
-          </div>
-
-          <UserAccountDropdown
-            collapsed={collapsed}
-            onOpenFeatureTour={() => {
-              setIntroFreshAccount(false);
-              setIntroOpen(true);
-            }}
-          />
-        </div>
-      </aside>
-
+    <div className={`app ${dark ? "dark" : ""}`}>
       <main className="main-area">
         <header className="topbar">
           <div className="topbar-left">
             <button
-              className="icon-button sidebar-toggle"
-              onClick={() => {
-                if (window.innerWidth <= 800) {
-                  setMobileOpen((open) => !open);
-                } else {
-                  setCollapsed((value) => !value);
-                }
-              }}
-              aria-label="Toggle sidebar"
-              title="Toggle sidebar"
+              type="button"
+              className="topbar-brand"
+              onClick={() => navigateTo(user ? "Overview" : "Landing")}
+              aria-label={user ? "Go to Overview" : "LearnOS landing page"}
+              title={user ? "Overview" : "Back to Landing Page"}
             >
-              {mobileOpen ? (
-                <Menu size={18} />
-              ) : collapsed ? (
-                <PanelLeft size={18} />
-              ) : (
-                <PanelLeftClose size={18} />
-              )}
+              <span className="topbar-brand-logo">
+                <img src={logo} alt="" />
+              </span>
+              <span className="topbar-brand-name">
+                Learn<span className="accent">OS</span>
+              </span>
             </button>
+            <span className="topbar-divider" aria-hidden="true" />
             <div className="breadcrumb">
               <span>Workspace</span>
               <span className="breadcrumb-separator">›</span>
-              <strong>{page}</strong>
+              <strong>{activePage}</strong>
             </div>
           </div>
 
           <div className="topbar-actions">
-            <button
-              className="landing-nav-btn"
-              onClick={() => navigateTo("Landing")}
-              title="Return to Landing Page"
-            >
-              <Home size={15} />
-              <span>Landing Page</span>
-            </button>
-            <div className="connection-status">
-              <span className="online-indicator" />
-              <span>Workspace active</span>
-            </div>
+            {!user && (
+              <button
+                className="landing-nav-btn"
+                onClick={() => navigateTo("Landing")}
+                title="Return to Landing Page"
+              >
+                <Home size={15} />
+                <span>Landing Page</span>
+              </button>
+            )}
             <button
               className="icon-button theme-toggle"
               onClick={(e) => handleToggleTheme(e)}
@@ -1695,11 +1411,18 @@ function App() {
                 <Sun size={18} className="theme-icon-animated sun-icon" />
               )}
             </button>
+            <UserAccountDropdown
+              variant="topbar"
+              onOpenFeatureTour={() => {
+                setIntroFreshAccount(false);
+                setIntroOpen(true);
+              }}
+            />
           </div>
         </header>
 
         <div className="content">
-          {page === "Overview" && (
+          {activePage === "Overview" && (
             <div className="page-content">
               <section className="welcome">
                 <div>
@@ -1863,9 +1586,9 @@ function App() {
             </div>
           )}
 
-          {page === "InterviewIQ" && renderInterviewPage()}
+          {activePage === "InterviewIQ" && renderInterviewPage()}
 
-          {page === "My Syllabus" && (
+          {activePage === "My Syllabus" && (
             <SyllabusPage
               key={`syllabus-${accountScope}`}
               onNavigateToTutor={() => navigateTo("AI Tutor")}
@@ -1873,14 +1596,14 @@ function App() {
             />
           )}
 
-          {page === "AI Tutor" && (
+          {activePage === "AI Tutor" && (
             <AITutorPage
               key={`tutor-${accountScope}`}
               initialSubject={role ? `${role} Core` : "Computer Science"}
             />
           )}
 
-          {page === "Career Roadmap" && (
+          {activePage === "Career Roadmap" && (
             <CareerRoadmapPage
               key={`roadmap-${accountScope}`}
               onNavigateToInterview={(targetRole) => {
@@ -1891,7 +1614,7 @@ function App() {
             />
           )}
 
-          {page === "Achievements" && (
+          {activePage === "Achievements" && (
             <AchievementsPage
               key={`achievements-${accountScope}`}
               onNavigateToInterview={() => navigateTo("InterviewIQ")}
@@ -1909,6 +1632,37 @@ function App() {
           </footer>
         </div>
       </main>
+
+      <nav className="bottom-dock-nav" aria-label="Workspace navigation">
+        {pages.map(({ name, icon: Icon }) => {
+          const isSelected = activePage === name;
+          const badgeCount =
+            name === "InterviewIQ"
+              ? history.length
+              : name === "Achievements"
+              ? achievementSummary.unlockedCount
+              : 0;
+
+          return (
+            <button
+              key={name}
+              type="button"
+              data-tab={name}
+              className={`dock-item ${isSelected ? "selected" : ""}`}
+              onClick={() => navigateTo(name)}
+              aria-label={name}
+              aria-current={isSelected ? "page" : undefined}
+              title={name}
+            >
+              <span className="dock-icon-wrap">
+                <Icon size={19} strokeWidth={1.9} />
+                {badgeCount > 0 && <span className="dock-badge">{badgeCount}</span>}
+              </span>
+              <span className="dock-label">{name}</span>
+            </button>
+          );
+        })}
+      </nav>
 
       {sharedGlobalOverlays}
     </div>

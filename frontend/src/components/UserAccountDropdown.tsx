@@ -5,11 +5,13 @@ import "./UserAccountDropdown.css";
 
 interface UserAccountDropdownProps {
   collapsed?: boolean;
+  variant?: "sidebar" | "topbar";
   onOpenFeatureTour?: () => void;
 }
 
 export function UserAccountDropdown({
   collapsed = false,
+  variant = "sidebar",
   onOpenFeatureTour,
 }: UserAccountDropdownProps) {
   const { user, logout, openAuthModal } = useAuth();
@@ -34,21 +36,29 @@ export function UserAccountDropdown({
 
   if (!user) {
     return (
-      <div className="user-account-container">
+      <div
+        className={`user-account-container ${
+          variant === "topbar" ? "is-topbar" : ""
+        }`}
+      >
         <button
           className="user-profile-trigger"
           onClick={() => openAuthModal("signin")}
           title="Sign In / Create Account"
         >
           <div className="user-avatar-wrapper" style={{ background: "rgba(255,255,255,0.1)" }}>
-            <UserCheck size={18} />
+            <UserCheck size={17} />
           </div>
           {!collapsed && (
             <div className="user-info-text">
-              <span className="user-name-line">Guest Learner</span>
-              <span className="user-email-line" style={{ color: "#38bdf8" }}>
-                Click to Sign In
+              <span className="user-name-line">
+                {variant === "topbar" ? "Sign In" : "Guest Learner"}
               </span>
+              {variant !== "topbar" && (
+                <span className="user-email-line" style={{ color: "#38bdf8" }}>
+                  Click to Sign In
+                </span>
+              )}
             </div>
           )}
         </button>
@@ -57,9 +67,16 @@ export function UserAccountDropdown({
   }
 
   const initial = user.name ? user.name.charAt(0).toUpperCase() : "U";
+  const displayName =
+    variant === "topbar" ? user.name.split(" ")[0] || user.name : user.name;
 
   return (
-    <div className="user-account-container" ref={containerRef}>
+    <div
+      className={`user-account-container ${
+        variant === "topbar" ? "is-topbar" : ""
+      }`}
+      ref={containerRef}
+    >
       <button
         className="user-profile-trigger"
         onClick={() => setOpen(!open)}
@@ -83,11 +100,13 @@ export function UserAccountDropdown({
         {!collapsed && (
           <>
             <div className="user-info-text">
-              <span className="user-name-line">{user.name}</span>
-              <span className="user-email-line">{user.email}</span>
+              <span className="user-name-line">{displayName}</span>
+              {variant !== "topbar" && (
+                <span className="user-email-line">{user.email}</span>
+              )}
             </div>
             <ChevronUp
-              size={16}
+              size={15}
               className={`user-dropdown-arrow ${open ? "open" : ""}`}
             />
           </>

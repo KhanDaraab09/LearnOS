@@ -1121,7 +1121,7 @@ img {
   margin: 0 auto;
   text-align: left;
 
-  animation: page-enter 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: page-enter 320ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 
 @keyframes page-enter {
@@ -1132,7 +1132,7 @@ img {
 
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: none;
   }
 }
 
@@ -1916,15 +1916,103 @@ h2 {
   min-width: 0;
 }
 
-.interview-page > h1 {
-  margin: 0 0 10px;
+.interview-page-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 18px;
 }
 
-.interview-page > .muted {
-  margin-bottom: 25px;
+.interview-page-title-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
 
+.interview-page-heading .eyebrow {
+  margin: 0;
+}
+
+.interview-page-heading h1,
+.interview-page > h1 {
+  margin: 0 0 6px;
+}
+
+.interview-page-heading > .muted,
+.interview-page > .muted {
+  margin: 0;
   font-size: 13px;
-  line-height: 1.8;
+  line-height: 1.6;
+}
+
+/* One-screen 100%-viewport hero fit on desktop/laptop */
+@media (min-width: 801px) and (min-height: 620px) {
+  .interview-page.interview-page-one-screen {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .interview-page-one-screen .interview-page-heading {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 12px;
+  }
+
+  .interview-page-one-screen .interview-page-title-row {
+    flex-direction: row;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .interview-page-one-screen .interview-title-typewriter {
+    margin: 0;
+    font-size: clamp(24px, 2.6vw, 32px);
+    line-height: 1.1;
+  }
+
+  .interview-page-one-screen .interview-page-heading > .muted {
+    font-size: 12.5px;
+    max-width: 440px;
+    text-align: right;
+  }
+
+  .interview-page-one-screen .ai-hero {
+    height: clamp(440px, calc(100dvh - 186px), 630px);
+    min-height: 0;
+    justify-content: space-between;
+    gap: clamp(6px, 1vh, 12px);
+    padding: clamp(14px, 2vh, 22px) 28px clamp(12px, 1.6vh, 18px);
+    margin-bottom: 10px;
+  }
+
+  .interview-page-one-screen .ai-hero .interview-hero-copy h2 {
+    margin: 8px 0 4px;
+    font-size: clamp(22px, 2.8vw, 34px);
+    line-height: 1.15;
+  }
+
+  .interview-page-one-screen .ai-hero .interview-hero-copy p {
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
+
+  .interview-page-one-screen .ai-hero .ai-orb-stage {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 210px;
+    padding: 0;
+  }
+
+  .interview-page-one-screen .ai-hero .ai-hero-footer {
+    padding-top: 10px;
+  }
+
+  .interview-page-one-screen + footer {
+    margin-top: 6px;
+    padding-top: 10px;
+  }
 }
 
 /* Interview hero */
@@ -3543,6 +3631,8 @@ footer > span {
    ====================================================== */
 
 .ai-hero .ai-orb-stage {
+  --sphere-size: clamp(134px, 19vh, 168px);
+
   position: relative;
   z-index: 2;
 
@@ -3550,51 +3640,58 @@ footer > span {
   place-items: center;
 
   width: min(100%, 880px);
-  height: 416px;
-  padding: 12px 16px 40px;
+  height: clamp(240px, 36vh, 330px);
+  padding: 0;
 
   margin: 0 auto;
   isolation: isolate;
 }
 
-/* Soft energy field */
+/* Soft energy field dead-centered behind the globe */
 .ai-energy-field {
   position: absolute;
+  top: 50%;
+  left: 50%;
   z-index: 0;
 
-  width: 280px;
-  height: 280px;
+  width: calc(var(--sphere-size) * 1.65);
+  height: calc(var(--sphere-size) * 1.65);
 
   border-radius: 50%;
+  transform: translate(-50%, -50%);
 
   background: radial-gradient(
     circle,
-    rgba(0, 229, 255, 0.2) 0%,
-    rgba(37, 99, 235, 0.12) 48%,
-    rgba(200, 255, 26, 0.06) 72%,
+    rgba(0, 229, 255, 0.24) 0%,
+    rgba(37, 99, 235, 0.14) 48%,
+    rgba(200, 255, 26, 0.07) 72%,
     transparent 100%
   );
-  filter: blur(42px);
+  filter: blur(36px);
 
-  animation: iq-energy-breathe 3.6s ease-in-out infinite;
+  animation: iq-energy-breathe 4s ease-in-out infinite;
 
   pointer-events: none;
 }
 
 /* ======================================================
-   BRAIN BUTTON
+   SPHERE BUTTON (LOCKED TO EXACT CENTER)
    ====================================================== */
 
 .ai-hero .ai-brain-button {
   position: relative;
   z-index: 5;
 
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
 
-  width: 224px;
-  height: 224px;
+  width: var(--sphere-size);
+  height: var(--sphere-size);
+  aspect-ratio: 1 / 1;
 
+  margin: 0;
   padding: 0;
 
   border: none;
@@ -3607,11 +3704,14 @@ footer > span {
   cursor: pointer;
   isolation: isolate;
 
-  animation: iq-brain-float 4s ease-in-out infinite;
-
   transition:
-    transform 350ms ease,
-    filter 350ms ease;
+    transform 300ms ease,
+    filter 300ms ease;
+}
+
+.ai-hero .ai-brain-button .neon-sphere-orb {
+  width: 100%;
+  height: 100%;
 }
 
 .ai-hero .ai-brain-button:hover:not(:disabled) {
@@ -3622,14 +3722,25 @@ footer > span {
   position: relative;
   z-index: 3;
 
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
 
   width: 100%;
   height: 100%;
+  aspect-ratio: 1 / 1;
 
   border-radius: 50%;
   overflow: visible;
+}
+
+.ai-opening-burst {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
 }
 
 .brain3d-stage {
@@ -3696,9 +3807,13 @@ footer > span {
 
 .ai-brain-aura {
   position: absolute;
+  top: 50%;
+  left: 50%;
   z-index: -1;
 
-  inset: -26px;
+  width: calc(var(--sphere-size) * 1.28);
+  height: calc(var(--sphere-size) * 1.28);
+  transform: translate(-50%, -50%);
   border-radius: 50%;
 
   background: radial-gradient(
@@ -3708,16 +3823,20 @@ footer > span {
     rgba(200, 255, 26, 0.14) 70%,
     transparent 100%
   );
-  filter: blur(26px);
+  filter: blur(24px);
 
-  animation: iq-aura-breathe 2.6s ease-in-out infinite;
+  animation: iq-aura-breathe 4s ease-in-out infinite;
 }
 
 .ai-brain-pulse {
   position: absolute;
+  top: 50%;
+  left: 50%;
   z-index: -2;
 
-  inset: -12px;
+  width: var(--sphere-size);
+  height: var(--sphere-size);
+  transform: translate(-50%, -50%) scale(1);
 
   border: 2px solid rgba(0, 229, 255, 0.72);
   border-radius: 50%;
@@ -3725,39 +3844,38 @@ footer > span {
     0 0 20px rgba(0, 229, 255, 0.46),
     inset 0 0 12px rgba(200, 255, 26, 0.22);
 
-  animation: iq-brain-pulse 2.4s ease-out infinite;
+  animation: iq-brain-pulse 2s ease-out infinite;
   pointer-events: none;
 }
 
 /* ======================================================
-   CONTINUOUS EXPANDING RINGS
+   CONTINUOUS EXPANDING RINGS (EXACT CONCENTRIC ORIGIN)
    ====================================================== */
 
 .ai-hero .ai-orb-rings {
   position: absolute;
-  z-index: 1;
-
   inset: 0;
-
-  display: grid;
-  place-items: center;
+  z-index: 1;
 
   pointer-events: none;
 }
 
 .ai-hero .ai-ring {
   position: absolute;
+  top: 50%;
+  left: 50%;
 
-  width: 224px;
-  height: 224px;
+  width: var(--sphere-size);
+  height: var(--sphere-size);
+  transform: translate(-50%, -50%) scale(1);
 
-  border: 1.5px solid rgba(0, 229, 255, 0.5);
+  border: 1.5px solid rgba(0, 229, 255, 0.56);
   border-radius: 50%;
-  box-shadow: 0 0 16px rgba(0, 229, 255, 0.22);
+  box-shadow: 0 0 16px rgba(0, 229, 255, 0.24);
 
   opacity: 0;
 
-  animation: iq-ring-expand 4.4s ease-out infinite;
+  animation: iq-ring-expand 4s linear infinite;
 }
 
 .ai-hero .ai-ring-one {
@@ -3765,19 +3883,19 @@ footer > span {
 }
 
 .ai-hero .ai-ring-two {
-  border-color: rgba(200, 255, 26, 0.38);
+  border-color: rgba(200, 255, 26, 0.42);
   box-shadow: 0 0 14px rgba(200, 255, 26, 0.18);
-  animation-delay: 1.1s;
+  animation-delay: -1s;
 }
 
 .ai-hero .ai-ring-three {
-  animation-delay: 2.2s;
+  animation-delay: -2s;
 }
 
 .ai-hero .ai-ring-four {
-  border-color: rgba(200, 255, 26, 0.38);
+  border-color: rgba(200, 255, 26, 0.42);
   box-shadow: 0 0 14px rgba(200, 255, 26, 0.18);
-  animation-delay: 3.3s;
+  animation-delay: -3s;
 }
 
 /* ======================================================
@@ -3944,10 +4062,8 @@ footer > span {
    ====================================================== */
 
 .ai-hero .ai-orb-caption {
-  position: absolute;
+  position: relative;
   z-index: 6;
-
-  bottom: 0;
 
   display: flex;
   align-items: center;
@@ -3955,7 +4071,8 @@ footer > span {
   gap: 9px;
 
   max-width: 100%;
-  padding: 10px;
+  padding: 2px 10px;
+  margin-top: 2px;
 
   color: var(--text-muted);
 
@@ -4215,37 +4332,28 @@ footer > span {
 
 @keyframes iq-ring-expand {
   0% {
-    transform: scale(0.8);
-    opacity: 0;
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0.78;
   }
 
-  12% {
-    opacity: 0.7;
-  }
-
-  75% {
-    opacity: 0.25;
+  70% {
+    opacity: 0.24;
   }
 
   100% {
-    transform: scale(2.45);
+    transform: translate(-50%, -50%) scale(2.15);
     opacity: 0;
   }
 }
 
 @keyframes iq-brain-pulse {
   0% {
-    transform: scale(0.92);
-    opacity: 0.6;
-  }
-
-  75% {
-    transform: scale(1.6);
-    opacity: 0;
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0.72;
   }
 
   100% {
-    transform: scale(1.6);
+    transform: translate(-50%, -50%) scale(1.65);
     opacity: 0;
   }
 }
@@ -4286,12 +4394,12 @@ footer > span {
 @keyframes iq-aura-breathe {
   0%,
   100% {
-    transform: scale(0.88);
-    opacity: 0.45;
+    transform: translate(-50%, -50%) scale(0.92);
+    opacity: 0.55;
   }
 
   50% {
-    transform: scale(1.18);
+    transform: translate(-50%, -50%) scale(1.14);
     opacity: 0.95;
   }
 }
@@ -4299,12 +4407,12 @@ footer > span {
 @keyframes iq-energy-breathe {
   0%,
   100% {
-    transform: scale(0.82);
-    opacity: 0.45;
+    transform: translate(-50%, -50%) scale(0.9);
+    opacity: 0.5;
   }
 
   50% {
-    transform: scale(1.2);
+    transform: translate(-50%, -50%) scale(1.15);
     opacity: 0.95;
   }
 }
@@ -4426,23 +4534,20 @@ footer > span {
 
 @media (max-width: 800px) {
   .ai-hero {
-    min-height: 650px;
-    padding: 30px 18px 22px;
+    min-height: 0;
+    padding: 26px 16px 20px;
   }
 
   .ai-hero .ai-orb-stage {
-    height: 360px;
-    padding: 8px 10px 36px;
+    --sphere-size: 146px;
+    height: 290px;
+    padding: 0;
   }
 
-  .ai-hero .ai-brain-button {
-    width: 176px;
-    height: 176px;
-  }
-
+  .ai-hero .ai-brain-button,
   .ai-hero .ai-ring {
-    width: 176px;
-    height: 176px;
+    width: 146px;
+    height: 146px;
   }
 
   .ai-hero .ai-thought {
@@ -4516,28 +4621,15 @@ footer > span {
   }
 
   .ai-hero .ai-orb-stage {
-    height: 320px;
-    padding: 6px 6px 34px;
+    --sphere-size: 128px;
+    height: 250px;
+    padding: 0;
   }
 
-  .ai-hero .ai-brain-button {
-    width: 148px;
-    height: 148px;
-  }
-
-  .ai-hero .ai-brain-core svg {
-    width: 56px;
-    height: 56px;
-  }
-
-  .ai-hero .brain3d-loading-ring {
-    width: 86px;
-    height: 86px;
-  }
-
+  .ai-hero .ai-brain-button,
   .ai-hero .ai-ring {
-    width: 148px;
-    height: 148px;
+    width: 128px;
+    height: 128px;
   }
 
   .ai-hero .ai-thought {
@@ -4991,8 +5083,11 @@ footer > span {
   position: relative;
   width: 184px;
   height: 184px;
-  display: grid;
-  place-items: center;
+  aspect-ratio: 1 / 1;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   isolation: isolate;
   transform-style: preserve-3d;
 }
@@ -5042,8 +5137,32 @@ footer > span {
 .neon-sphere-orb.is-speaking .sphere-backlight-outer,
 .neon-sphere-orb.is-thinking .sphere-backlight-outer,
 .neon-sphere-orb.is-awakening .sphere-backlight-outer {
-  animation-duration: 1.2s;
-  filter: blur(32px);
+  animation-duration: 0.95s;
+  filter: blur(34px);
+}
+
+.neon-sphere-orb.is-speaking .sphere-globe {
+  animation: sphere-voice-breathe 1.05s ease-in-out infinite;
+  border-color: rgba(125, 249, 255, 0.95);
+}
+
+@keyframes sphere-voice-breathe {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow:
+      inset -20px -24px 38px rgba(2, 5, 16, 0.92),
+      inset 14px 16px 28px rgba(186, 230, 253, 0.44),
+      0 0 28px rgba(0, 229, 255, 0.55),
+      0 0 64px rgba(37, 99, 235, 0.42);
+  }
+  50% {
+    transform: scale(1.09);
+    box-shadow:
+      inset -16px -20px 32px rgba(2, 5, 16, 0.85),
+      inset 16px 18px 34px rgba(212, 255, 36, 0.35),
+      0 0 44px rgba(0, 229, 255, 0.85),
+      0 0 92px rgba(212, 255, 36, 0.36);
+  }
 }
 
 .neon-sphere-orb.is-speaking .sphere-backlight-inner,
@@ -5096,23 +5215,27 @@ footer > span {
   position: relative;
   width: 100%;
   height: 100%;
+  aspect-ratio: 1 / 1;
+  flex-shrink: 0;
   border-radius: 50%;
   overflow: hidden;
-  display: grid;
-  place-items: center;
-  border: 1.5px solid rgba(125, 211, 252, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid rgba(125, 211, 252, 0.72);
   background: radial-gradient(
-    circle at 34% 28%,
-    #38bdf8 0%,
-    #1558c9 34%,
-    #0b1533 68%,
-    #040712 100%
+    circle at 32% 26%,
+    #7dd3fc 0%,
+    #0ea5e9 22%,
+    #1558c9 46%,
+    #09142c 76%,
+    #03060f 100%
   );
   box-shadow:
-    inset -18px -22px 34px rgba(2, 6, 20, 0.9),
-    inset 12px 14px 26px rgba(125, 249, 255, 0.36),
-    0 0 28px rgba(0, 229, 255, 0.45),
-    0 0 60px rgba(37, 99, 235, 0.36);
+    inset -20px -24px 38px rgba(2, 5, 16, 0.94),
+    inset 14px 16px 28px rgba(186, 230, 253, 0.42),
+    0 0 28px rgba(0, 229, 255, 0.5),
+    0 0 64px rgba(37, 99, 235, 0.4);
 }
 
 .sphere-plasma-spin {
@@ -5639,5 +5762,720 @@ footer > span {
     text-align: center;
   }
 }
+
+/* ======================================================
+   SCHOLAR AI TUTOR SPHERE VARIANT + GRADUATION CAP
+   ====================================================== */
+
+.neon-sphere-orb.variant-tutor .sphere-backlight-outer {
+  background: radial-gradient(
+    circle,
+    rgba(168, 85, 247, 0.48) 0%,
+    rgba(16, 185, 129, 0.34) 44%,
+    rgba(251, 191, 36, 0.16) 68%,
+    transparent 84%
+  );
+}
+
+.neon-sphere-orb.variant-tutor .sphere-backlight-inner {
+  background: conic-gradient(
+    from 0deg,
+    rgba(168, 85, 247, 0.72),
+    rgba(16, 185, 129, 0.62),
+    rgba(251, 191, 36, 0.54),
+    rgba(139, 92, 246, 0.5),
+    rgba(168, 85, 247, 0.72)
+  );
+}
+
+.neon-sphere-orb.variant-tutor .sphere-orbit-1 {
+  border-top-color: rgba(192, 132, 252, 0.9);
+  border-right-color: rgba(52, 211, 153, 0.38);
+}
+
+.neon-sphere-orb.variant-tutor .sphere-orbit-2 {
+  border-bottom-color: rgba(52, 211, 153, 0.85);
+  border-left-color: rgba(251, 191, 36, 0.42);
+}
+
+.neon-sphere-orb.variant-tutor .sphere-orbit-3 {
+  border-top-color: rgba(251, 191, 36, 0.68);
+  border-bottom-color: rgba(168, 85, 247, 0.48);
+}
+
+.neon-sphere-orb.variant-tutor .sphere-globe {
+  border-color: rgba(192, 132, 252, 0.78);
+  background: radial-gradient(
+    circle at 32% 26%,
+    #e9d5ff 0%,
+    #a855f7 22%,
+    #6d28d9 46%,
+    #064e3b 78%,
+    #040712 100%
+  );
+  box-shadow:
+    inset -20px -24px 38px rgba(4, 7, 18, 0.92),
+    inset 14px 16px 28px rgba(233, 213, 255, 0.42),
+    0 0 28px rgba(168, 85, 247, 0.52),
+    0 0 64px rgba(16, 185, 129, 0.36);
+}
+
+.neon-sphere-orb.variant-tutor .sphere-plasma-spin {
+  background: conic-gradient(
+    from 0deg at 45% 45%,
+    rgba(192, 132, 252, 0.78),
+    rgba(109, 40, 217, 0.22),
+    rgba(16, 185, 129, 0.62),
+    rgba(251, 191, 36, 0.42),
+    rgba(168, 85, 247, 0.78)
+  );
+}
+
+.neon-sphere-orb.variant-tutor .sphere-voice-waves .voice-wave {
+  border-color: rgba(192, 132, 252, 0.8);
+  box-shadow: 0 0 18px rgba(168, 85, 247, 0.48);
+}
+
+.neon-sphere-orb.variant-tutor .sphere-voice-waves .wave-2 {
+  border-color: rgba(52, 211, 153, 0.72);
+}
+
+.neon-sphere-orb.variant-tutor .sphere-voice-core .voice-bar {
+  background: linear-gradient(180deg, #fbbf24, #34d399, #c084fc);
+  box-shadow: 0 0 10px rgba(192, 132, 252, 0.8);
+}
+
+.neon-sphere-orb.variant-tutor.is-speaking .sphere-globe {
+  animation: tutor-sphere-breathe 1.05s ease-in-out infinite;
+  border-color: rgba(52, 211, 153, 0.95);
+}
+
+@keyframes tutor-sphere-breathe {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow:
+      inset -20px -24px 38px rgba(4, 7, 18, 0.92),
+      inset 14px 16px 28px rgba(233, 213, 255, 0.42),
+      0 0 28px rgba(168, 85, 247, 0.56),
+      0 0 64px rgba(16, 185, 129, 0.4);
+  }
+  50% {
+    transform: scale(1.09);
+    box-shadow:
+      inset -16px -20px 32px rgba(4, 7, 18, 0.85),
+      inset 16px 18px 34px rgba(251, 191, 36, 0.38),
+      0 0 46px rgba(168, 85, 247, 0.88),
+      0 0 92px rgba(16, 185, 129, 0.48);
+  }
+}
+
+/* Graduation Cap Crest Above Tutor Globe */
+.sphere-grad-cap {
+  position: absolute;
+  top: -31%;
+  left: 50%;
+  z-index: 6;
+  width: 78%;
+  transform: translateX(-50%) rotate(-7deg);
+  filter: drop-shadow(0 8px 18px rgba(168, 85, 247, 0.62));
+  pointer-events: none;
+  transition: transform 280ms ease;
+}
+
+.sphere-grad-cap svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.neon-sphere-orb.is-speaking .sphere-grad-cap {
+  animation: cap-bob-speak 1.05s ease-in-out infinite;
+}
+
+@keyframes cap-bob-speak {
+  0%, 100% {
+    transform: translateX(-50%) translateY(0) rotate(-7deg);
+  }
+  50% {
+    transform: translateX(-50%) translateY(-6px) rotate(-4deg);
+  }
+}
+
+/* =========================================
+   FULL-WIDTH APP & FLOATING BOTTOM DOCK
+   ========================================= */
+
+.main-area {
+  width: 100%;
+  flex: 1 1 auto;
+  margin-left: 0 !important;
+}
+
+.content {
+  padding: 20px 32px 104px;
+}
+
+.topbar {
+  z-index: 60;
+}
+
+.topbar-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 4px 10px 4px 4px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: background-color 180ms ease, border-color 180ms ease, transform 180ms ease;
+}
+
+.topbar-brand:hover {
+  background: rgba(15, 23, 42, 0.05);
+  border-color: rgba(15, 23, 42, 0.08);
+  transform: translateY(-1px);
+}
+
+.app.dark .topbar-brand:hover {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.topbar-brand-logo {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.24);
+  flex-shrink: 0;
+}
+
+.topbar-brand-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.topbar-brand-name {
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #0f172a;
+}
+
+.app.dark .topbar-brand-name {
+  color: #f8fafc;
+}
+
+.topbar-brand-name .accent {
+  color: #0284c7;
+}
+
+.app.dark .topbar-brand-name .accent {
+  color: #38bdf8;
+}
+
+.topbar-divider {
+  width: 1px;
+  height: 18px;
+  background: rgba(15, 23, 42, 0.12);
+  flex-shrink: 0;
+}
+
+.app.dark .topbar-divider {
+  background: rgba(148, 163, 184, 0.2);
+}
+
+/* Daily Spark Popover in Topbar */
+.spark-menu-wrapper {
+  position: relative;
+}
+
+.spark-trigger-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  background: rgba(56, 189, 248, 0.08);
+  color: #0284c7;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 160ms ease, background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.spark-trigger-btn:hover,
+.spark-trigger-btn.open {
+  background: rgba(56, 189, 248, 0.16);
+  border-color: rgba(56, 189, 248, 0.5);
+  box-shadow: 0 0 16px rgba(56, 189, 248, 0.18);
+  transform: translateY(-1px);
+}
+
+.app.dark .spark-trigger-btn {
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.1);
+  border-color: rgba(56, 189, 248, 0.28);
+}
+
+.app.dark .spark-trigger-btn:hover,
+.app.dark .spark-trigger-btn.open {
+  background: rgba(56, 189, 248, 0.18);
+  border-color: rgba(56, 189, 248, 0.55);
+}
+
+.spark-popover-card {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: 310px;
+  z-index: 95;
+  animation: spark-pop-in 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.spark-popover-card .streak-card {
+  margin: 0;
+  box-shadow: 0 18px 44px rgba(2, 6, 23, 0.24);
+}
+
+.app.dark .spark-popover-card .streak-card {
+  background: rgba(9, 15, 29, 0.96);
+  box-shadow: 0 22px 54px rgba(2, 6, 23, 0.72), 0 0 0 1px rgba(56, 189, 248, 0.2);
+}
+
+@keyframes spark-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Keep InterviewIQ single-screen hero cleanly above bottom dock */
+@media (min-width: 860px) and (min-height: 620px) {
+  .interview-page-one-screen .ai-hero {
+    height: clamp(395px, calc(100dvh - 238px), 560px);
+    min-height: 395px;
+  }
+}
+
+/* Floating Bottom Navigation Dock */
+.bottom-dock-nav {
+  position: fixed;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 80;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: calc(100vw - 24px);
+  padding: 7px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow:
+    0 14px 36px rgba(15, 23, 42, 0.12),
+    0 2px 8px rgba(15, 23, 42, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+
+.app.dark .bottom-dock-nav {
+  border-color: rgba(148, 163, 184, 0.16);
+  background: rgba(9, 15, 28, 0.84);
+  box-shadow:
+    0 18px 46px rgba(2, 6, 23, 0.68),
+    0 0 0 1px rgba(56, 189, 248, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+.dock-item {
+  --dock-accent: #0284c7;
+  --dock-rgb: 2, 132, 199;
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 84px;
+  padding: 8px 16px 9px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: #64748b;
+  font: inherit;
+  cursor: pointer;
+  transition:
+    transform 190ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 180ms ease,
+    background-color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.app.dark .dock-item {
+  --dock-accent: #38bdf8;
+  --dock-rgb: 56, 189, 248;
+  color: #94a3b8;
+}
+
+.dock-item[data-tab="My Syllabus"],
+.app.dark .dock-item[data-tab="My Syllabus"] {
+  --dock-accent: #10b981;
+  --dock-rgb: 16, 185, 129;
+}
+
+.dock-item[data-tab="AI Tutor"],
+.app.dark .dock-item[data-tab="AI Tutor"] {
+  --dock-accent: #a855f7;
+  --dock-rgb: 168, 85, 247;
+}
+
+.dock-item[data-tab="InterviewIQ"] {
+  --dock-accent: #84cc16;
+  --dock-rgb: 132, 204, 22;
+}
+
+.app.dark .dock-item[data-tab="InterviewIQ"] {
+  --dock-accent: #d4ff24;
+  --dock-rgb: 212, 255, 36;
+}
+
+.dock-item[data-tab="Career Roadmap"],
+.app.dark .dock-item[data-tab="Career Roadmap"] {
+  --dock-accent: #818cf8;
+  --dock-rgb: 129, 140, 248;
+}
+
+.dock-item[data-tab="Achievements"],
+.app.dark .dock-item[data-tab="Achievements"] {
+  --dock-accent: #f59e0b;
+  --dock-rgb: 245, 158, 11;
+}
+
+/* Inline Rounded Glowing InterviewIQ Tab (synced with dock height & baseline) */
+.dock-item[data-tab="InterviewIQ"] {
+  border-radius: 999px;
+  padding: 8px 18px 9px;
+  color: #365314;
+  border-color: rgba(132, 204, 22, 0.36);
+  background: linear-gradient(
+    180deg,
+    rgba(163, 230, 53, 0.18),
+    rgba(56, 189, 248, 0.07)
+  );
+  box-shadow:
+    0 4px 16px rgba(132, 204, 22, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  animation: interview-dock-glow-light 3s ease-in-out infinite;
+}
+
+.dock-item[data-tab="InterviewIQ"] .dock-icon-wrap svg {
+  color: #65a30d;
+}
+
+.app.dark .dock-item[data-tab="InterviewIQ"] {
+  color: #ecfccb;
+  border-color: rgba(212, 255, 36, 0.42);
+  background: linear-gradient(
+    180deg,
+    rgba(212, 255, 36, 0.14),
+    rgba(56, 189, 248, 0.08)
+  );
+  box-shadow:
+    0 0 18px rgba(212, 255, 36, 0.22),
+    0 0 28px rgba(56, 189, 248, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  animation: interview-dock-glow-dark 3s ease-in-out infinite;
+}
+
+.app.dark .dock-item[data-tab="InterviewIQ"] .dock-icon-wrap svg {
+  color: #d4ff24;
+  filter: drop-shadow(0 0 7px rgba(212, 255, 36, 0.7));
+}
+
+.dock-item[data-tab="InterviewIQ"]:hover {
+  transform: translateY(-2px);
+  color: #1a2e05;
+  border-color: rgba(101, 163, 13, 0.65);
+  background: linear-gradient(
+    180deg,
+    rgba(163, 230, 53, 0.26),
+    rgba(56, 189, 248, 0.11)
+  );
+}
+
+.app.dark .dock-item[data-tab="InterviewIQ"]:hover {
+  color: #ffffff;
+  border-color: rgba(212, 255, 36, 0.72);
+  background: linear-gradient(
+    180deg,
+    rgba(212, 255, 36, 0.22),
+    rgba(56, 189, 248, 0.12)
+  );
+}
+
+.dock-item[data-tab="InterviewIQ"].selected {
+  color: #1a2e05;
+  border-color: rgba(101, 163, 13, 0.75);
+  background: linear-gradient(
+    180deg,
+    rgba(163, 230, 53, 0.3),
+    rgba(56, 189, 248, 0.12)
+  );
+  box-shadow:
+    0 6px 22px rgba(132, 204, 22, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+
+.app.dark .dock-item[data-tab="InterviewIQ"].selected {
+  color: #ffffff;
+  border-color: rgba(212, 255, 36, 0.85);
+  background: linear-gradient(
+    180deg,
+    rgba(212, 255, 36, 0.26),
+    rgba(56, 189, 248, 0.14)
+  );
+  box-shadow:
+    0 0 24px rgba(212, 255, 36, 0.42),
+    0 0 38px rgba(56, 189, 248, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+@keyframes interview-dock-glow-light {
+  0%, 100% {
+    box-shadow:
+      0 3px 14px rgba(132, 204, 22, 0.16),
+      inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  }
+  50% {
+    box-shadow:
+      0 5px 20px rgba(132, 204, 22, 0.28),
+      0 0 14px rgba(56, 189, 248, 0.14),
+      inset 0 1px 0 rgba(255, 255, 255, 0.75);
+  }
+}
+
+@keyframes interview-dock-glow-dark {
+  0%, 100% {
+    box-shadow:
+      0 0 14px rgba(212, 255, 36, 0.2),
+      0 0 24px rgba(56, 189, 248, 0.1),
+      inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+  50% {
+    box-shadow:
+      0 0 22px rgba(212, 255, 36, 0.36),
+      0 0 36px rgba(56, 189, 248, 0.18),
+      inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  }
+}
+
+.dock-item:hover {
+  transform: translateY(-2px);
+  color: #0f172a;
+  background: rgba(var(--dock-rgb), 0.08);
+}
+
+.app.dark .dock-item:hover {
+  color: #f8fafc;
+  background: rgba(var(--dock-rgb), 0.12);
+}
+
+.dock-item:hover .dock-icon-wrap svg {
+  color: var(--dock-accent);
+}
+
+.dock-item.selected {
+  color: #0f172a;
+  border-color: rgba(var(--dock-rgb), 0.42);
+  background: linear-gradient(
+    180deg,
+    rgba(var(--dock-rgb), 0.18),
+    rgba(var(--dock-rgb), 0.07)
+  );
+  box-shadow: 0 6px 18px rgba(var(--dock-rgb), 0.14);
+}
+
+.app.dark .dock-item.selected {
+  color: #ffffff;
+  border-color: rgba(var(--dock-rgb), 0.48);
+  background: linear-gradient(
+    180deg,
+    rgba(var(--dock-rgb), 0.22),
+    rgba(var(--dock-rgb), 0.08)
+  );
+  box-shadow:
+    0 6px 20px rgba(var(--dock-rgb), 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.dock-item.selected .dock-icon-wrap svg {
+  color: var(--dock-accent);
+}
+
+.dock-item.selected::after {
+  content: "";
+  position: absolute;
+  bottom: 3px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 18px;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--dock-accent);
+  box-shadow: 0 0 10px rgba(var(--dock-rgb), 0.85);
+}
+
+.dock-icon-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 22px;
+}
+
+.dock-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.dock-badge {
+  position: absolute;
+  top: -5px;
+  right: -10px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9.5px;
+  font-weight: 800;
+  background: var(--dock-accent);
+  color: #07101f;
+  box-shadow: 0 2px 8px rgba(var(--dock-rgb), 0.45);
+}
+
+@media (max-width: 1150px) {
+  .content {
+    padding: 20px 22px 104px;
+  }
+}
+
+@media (max-width: 800px) {
+  .content {
+    padding: 18px 18px 98px;
+  }
+}
+
+@media (max-width: 680px) {
+  .dock-item {
+    min-width: 0;
+    padding: 7px 11px 8px;
+  }
+
+  .spark-trigger-btn span,
+  .landing-nav-btn span {
+    display: none;
+  }
+
+  .spark-trigger-btn,
+  .landing-nav-btn {
+    padding: 0;
+    width: 36px;
+    height: 36px;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 640px) {
+  .bottom-dock-nav {
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    transform: none;
+    max-width: none;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 2px;
+    padding: 5px 6px;
+    border-radius: 20px;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .dock-item,
+  .dock-item[data-tab="InterviewIQ"] {
+    min-width: 0;
+    width: 100%;
+    padding: 6px 2px 8px;
+    gap: 3px;
+    border-radius: 14px;
+  }
+
+  .dock-item:hover,
+  .dock-item[data-tab="InterviewIQ"]:hover {
+    transform: none;
+  }
+
+  .dock-label {
+    font-size: 9.5px;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .dock-badge {
+    right: -7px;
+    min-width: 14px;
+    height: 14px;
+    font-size: 9px;
+  }
+
+  .topbar-divider,
+  .breadcrumb span,
+  .breadcrumb-separator {
+    display: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .content {
+    padding: 16px 14px 94px;
+  }
+
+  .spark-popover-card {
+    position: fixed;
+    top: 64px;
+    left: 12px;
+    right: 12px;
+    width: auto;
+  }
+}
+
+
 
 

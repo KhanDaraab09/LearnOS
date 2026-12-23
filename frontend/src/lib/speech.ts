@@ -158,6 +158,7 @@ export interface SpeakOptions {
   rate?: number;
   pitch?: number;
   onStart?: () => void;
+  onPlaying?: () => void;
   onEnd?: () => void;
   onError?: (err: string) => void;
 }
@@ -264,6 +265,7 @@ function cleanupActiveAudio(): void {
   }
   if (sharedAudio) {
     // Detach handlers BEFORE pausing so resetting never fires spurious onerror fallback
+    sharedAudio.onplaying = null;
     sharedAudio.onended = null;
     sharedAudio.onerror = null;
     try {
@@ -383,6 +385,12 @@ function playNextChunk(): void {
     utterance.voice = pinnedBrowserVoice;
   }
 
+  if (currentChunkIndex === 0) {
+    utterance.onstart = () => {
+      currentOptions?.onPlaying?.();
+    };
+  }
+
   utterance.onend = () => {
     currentChunkIndex += 1;
     playNextChunk();
@@ -461,6 +469,7 @@ function playAudioUrl(
     return;
   }
 
+  audio.onplaying = null;
   audio.onended = null;
   audio.onerror = null;
   if (activeAudioUrl) {
@@ -478,6 +487,11 @@ function playAudioUrl(
   isPlayingNeuralAudio = true;
   audio.muted = false;
   audio.src = srcUrl;
+
+  audio.onplaying = () => {
+    if (genId !== speechGenerationId) return;
+    options.onPlaying?.();
+  };
 
   audio.onended = () => {
     if (genId !== speechGenerationId) return;
