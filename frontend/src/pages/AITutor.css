@@ -797,3 +797,114 @@
     padding: 9px 12px;
   }
 }
+
+/* ============================================================
+   AI TUTOR — UNIFIED OBSIDIAN & FROSTED BENTO THEME
+   ============================================================ */
+.tutor-page-single .tutor-top-strip {
+  border-radius: 18px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), var(--shadow);
+}
+
+.app.dark .tutor-page-single .tutor-top-strip {
+  background:
+    radial-gradient(circle at 0% 50%, rgba(56, 189, 248, 0.09), transparent 46%),
+    rgba(8, 13, 26, 0.8);
+}
+
+.tutor-chatbot-panel {
+  border-radius: 22px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 22px 48px rgba(0, 0, 0, 0.35);
+}
+
+.app.dark .tutor-chatbot-panel {
+  background:
+    radial-gradient(ellipse at 14% 0%, rgba(56, 189, 248, 0.1), transparent 46%),
+    radial-gradient(ellipse at 92% 100%, rgba(212, 255, 36, 0.045), transparent 46%),
+    rgba(8, 13, 26, 0.84);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.055),
+    0 24px 52px rgba(0, 0, 0, 0.55);
+}
+
+.tutor-chatbot-header {
+  border-bottom: 1px solid var(--border);
+  background: rgba(15, 23, 42, 0.25);
+}
+
+.app:not(.dark) .tutor-chatbot-header {
+  background: rgba(248, 250, 252, 0.8);
+}
+
+.tutor-subject-pill.active,
+.mode-toggle-btn.active {
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(37, 99, 235, 0.22));
+  border-color: rgba(56, 189, 248, 0.44);
+  color: var(--text);
+  box-shadow: 0 4px 16px rgba(56, 189, 248, 0.16);
+}
+
+.tutor-message.user .message-bubble {
+  background: linear-gradient(135deg, #2563eb 0%, #0284c7 100%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  box-shadow: 0 10px 24px rgba(37, 99, 235, 0.26);
+}
+
+.app.dark .tutor-message.assistant .message-bubble {
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.app:not(.dark) .tutor-message.assistant .message-bubble {
+  background: rgba(248, 250, 252, 0.95);
+  border: 1px solid rgba(15, 23, 42, 0.09);
+}
+
+.suggested-chips-tray {
+  border-top: 1px solid var(--border);
+  background: transparent;
+}
+
+.suggested-chip-btn {
+  border: 1px solid var(--border);
+  background: rgba(56, 189, 248, 0.06);
+  transition: border-color 0.18s ease, background 0.18s ease, transform 0.18s ease;
+}
+
+.suggested-chip-btn:hover {
+  border-color: rgba(56, 189, 248, 0.42);
+  background: rgba(56, 189, 248, 0.14);
+  transform: translateY(-1px);
+}
+
+.tutor-input-bar {
+  border-top: 1px solid var(--border);
+  background: rgba(6, 11, 22, 0.42);
+}
+
+.app:not(.dark) .tutor-input-bar {
+  background: rgba(248, 250, 252, 0.85);
+}
+
+.tutor-send-btn {
+  background: linear-gradient(135deg, #38bdf8 0%, #2563eb 100%);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.28);
+}
+
+.tutor-send-btn:hover:not(:disabled) {
+  filter: brightness(1.08);
+  box-shadow: 0 10px 26px rgba(56, 189, 248, 0.36);
+}

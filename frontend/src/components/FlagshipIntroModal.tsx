@@ -15,6 +15,7 @@ import {
   isIntroSkippedOnLogin,
   setIntroSkippedOnLogin,
 } from "../lib/userStorage";
+import { PillToggle } from "./PillToggle";
 import "./FlagshipIntroModal.css";
 
 export type IntroTargetPage =
@@ -290,14 +291,14 @@ export function FlagshipIntroModal({
 
           {/* Footer Controls */}
           <div className="flagship-intro-footer">
-            <label className="flagship-skip-toggle">
-              <input
-                type="checkbox"
+            <div className="flagship-skip-toggle">
+              <PillToggle
                 checked={skipFuture}
-                onChange={(e) => handleToggleSkipFuture(e.target.checked)}
+                onChange={handleToggleSkipFuture}
+                label="Skip on future logins"
+                ariaLabel="Skip flagship intro on future logins"
               />
-              <span>Don&apos;t show on future logins</span>
-            </label>
+            </div>
 
             <div className="flagship-dots" aria-hidden="true">
               {FLAGSHIP_FEATURES.map((feat, idx) => (

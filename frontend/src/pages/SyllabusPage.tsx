@@ -31,6 +31,7 @@ import {
   type VideoItem,
 } from "../lib/api";
 import { scopedStorageKey } from "../lib/userStorage";
+import { PillToggle } from "../components/PillToggle";
 import "./Syllabus.css";
 
 export type TopicStatus = "not_started" | "in_progress" | "completed";
@@ -1656,14 +1657,16 @@ export function SyllabusPage({ onNavigateToTutor }: SyllabusPageProps) {
                 />
               </label>
 
-              <label className="checkbox-field-label">
-                <input
-                  type="checkbox"
+              <div className="checkbox-field-label" style={{ justifyContent: "space-between" }}>
+                <span>Automatically find &amp; attach top university YouTube lectures</span>
+                <PillToggle
                   checked={autoAttachVideosOnCreate}
-                  onChange={(e) => setAutoAttachVideosOnCreate(e.target.checked)}
+                  onChange={setAutoAttachVideosOnCreate}
+                  onIcon={<Video size={12} />}
+                  offIcon={<X size={12} />}
+                  ariaLabel="Automatically find and attach top university YouTube lectures"
                 />
-                <span>Automatically find & attach top university YouTube lectures for this topic</span>
-              </label>
+              </div>
 
               <div className="modal-actions">
                 <button

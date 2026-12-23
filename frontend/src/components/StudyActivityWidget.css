@@ -1,0 +1,580 @@
+/* ========================================================
+   DYNAMIC STUDY ACTIVITY WIDGET (SCENE.MP4 MOTION & CHARTS)
+   ======================================================== */
+
+.study-widget-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  min-height: 355px;
+  padding: 20px 22px 18px;
+  border-radius: 22px;
+  border: 1px solid var(--border);
+  background:
+    radial-gradient(ellipse at 90% 0%, rgba(56, 189, 248, 0.14), transparent 55%),
+    var(--surface);
+  box-shadow: var(--shadow);
+  animation: widget-pill-unfold 560ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.app.dark .study-widget-card {
+  background:
+    radial-gradient(ellipse at 92% 0%, rgba(56, 189, 248, 0.14), transparent 55%),
+    radial-gradient(ellipse at 10% 100%, rgba(212, 255, 36, 0.06), transparent 50%),
+    rgba(10, 17, 32, 0.86);
+  border-color: rgba(56, 189, 248, 0.24);
+}
+
+@keyframes widget-pill-unfold {
+  0% {
+    opacity: 0;
+    clip-path: inset(0 45% 0 45% round 24px);
+    transform: scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    clip-path: inset(0 0% 0 0% round 22px);
+    transform: scale(1);
+  }
+}
+
+.study-widget-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.study-widget-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.study-widget-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: rgba(56, 189, 248, 0.14);
+  color: #0284c7;
+}
+
+.app.dark .study-widget-icon {
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.16);
+}
+
+.study-widget-title h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.study-widget-more-btn {
+  width: 32px;
+  height: 28px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--surface-secondary);
+  color: var(--text-secondary);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: border-color 180ms ease, color 180ms ease, background-color 180ms ease;
+}
+
+.study-widget-more-btn:hover {
+  border-color: rgba(56, 189, 248, 0.5);
+  color: var(--text);
+}
+
+/* Segmented Control (Day | Week | Month | Year) */
+.study-segmented-control {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding: 3px;
+  border-radius: 11px;
+  background: rgba(15, 23, 42, 0.055);
+  border: 1px solid rgba(15, 23, 42, 0.06);
+}
+
+.app.dark .study-segmented-control {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.07);
+}
+
+.study-segment-slider {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  bottom: 3px;
+  width: calc((100% - 6px) / 4);
+  border-radius: 8px;
+  background: #ffffff;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.1);
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.app.dark .study-segment-slider {
+  background: rgba(30, 41, 59, 0.95);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.38);
+}
+
+.study-segment-btn {
+  position: relative;
+  z-index: 1;
+  padding: 6px 4px;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 180ms ease;
+}
+
+.study-segment-btn.active {
+  color: var(--text);
+  font-weight: 700;
+}
+
+/* Dual Large Metrics */
+.study-dual-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  animation: widget-content-fade 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.study-metric-block {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.study-metric-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.study-metric-value {
+  font-family: "Manrope", "Space Grotesk", sans-serif;
+  font-size: clamp(22px, 2.2vw, 27px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--text);
+  line-height: 1.15;
+}
+
+.study-metric-value.accent-value {
+  color: #0284c7;
+}
+
+.app.dark .study-metric-value.accent-value {
+  color: #38bdf8;
+}
+
+@keyframes widget-content-fade {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Vertical Pill-Cap Columns Chart (Week / Month / Year) */
+.study-bars-chart {
+  position: relative;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 146px;
+}
+
+.study-bars-plot {
+  position: relative;
+  flex: 1;
+  display: flex;
+  padding-right: 34px;
+}
+
+.study-bars-grid {
+  position: absolute;
+  inset: 6px 0 24px 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.study-grid-line {
+  position: relative;
+  width: 100%;
+  border-bottom: 1px dashed rgba(148, 163, 184, 0.22);
+}
+
+.study-grid-tick {
+  position: absolute;
+  right: 0;
+  top: -7px;
+  font-size: 9.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.study-bars-columns {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  gap: 8px;
+  width: 100%;
+  min-height: 142px;
+  padding-top: 12px;
+}
+
+.study-bar-col {
+  position: relative;
+  flex: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.study-bar-track {
+  width: 100%;
+  height: 104px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.study-bar-pill {
+  width: 8px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #38bdf8 0%, #22d3ee 100%);
+  box-shadow: 0 2px 10px rgba(56, 189, 248, 0.3);
+  transform-origin: bottom center;
+  animation: widget-bar-rise 540ms cubic-bezier(0.22, 1, 0.36, 1) var(--bar-delay, 0ms) both;
+  transition: transform 180ms ease, filter 180ms ease, box-shadow 180ms ease;
+}
+
+.study-bar-col.is-highlight .study-bar-pill {
+  background: linear-gradient(180deg, #d4ff24 0%, #22d3ee 100%);
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.45);
+}
+
+.app:not(.dark) .study-bar-col.is-highlight .study-bar-pill {
+  background: linear-gradient(180deg, #0284c7 0%, #38bdf8 100%);
+}
+
+.study-bar-col.is-hovered .study-bar-pill {
+  transform: scaleX(1.35) scaleY(1.03);
+  filter: brightness(1.15);
+}
+
+.study-bar-label {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.study-bar-col.is-hovered .study-bar-label,
+.study-bar-col.is-highlight .study-bar-label {
+  color: var(--text);
+}
+
+.study-bar-tooltip {
+  position: absolute;
+  bottom: calc(100% - 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  padding: 5px 9px;
+  border-radius: 9px;
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  background: #0f172a;
+  color: #f8fafc;
+  white-space: nowrap;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 10px;
+  box-shadow: 0 8px 20px rgba(2, 6, 23, 0.45);
+  pointer-events: none;
+}
+
+.study-bar-tooltip strong {
+  color: #38bdf8;
+  font-size: 11px;
+}
+
+.study-bar-tooltip span {
+  color: #cbd5e1;
+  font-size: 9.5px;
+}
+
+@keyframes widget-bar-rise {
+  from {
+    opacity: 0.25;
+    transform: scaleY(0);
+  }
+  to {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+}
+
+/* Segmented Horizontal Timeline Chart (Day mode — Scene.mp4 00:02.500) */
+.study-timeline-chart {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 146px;
+  padding-top: 6px;
+}
+
+.study-timeline-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.study-timeline-row {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+
+.timeline-stage-label {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.timeline-track {
+  position: relative;
+  height: 16px;
+  border-radius: 6px;
+  background: rgba(148, 163, 184, 0.12);
+}
+
+.timeline-segment {
+  position: absolute;
+  top: 1px;
+  bottom: 1px;
+  padding: 0;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  transform-origin: left center;
+  animation: widget-seg-expand 480ms cubic-bezier(0.22, 1, 0.36, 1) var(--seg-delay, 0ms) both;
+  transition: filter 160ms ease, transform 160ms ease;
+}
+
+.timeline-segment.tone-warmup {
+  background: #f59e0b;
+}
+
+.timeline-segment.tone-tutor {
+  background: #818cf8;
+}
+
+.timeline-segment.tone-syllabus {
+  background: #22d3ee;
+}
+
+.timeline-segment.tone-interview {
+  background: #84cc16;
+}
+
+.app.dark .timeline-segment.tone-interview {
+  background: #d4ff24;
+}
+
+.timeline-segment.is-hovered {
+  filter: brightness(1.15);
+  transform: scaleY(1.16);
+  z-index: 6;
+}
+
+.timeline-tooltip {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px 8px;
+  border-radius: 7px;
+  background: #0f172a;
+  color: #f8fafc;
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 20;
+}
+
+@keyframes widget-seg-expand {
+  from {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+  to {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+.timeline-axis {
+  display: flex;
+  justify-content: space-between;
+  padding-left: 82px;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+/* Bottom "View more study data" CTA & Expandable Tray */
+.study-more-footer-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 11px;
+  border: 1px solid var(--border);
+  background: var(--surface-secondary);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 180ms ease, background-color 180ms ease;
+}
+
+.study-more-footer-btn:hover {
+  border-color: rgba(56, 189, 248, 0.5);
+  background: rgba(56, 189, 248, 0.08);
+}
+
+.more-chevron {
+  transition: transform 220ms ease;
+}
+
+.more-chevron.open {
+  transform: rotate(180deg);
+}
+
+.study-expanded-drawer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  animation: widget-content-fade 240ms ease both;
+}
+
+.study-drawer-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.study-drawer-stats > div {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--surface-secondary);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.study-drawer-stats small {
+  font-size: 9.5px;
+  color: var(--text-muted);
+}
+
+.study-drawer-stats strong {
+  font-size: 12px;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.study-drawer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.study-drawer-actions button {
+  flex: 1 1 0;
+  min-width: 84px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 7px 8px;
+  border-radius: 9px;
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  background: rgba(56, 189, 248, 0.1);
+  color: #0284c7;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+.app.dark .study-drawer-actions button {
+  color: #38bdf8;
+}
+
+.study-drawer-actions button:hover {
+  border-color: rgba(56, 189, 248, 0.65);
+  background: rgba(56, 189, 248, 0.18);
+}
+
+@media (max-width: 640px) {
+  .study-widget-card {
+    padding: 16px;
+    min-height: 0;
+    animation: none;
+  }
+
+  .study-timeline-row {
+    grid-template-columns: 64px minmax(0, 1fr);
+  }
+
+  .timeline-axis {
+    padding-left: 72px;
+  }
+
+  .study-drawer-stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

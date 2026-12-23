@@ -10,14 +10,11 @@ import {
   Lightbulb,
   Mic,
   MicOff,
-  Moon,
   Play,
   Plus,
   RotateCcw,
   Sparkles,
-  Sun,
   Target,
-  TrendingUp,
   Trophy,
   Volume2,
   VolumeX,
@@ -56,6 +53,9 @@ import {
   FlagshipIntroModal,
   type IntroTargetPage,
 } from "./components/FlagshipIntroModal";
+import { ThemeToggleSwitch } from "./components/ThemeToggleSwitch";
+import { PillToggle } from "./components/PillToggle";
+import { StudyActivityWidget } from "./components/StudyActivityWidget";
 import { UserAccountDropdown } from "./components/UserAccountDropdown";
 import { useAuth } from "./context/AuthContext";
 import {
@@ -96,16 +96,6 @@ const pages: { name: Page; icon: typeof LayoutDashboard }[] = [
   { name: "InterviewIQ", icon: Mic },
   { name: "Career Roadmap", icon: Target },
   { name: "Achievements", icon: Trophy },
-];
-
-const activity = [
-  { day: "M", height: 38 },
-  { day: "T", height: 60 },
-  { day: "W", height: 45 },
-  { day: "T", height: 78 },
-  { day: "F", height: 54 },
-  { day: "S", height: 88 },
-  { day: "S", height: 34 },
 ];
 
 const thoughts = [
@@ -997,7 +987,24 @@ function App() {
                 </span>
               </div>
 
-              <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+              <div style={{ display: "flex", gap: "10px", flexWrap: "wrap", alignItems: "center" }}>
+                <PillToggle
+                  checked={autoSpeakQuestion}
+                  onChange={(next) => {
+                    unlockAudioPlayback();
+                    if (!next) {
+                      stopSpeaking();
+                      setIsPreparingSpeech(false);
+                      setIsSpeakingQuestion(false);
+                      setAnswerReady(true);
+                    }
+                    setAutoSpeakQuestion(next);
+                  }}
+                  onIcon={<Volume2 size={13} />}
+                  offIcon={<VolumeX size={13} />}
+                  ariaLabel="Toggle InterviewIQ voice readout"
+                  title={autoSpeakQuestion ? "Voice On — Click to mute" : "Muted — Click to enable voice"}
+                />
                 <button
                   type="button"
                   className="sphere-change-setup-btn"
@@ -1399,18 +1406,7 @@ function App() {
                 <span>Landing Page</span>
               </button>
             )}
-            <button
-              className="icon-button theme-toggle"
-              onClick={(e) => handleToggleTheme(e)}
-              aria-label={dark ? "Switch to Light Mode" : "Switch to Dark Mode"}
-              title={dark ? "Switch to Light Mode (Sun)" : "Switch to Dark Mode (Moon)"}
-            >
-              {dark ? (
-                <Moon size={18} className="theme-icon-animated moon-icon" />
-              ) : (
-                <Sun size={18} className="theme-icon-animated sun-icon" />
-              )}
-            </button>
+            <ThemeToggleSwitch dark={dark} onToggle={handleToggleTheme} />
             <UserAccountDropdown
               variant="topbar"
               onOpenFeatureTour={() => {
@@ -1445,78 +1441,80 @@ function App() {
               </section>
 
               <section className="dashboard-grid">
-                <article className="hero dashboard-hero">
+                <article className="hero dashboard-hero overview-command-card">
                   <div className="hero-copy">
                     <span className="hero-label">
-                      <BookOpen size={15} />
-                      PICK UP WHERE YOU LEFT OFF
+                      <Sparkles size={14} />
+                      LEARNING WORKSPACE
                     </span>
-                    <h2>Make room for your next breakthrough.</h2>
+                    <h2>Focus smarter. Build daily momentum.</h2>
                     <p>
-                      Continue building your knowledge, practise new skills,
-                      and turn today's effort into tomorrow's confidence.
+                      Jump straight back into your AI coach, structured courses,
+                      or role roadmap from one calm workspace.
                     </p>
-                    <button
-                      className="primary-button"
-                      onClick={() => navigateTo("My Syllabus")}
-                    >
-                      Explore your syllabus
-                      <ArrowUpRight size={16} />
-                    </button>
-                  </div>
-                  <div className="hero-footer">
-                    <span>
-                      <CheckCircle size={16} />
-                      Your personal learning workspace
-                    </span>
+
+                    <div className="overview-launch-grid">
+                      {[
+                        {
+                          pageName: "InterviewIQ" as Page,
+                          title: "InterviewIQ",
+                          sub: history.length > 0 ? `${averageScore}% avg score` : "Live voice rounds",
+                          icon: Mic,
+                          tone: "lime",
+                        },
+                        {
+                          pageName: "AI Tutor" as Page,
+                          title: "AI Tutor",
+                          sub: "EN / HI voice Q&A",
+                          icon: Brain,
+                          tone: "cyan",
+                        },
+                        {
+                          pageName: "My Syllabus" as Page,
+                          title: "My Syllabus",
+                          sub: `${syllabusCompletedCount} topics mastered`,
+                          icon: BookOpen,
+                          tone: "emerald",
+                        },
+                        {
+                          pageName: "Career Roadmap" as Page,
+                          title: "Roadmap",
+                          sub: "Role milestones",
+                          icon: Target,
+                          tone: "indigo",
+                        },
+                      ].map(({ pageName, title, sub, icon: Icon, tone }) => (
+                        <button
+                          key={pageName}
+                          type="button"
+                          className={`overview-launch-tile tone-${tone}`}
+                          onClick={() => navigateTo(pageName)}
+                        >
+                          <span className="launch-tile-icon">
+                            <Icon size={16} />
+                          </span>
+                          <span className="launch-tile-copy">
+                            <strong>{title}</strong>
+                            <small>{sub}</small>
+                          </span>
+                          <ArrowUpRight size={14} className="launch-tile-arrow" />
+                        </button>
+                      ))}
+                    </div>
                   </div>
                 </article>
 
-                <article className="panel activity-card">
-                  <div className="activity-card-heading">
-                    <span className="eyebrow">YOUR ACTIVITY</span>
-                    <TrendingUp size={18} />
-                  </div>
-                  <h3>Weekly overview</h3>
-                  <div className="activity-summary">
-                    <div>
-                      <strong>
-                        {(achievementSummary.studySeconds / 3600).toFixed(1)}
-                      </strong>
-                      <span>hrs</span>
-                    </div>
-                    <p>Active study time tracked</p>
-                  </div>
-                  <div
-                    className="activity-chart"
-                    role="img"
-                    aria-label="Illustrative study activity for the last seven days"
-                  >
-                    {activity.map((item, index) => (
-                      <div
-                        className="activity-bar-column"
-                        key={`${item.day}-${index}`}
-                      >
-                        <div className="activity-bar-track">
-                          <div
-                            className={`activity-bar ${
-                              index === 5 ? "activity-bar-active" : ""
-                            }`}
-                            style={{ height: `${item.height}%` }}
-                          />
-                        </div>
-                        <span>{item.day}</span>
-                      </div>
-                    ))}
-                  </div>
-                  <div className="activity-card-footer">
-                    <span>
-                      <span className="chart-legend-dot" />
-                      Learning activity
-                    </span>
-                    <span>Last 7 days</span>
-                  </div>
-                </article>
+                <StudyActivityWidget
+                  studySeconds={achievementSummary.studySeconds}
+                  topicsCompleted={syllabusCompletedCount}
+                  interviewCount={history.length}
+                  averageScore={averageScore}
+                  level={achievementSummary.level}
+                  levelTitle={achievementSummary.levelTitle}
+                  onOpenSyllabus={() => navigateTo("My Syllabus")}
+                  onOpenInterview={() => navigateTo("InterviewIQ")}
+                  onOpenAchievements={() => navigateTo("Achievements")}
+                />
               </section>
 
               <section className="stats-grid">

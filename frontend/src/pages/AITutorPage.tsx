@@ -24,6 +24,7 @@ import {
 } from "../lib/speech";
 import { scopedStorageKey } from "../lib/userStorage";
 import { NeonSphereOrb } from "../components/NeonSphereOrb";
+import { PillToggle } from "../components/PillToggle";
 import "./AITutor.css";
 
 interface AITutorPageProps {
@@ -339,22 +340,21 @@ export function AITutorPage({
             </select>
           </div>
 
-          <button
-            type="button"
-            className={`toggle-voice-btn ${autoSpeakEnabled ? "active" : ""}`}
-            onClick={() => {
+          <PillToggle
+            checked={autoSpeakEnabled}
+            onChange={(next) => {
               unlockAudioPlayback();
-              if (autoSpeakEnabled) {
+              if (!next) {
                 stopSpeaking();
                 setSpeakingMessageIndex(null);
               }
-              setAutoSpeakEnabled((prev) => !prev);
+              setAutoSpeakEnabled(next);
             }}
-            title="Toggle automatic voice playback for Tutor answers"
-          >
-            {autoSpeakEnabled ? <Volume2 size={14} /> : <VolumeX size={14} />}
-            <span>{autoSpeakEnabled ? "Auto-Voice ON" : "Auto-Voice OFF"}</span>
-          </button>
+            onIcon={<Volume2 size={13} />}
+            offIcon={<VolumeX size={13} />}
+            ariaLabel="Toggle automatic voice playback for Tutor answers"
+            title={autoSpeakEnabled ? "Auto-Voice On — Click to mute" : "Auto-Voice Muted — Click to enable"}
+          />
 
           <button
             type="button"

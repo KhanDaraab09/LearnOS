@@ -952,3 +952,78 @@
     text-align: center;
   }
 }
+
+/* ============================================================
+   ACHIEVEMENTS — UNIFIED OBSIDIAN & FROSTED BENTO THEME
+   ============================================================ */
+.achievements-page .achievements-header,
+.achievements-page .level-hero-card,
+.achievements-page .level-card,
+.achievements-page .badge-card,
+.achievements-page .credential-studio-card {
+  border-radius: 22px;
+  border: 1px solid var(--border);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.app.dark .achievements-page .achievements-header,
+.app.dark .achievements-page .level-hero-card,
+.app.dark .achievements-page .level-card,
+.app.dark .achievements-page .badge-card,
+.app.dark .achievements-page .credential-studio-card {
+  background:
+    radial-gradient(circle at 8% 0%, rgba(56, 189, 248, 0.085), transparent 48%),
+    rgba(8, 13, 26, 0.82);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.055),
+    0 18px 42px rgba(0, 0, 0, 0.48);
+}
+
+.app:not(.dark) .achievements-page .achievements-header,
+.app:not(.dark) .achievements-page .level-hero-card,
+.app:not(.dark) .achievements-page .level-card,
+.app:not(.dark) .achievements-page .badge-card,
+.app:not(.dark) .achievements-page .credential-studio-card {
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    0 12px 30px rgba(15, 23, 42, 0.055);
+}
+
+.achievements-page h2,
+.achievements-page h3 {
+  font-family: "Space Grotesk", sans-serif;
+  letter-spacing: -0.02em;
+}
+
+.achievements-page .level-card.current {
+  border-color: rgba(56, 189, 248, 0.54);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 0 28px rgba(56, 189, 248, 0.14);
+}
+
+.achievements-page .badge-card.unlocked {
+  border-color: rgba(212, 255, 36, 0.34);
+}
+
+.achievements-page .level-rank-orb {
+  background: radial-gradient(circle at 32% 28%, rgba(56, 189, 248, 0.35), rgba(37, 99, 235, 0.2) 60%, rgba(2, 6, 23, 0.9));
+  border: 1px solid rgba(56, 189, 248, 0.42);
+  box-shadow: 0 0 32px rgba(56, 189, 248, 0.2);
+}
+
+.achievements-page .credential-tab-btn.active {
+  background: linear-gradient(135deg, #38bdf8 0%, #2563eb 100%);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.28);
+}
+
+.achievements-page .download-credential-btn,
+.achievements-page .share-credential-btn {
+  border-radius: 12px;
+}
+
+

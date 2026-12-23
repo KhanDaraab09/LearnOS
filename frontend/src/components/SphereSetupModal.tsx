@@ -16,6 +16,7 @@ import {
 import type { InterviewType } from "../lib/api";
 import { speakText, stopSpeaking, unlockAudioPlayback } from "../lib/speech";
 import { NeonSphereOrb } from "./NeonSphereOrb";
+import { PillToggle } from "./PillToggle";
 import "./SphereSetupModal.css";
 
 export type InterviewLanguage = "english" | "hindi" | "hinglish";
@@ -421,17 +422,19 @@ export function SphereSetupModal({
                 ))}
               </div>
 
-              <label className="sphere-autospeak-row">
-                <input
-                  type="checkbox"
-                  checked={autoSpeakQuestion}
-                  onChange={(e) => setAutoSpeakQuestion(e.target.checked)}
-                />
+              <div className="sphere-autospeak-row">
                 <Languages size={15} />
-                <span>
+                <span style={{ flex: 1 }}>
                   Have the AI Sphere speak questions aloud with Neerja voice
                 </span>
-              </label>
+                <PillToggle
+                  checked={autoSpeakQuestion}
+                  onChange={setAutoSpeakQuestion}
+                  onIcon={<Volume2 size={12} />}
+                  offIcon={<VolumeX size={12} />}
+                  ariaLabel="Toggle AI Sphere voice readout"
+                />
+              </div>
 
               <div className="sphere-summary-strip">
                 <span>{interviewType}</span>

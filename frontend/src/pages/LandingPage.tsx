@@ -1,7 +1,36 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { LandingInterviewDemo } from "../components/LandingInterviewDemo";
+import { NeonSphereOrb } from "../components/NeonSphereOrb";
+import { ThemeToggleSwitch } from "../components/ThemeToggleSwitch";
 import { useAuth } from "../context/AuthContext";
 import "./LandingPage.css";
+
+const FAQ_ITEMS = [
+  {
+    q: "How does LearnOS differ from general AI chatbots or flashcard apps?",
+    a: "Instead of isolated chat threads, LearnOS combines your structured syllabus, Socratic AI voice tutor, live InterviewIQ mock rounds, career roadmaps, and progress credentials into one connected study workspace.",
+  },
+  {
+    q: "How does the InterviewIQ AI Globe work?",
+    a: "Click the glowing InterviewIQ sphere to choose your round (HR, Technical, or Mock), target role, experience level, and preferred language. The AI interviewer speaks questions aloud with Neerja neural voice, waits while you speak or type your answer, and grades relevance, accuracy, clarity, and completeness with an example answer.",
+  },
+  {
+    q: "Does LearnOS support English, Hindi, and Hinglish?",
+    a: "Yes. Both InterviewIQ and the Scholar AI Tutor support English, Hindi, and Hinglish with voice input (speech-to-text) and neural spoken explanations so you can practise comfortably in your preferred style.",
+  },
+  {
+    q: "How does My Syllabus help me track my courses and lectures?",
+    a: "In My Syllabus you can add academic subjects, units, and topics, break complex topics down with AI study steps, mark completion status, and search or attach relevant YouTube university lectures right inside each topic.",
+  },
+  {
+    q: "What do Career Roadmap and Achievements include?",
+    a: "Career Roadmap generates phased role roadmaps with curated learning topics and direct jumps into InterviewIQ or My Syllabus. Achievements tracks study time, milestones, and lets you download your LearnOS member badge and certificate.",
+  },
+  {
+    q: "Can I try InterviewIQ before creating a free account?",
+    a: "Yes! You can test 2 live InterviewIQ questions right on this landing page without logging in. Sign up with Google or Email anytime to unlock the full workspace with your own saved history and progress.",
+  },
+] as const;
 
 interface LandingPageProps {
   dark: boolean;
@@ -17,13 +46,13 @@ export function LandingPage({ dark, onToggleTheme, onNavigate }: LandingPageProp
   const totalDeckCards = 3;
 
   // FAQ Accordion State
-  const [openFaq, setOpenFaq] = useState<number | null>(null);
-
-  // Code Snippet Copy State
-  const [copiedCode, setCopiedCode] = useState(false);
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   // Mobile Header Drawer State
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  // Continuous Fade & Sweep Scroll Reveal Root Ref
+  const landingRootRef = useRef<HTMLDivElement>(null);
 
   // Auto-cycle the 3D deck carousel every 4.8 seconds
   useEffect(() => {
@@ -34,18 +63,52 @@ export function LandingPage({ dark, onToggleTheme, onNavigate }: LandingPageProp
     return () => clearInterval(interval);
   }, [isPaused]);
 
+  // Continuous Fade & Sweep IntersectionObserver (replays every time elements enter viewport)
+  useEffect(() => {
+    const root = landingRootRef.current;
+    if (!root) return;
+
+    const revealTargets = Array.from(
+      root.querySelectorAll<HTMLElement>("[data-reveal]")
+    );
+
+    const setRevealed = (el: HTMLElement, visible: boolean) => {
+      if (visible) {
+        el.setAttribute("data-revealed", "true");
+      } else {
+        el.removeAttribute("data-revealed");
+      }
+    };
+
+    const viewportH = window.innerHeight || 800;
+    revealTargets.forEach((el) => {
+      const rect = el.getBoundingClientRect();
+      setRevealed(el, rect.top < viewportH * 0.94 && rect.bottom > 0);
+    });
+
+    let revealObserver: IntersectionObserver | null = null;
+
+    if (typeof IntersectionObserver !== "undefined") {
+      revealObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            setRevealed(entry.target as HTMLElement, entry.isIntersecting);
+          });
+        },
+        { threshold: 0.08, rootMargin: "0px 0px -24px 0px" }
+      );
+      revealTargets.forEach((el) => revealObserver?.observe(el));
+    } else {
+      revealTargets.forEach((el) => setRevealed(el, true));
+    }
+
+    return () => {
+      revealObserver?.disconnect();
+    };
+  }, []);
+
   const toggleFaq = (idx: number) => {
     setOpenFaq((prev) => (prev === idx ? null : idx));
-  };
-
-  const copySnippet = () => {
-    const snippet = `async def hybrid_retrieve(query: str, top_k: int = 5):
-    dense_vec = await embed_model.aencode(query)
-    docs = await vector_store.similarity_search(dense_vec, k=top_k)
-    return reranker.rank(query=query, documents=docs)`;
-    navigator.clipboard.writeText(snippet);
-    setCopiedCode(true);
-    setTimeout(() => setCopiedCode(false), 2000);
   };
 
   const scrollToSection = (id: string) => {
@@ -57,7 +120,7 @@ export function LandingPage({ dark, onToggleTheme, onNavigate }: LandingPageProp
   };
 
   return (
-    <div className={`learnos-landing ${dark ? "dark" : ""}`}>
+    <div ref={landingRootRef} className={`learnos-landing ${dark ? "dark" : ""}`}>
       {/* Lightweight GPU-Friendly Ambient Atmospheric Glows (no heavy CSS filter:blur pass) */}
       <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
         <div className="ambient-orb-blue absolute -top-32 left-1/4 w-[420px] sm:w-[560px] h-[420px] sm:h-[560px] rounded-full animate-ambient-1" />
@@ -91,16 +154,16 @@ export function LandingPage({ dark, onToggleTheme, onNavigate }: LandingPageProp
           </button>
 
           {/* Desktop Navigation Links */}
-          <nav className="hidden md:flex items-center gap-8">
+          <nav className="hidden md:flex items-center gap-3 lg:gap-5">
             <button
               onClick={() => scrollToSection("features")}
-              className="text-blue-600 dark:text-primary font-medium font-mono text-xs border-b-2 border-blue-600 dark:border-primary pb-0.5 bg-transparent border-t-0 border-x-0 cursor-pointer"
+              className="landing-nav-pill text-blue-600 dark:text-primary font-semibold font-mono text-xs bg-blue-500/10 dark:bg-primary/10 border-blue-500/35 dark:border-primary/35 cursor-pointer"
             >
               Features
             </button>
             <button
               onClick={() => scrollToSection("interviewiq")}
-              className="text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white font-mono text-xs transition-colors flex items-center gap-1.5 bg-transparent border-none cursor-pointer"
+              className="landing-nav-pill text-slate-600 dark:text-slate-300 font-mono text-xs flex items-center gap-1.5 bg-transparent cursor-pointer"
             >
               <span>InterviewIQ</span>
               <span className="relative flex h-2 w-2">
@@ -110,59 +173,35 @@ export function LandingPage({ dark, onToggleTheme, onNavigate }: LandingPageProp
             </button>
             <button
               onClick={() => scrollToSection("for-students")}
-              className="text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white font-mono text-xs transition-colors bg-transparent border-none cursor-pointer"
+              className="landing-nav-pill text-slate-600 dark:text-slate-300 font-mono text-xs bg-transparent cursor-pointer"
             >
               AI Tutor
             </button>
             <button
               onClick={() => scrollToSection("how-it-works")}
-              className="text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white font-mono text-xs transition-colors bg-transparent border-none cursor-pointer"
+              className="landing-nav-pill text-slate-600 dark:text-slate-300 font-mono text-xs bg-transparent cursor-pointer"
             >
               How It Works
             </button>
             <button
               onClick={() => scrollToSection("faq")}
-              className="text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white font-mono text-xs transition-colors bg-transparent border-none cursor-pointer"
+              className="landing-nav-pill text-slate-600 dark:text-slate-300 font-mono text-xs bg-transparent cursor-pointer"
             >
               FAQ
             </button>
           </nav>
 
           {/* Trailing Action Controls */}
-          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-            {/* Light / Dark Theme Toggle Button */}
-            <button
-              aria-label={dark ? "Switch to Light Mode" : "Switch to Dark Mode"}
-              className="dynamic-theme-toggle flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-lg border border-slate-200 dark:border-outline-variant/40 bg-slate-100 hover:bg-slate-200 dark:bg-surface-container-high/60 dark:hover:bg-surface-container-high text-slate-700 dark:text-slate-200 transition-all active:scale-95 text-xs font-mono cursor-pointer shadow-sm"
-              onClick={(e) => onToggleTheme(e)}
-              title={dark ? "Switch to Light Mode (Sun)" : "Switch to Dark Mode (Moon)"}
-            >
-              {dark ? (
-                <span
-                  key="moon-icon"
-                  className="theme-icon-animated moon-icon material-symbols-outlined text-[18px] text-blue-300"
-                >
-                  dark_mode
-                </span>
-              ) : (
-                <span
-                  key="sun-icon"
-                  className="theme-icon-animated sun-icon material-symbols-outlined text-[18px] text-amber-500"
-                >
-                  light_mode
-                </span>
-              )}
-              <span className="hidden sm:inline font-semibold text-[11px] tracking-wide">
-                {dark ? "Dark" : "Light"}
-              </span>
-            </button>
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            {/* Tactile Purple Pill Light / Dark Theme Toggle */}
+            <ThemeToggleSwitch dark={dark} onToggle={onToggleTheme} />
 
             {/* User Profile / Auth Actions */}
             {user ? (
               <div className="flex items-center gap-1.5 sm:gap-2">
                 <button
                   onClick={() => onNavigate("Overview")}
-                  className="hidden sm:flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-outline-variant/40 bg-white dark:bg-surface-container-high/60 hover:bg-slate-50 dark:hover:bg-surface-container-high text-slate-800 dark:text-slate-100 transition-all font-mono text-xs cursor-pointer shadow-sm"
+                  className="landing-header-btn hidden sm:flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-outline-variant/40 bg-white dark:bg-surface-container-high/60 hover:bg-slate-50 dark:hover:bg-surface-container-high text-slate-800 dark:text-slate-100 font-mono text-xs cursor-pointer shadow-sm"
                   title={`Signed in as ${user.name}`}
                 >
                   {user.avatarUrl ? (
@@ -190,7 +229,7 @@ export function LandingPage({ dark, onToggleTheme, onNavigate }: LandingPageProp
                   <span className="sm:hidden">App</span>
                 </button>
                 <button
-                  className="px-2 sm:px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-outline-variant/40 bg-slate-100 dark:bg-surface-container-high/40 text-slate-600 dark:text-slate-300 hover:text-red-500 dark:hover:text-red-400 font-mono text-xs cursor-pointer transition-colors"
+                  className="landing-header-btn is-logout px-2 sm:px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-outline-variant/40 bg-slate-100 dark:bg-surface-container-high/40 text-slate-600 dark:text-slate-300 hover:text-red-500 dark:hover:text-red-400 font-mono text-xs cursor-pointer"
                   onClick={() => logout()}
                   title="Sign Out"
                 >
@@ -200,7 +239,7 @@ export function LandingPage({ dark, onToggleTheme, onNavigate }: LandingPageProp
             ) : (
               <div className="flex items-center gap-1.5 sm:gap-2">
                 <button
-                  className="font-mono text-[11px] sm:text-xs font-semibold px-2.5 sm:px-3 py-1.5 rounded-lg border border-slate-200 dark:border-outline-variant/40 bg-transparent hover:bg-slate-100 dark:hover:bg-surface-container-high text-slate-700 dark:text-slate-200 transition-all active:scale-95 cursor-pointer whitespace-nowrap"
+                  className="landing-header-btn font-mono text-[11px] sm:text-xs font-semibold px-2.5 sm:px-3 py-1.5 rounded-lg border border-slate-200 dark:border-outline-variant/40 bg-transparent hover:bg-slate-100 dark:hover:bg-surface-container-high text-slate-700 dark:text-slate-200 cursor-pointer whitespace-nowrap"
                   onClick={() => openAuthModal("signin")}
                 >
                   Sign In
@@ -222,7 +261,7 @@ export function LandingPage({ dark, onToggleTheme, onNavigate }: LandingPageProp
               aria-label="Toggle navigation menu"
               aria-expanded={mobileMenuOpen}
               onClick={() => setMobileMenuOpen((v) => !v)}
-              className="md:hidden flex items-center justify-center w-8 h-8 rounded-lg border border-slate-200 dark:border-outline-variant/40 bg-slate-100 dark:bg-surface-container-high/60 text-slate-700 dark:text-slate-200 cursor-pointer"
+              className="landing-header-btn md:hidden flex items-center justify-center w-8 h-8 rounded-lg border border-slate-200 dark:border-outline-variant/40 bg-slate-100 dark:bg-surface-container-high/60 text-slate-700 dark:text-slate-200 cursor-pointer"
             >
               <span className="material-symbols-outlined text-[18px]">
                 {mobileMenuOpen ? "close" : "menu"}
@@ -259,10 +298,17 @@ export function LandingPage({ dark, onToggleTheme, onNavigate }: LandingPageProp
 
       <main className="relative z-10">
         {/* HERO SECTION */}
-        <section className="relative pt-8 pb-12 sm:pt-14 sm:pb-20 md:pt-20 md:pb-24 px-4 sm:px-6 md:px-12 max-w-7xl mx-auto">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-8 items-center">
+        <section
+          id="hero"
+          className="landing-hero-screen relative py-8 sm:py-12 px-4 sm:px-6 md:px-12 max-w-[1360px] mx-auto w-full"
+        >
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
             {/* Left Column: Value Proposition & CTAs */}
-            <div className="lg:col-span-6 flex flex-col items-start space-y-5 sm:space-y-6">
+            <div
+              data-reveal="sweep-left"
+              data-revealed="true"
+              className="lg:col-span-6 flex flex-col items-start space-y-5 sm:space-y-6"
+            >
               {/* Next-Gen Pill Badge */}
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full glass-panel border border-slate-200 dark:border-outline-variant/40 shadow-sm">
                 <span className="relative flex h-2 w-2">
@@ -332,103 +378,77 @@ export function LandingPage({ dark, onToggleTheme, onNavigate }: LandingPageProp
 
             {/* Right Column: Dynamic Cycling Showcase / 3D Submerged Deck */}
             <div
+              data-reveal="sweep-right"
+              data-revealed="true"
+              style={{ "--reveal-delay": "90ms" } as CSSProperties}
               className="lg:col-span-6"
               onMouseEnter={() => setIsPaused(true)}
               onMouseLeave={() => setIsPaused(false)}
             >
-              <div className="relative rounded-2xl glass-panel border border-blue-400/40 dark:border-primary/40 shadow-2xl cobalt-glow overflow-hidden bg-white/95 dark:bg-surface-container-lowest/95 md:backdrop-blur-xl border-lime-500/30">
-                {/* Window Header */}
-                <div className="flex items-center justify-between px-4 py-3 border-b border-slate-200 dark:border-outline-variant/30 bg-slate-100/80 dark:bg-surface-container-high/50">
-                  <div className="flex items-center gap-3">
-                    <div className="flex items-center gap-1.5">
-                      <span className="w-3 h-3 rounded-full bg-rose-500 inline-block" />
-                      <span className="w-3 h-3 rounded-full bg-amber-400 inline-block" />
-                      <span className="w-3 h-3 rounded-full bg-lime-500 inline-block" />
+              <div className="relative rounded-2xl glass-panel border border-blue-400/40 dark:border-primary/40 shadow-2xl cobalt-glow overflow-hidden bg-white/95 dark:bg-surface-container-lowest/95 md:backdrop-blur-xl">
+                {/* Mirror of Real LearnOS In-App Top Bar */}
+                <div className="flex items-center justify-between px-3.5 sm:px-4 py-2.5 border-b border-slate-200 dark:border-outline-variant/30 bg-slate-100/90 dark:bg-[#091121]/90">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <div className="w-7 h-7 rounded-lg bg-sky-500/15 border border-sky-400/30 flex items-center justify-center overflow-hidden shrink-0">
+                      <img
+                        src={dark ? "/images/learnos-logo.png" : "/images/learnos-logo-light.png"}
+                        alt="LearnOS"
+                        className="w-full h-full object-cover"
+                      />
                     </div>
-                    <span className="font-mono text-[11px] font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1.5 pl-1">
-                      <span className="material-symbols-outlined text-[15px] text-blue-600 dark:text-primary animate-pulse">
-                        terminal
-                      </span>
-                      LearnOS Core // Active Kernel
+                    <span className="font-bold font-['Space_Grotesk'] text-xs sm:text-sm text-slate-900 dark:text-white tracking-tight shrink-0">
+                      Learn<span className="text-sky-600 dark:text-sky-400">OS</span>
+                    </span>
+                    <span className="text-slate-300 dark:text-slate-600 text-xs hidden sm:inline">|</span>
+                    <span className="font-mono text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 truncate hidden sm:inline">
+                      Workspace ›{" "}
+                      <strong className="text-slate-800 dark:text-slate-100">
+                        {currentDeckIndex === 0
+                          ? "InterviewIQ"
+                          : currentDeckIndex === 1
+                          ? "AI Tutor"
+                          : "Overview"}
+                      </strong>
                     </span>
                   </div>
-                  <div className="flex items-center gap-2">
+
+                  <div className="flex items-center gap-1.5 shrink-0">
                     <span className="font-mono text-[10px] px-2 py-0.5 rounded-full bg-lime-500/15 dark:bg-secondary-fixed/15 border border-lime-600/30 dark:border-secondary-fixed/40 text-lime-700 dark:text-secondary-fixed font-bold flex items-center gap-1.5">
                       <span className="relative flex h-1.5 w-1.5">
                         <span className="radar-ring absolute inline-flex h-full w-full rounded-full bg-lime-400 opacity-75" />
                         <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-lime-500 dark:bg-secondary-fixed" />
                       </span>
-                      SYNCED
+                      LIVE APP
                     </span>
+                    <div className="hidden sm:flex items-center gap-0.5 font-mono text-[10px] text-slate-500 dark:text-slate-300 pl-1">
+                      <button
+                        className="p-0.5 rounded hover:bg-slate-200 dark:hover:bg-surface-container-high bg-transparent border-none text-inherit cursor-pointer"
+                        onClick={() =>
+                          setCurrentDeckIndex((prev) => (prev - 1 + totalDeckCards) % totalDeckCards)
+                        }
+                        aria-label="Previous feature view"
+                      >
+                        <span className="material-symbols-outlined text-[15px]">chevron_left</span>
+                      </button>
+                      <span className="px-0.5 font-semibold">
+                        {currentDeckIndex + 1}/{totalDeckCards}
+                      </span>
+                      <button
+                        className="p-0.5 rounded hover:bg-slate-200 dark:hover:bg-surface-container-high bg-transparent border-none text-inherit cursor-pointer"
+                        onClick={() => setCurrentDeckIndex((prev) => (prev + 1) % totalDeckCards)}
+                        aria-label="Next feature view"
+                      >
+                        <span className="material-symbols-outlined text-[15px]">chevron_right</span>
+                      </button>
+                    </div>
                   </div>
                 </div>
 
-                {/* Interactive Navigation Tabs */}
-                <div className="flex items-center justify-between px-3 md:px-4 py-2 border-b border-slate-200/80 dark:border-outline-variant/20 bg-slate-50 dark:bg-surface-container-lowest/80 text-[11px] font-mono gap-1.5 overflow-x-auto">
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    <button
-                      className={`px-2.5 py-1 rounded transition-all flex items-center gap-1 text-[11px] cursor-pointer ${
-                        currentDeckIndex === 0
-                          ? "bg-blue-100 dark:bg-primary-container/40 text-blue-700 dark:text-primary-fixed border border-blue-200 dark:border-primary/40 shadow-sm font-semibold"
-                          : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white border border-transparent bg-transparent"
-                      }`}
-                      onClick={() => setCurrentDeckIndex(0)}
-                    >
-                      <span className="material-symbols-outlined text-[14px]">graphic_eq</span>
-                      01 Voice Sparring
-                    </button>
-                    <button
-                      className={`px-2.5 py-1 rounded transition-all flex items-center gap-1 text-[11px] cursor-pointer ${
-                        currentDeckIndex === 1
-                          ? "bg-blue-100 dark:bg-primary-container/40 text-blue-700 dark:text-primary-fixed border border-blue-200 dark:border-primary/40 shadow-sm font-semibold"
-                          : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white border border-transparent bg-transparent"
-                      }`}
-                      onClick={() => setCurrentDeckIndex(1)}
-                    >
-                      <span className="material-symbols-outlined text-[14px]">auto_stories</span>
-                      02 AI Syllabus
-                    </button>
-                    <button
-                      className={`px-2.5 py-1 rounded transition-all flex items-center gap-1 text-[11px] cursor-pointer ${
-                        currentDeckIndex === 2
-                          ? "bg-blue-100 dark:bg-primary-container/40 text-blue-700 dark:text-primary-fixed border border-blue-200 dark:border-primary/40 shadow-sm font-semibold"
-                          : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white border border-transparent bg-transparent"
-                      }`}
-                      onClick={() => setCurrentDeckIndex(2)}
-                    >
-                      <span className="material-symbols-outlined text-[14px]">monitoring</span>
-                      03 Progress Dashboard
-                    </button>
-                  </div>
-
-                  <div className="hidden sm:flex items-center gap-1 text-slate-500 dark:text-outline text-[10px] shrink-0 font-mono">
-                    <button
-                      className="p-1 rounded hover:bg-slate-200 dark:hover:bg-surface-container-high transition-colors text-slate-600 dark:text-slate-300 bg-transparent border-none cursor-pointer"
-                      onClick={() =>
-                        setCurrentDeckIndex((prev) => (prev - 1 + totalDeckCards) % totalDeckCards)
-                      }
-                      title="Previous Card"
-                    >
-                      <span className="material-symbols-outlined text-[14px]">chevron_left</span>
-                    </button>
-                    <span className="px-1 text-slate-700 dark:text-slate-300 font-semibold">
-                      {currentDeckIndex + 1} / {totalDeckCards}
-                    </span>
-                    <button
-                      className="p-1 rounded hover:bg-slate-200 dark:hover:bg-surface-container-high transition-colors text-slate-600 dark:text-slate-300 bg-transparent border-none cursor-pointer"
-                      onClick={() => setCurrentDeckIndex((prev) => (prev + 1) % totalDeckCards)}
-                      title="Next Card"
-                    >
-                      <span className="material-symbols-outlined text-[14px]">chevron_right</span>
-                    </button>
-                  </div>
-                </div>
-
-                {/* 3D Card Stack Container */}
-                <div className="deck-viewport relative p-4 md:p-5 min-h-[465px] md:min-h-[445px] overflow-hidden">
-                  {/* CARD 0: Voice Sparring & AI Audio Assistant */}
+                {/* Full-Format Feature Views Mirroring the Real Workspace */}
+                <div className="deck-viewport relative p-3.5 sm:p-4 min-h-[405px] overflow-hidden">
+                  {/* VIEW 0: Real InterviewIQ AI Globe Voice Stage */}
                   <div
-                    className={`deck-card absolute inset-x-4 md:inset-x-5 top-4 md:top-5 rounded-xl bg-white dark:bg-surface-container-lowest border border-lime-500/40 dark:border-secondary-fixed/35 p-4 md:p-5 shadow-xl flex flex-col justify-between ${
+                    className={`deck-card absolute inset-3.5 sm:inset-4 rounded-2xl bg-white dark:bg-[#070d1c] border border-lime-500/45 dark:border-secondary-fixed/40 p-4 sm:p-5 shadow-xl flex flex-col justify-between ${
                       currentDeckIndex === 0
                         ? "card-active"
                         : currentDeckIndex === 1
@@ -436,95 +456,71 @@ export function LandingPage({ dark, onToggleTheme, onNavigate }: LandingPageProp
                         : "card-submerged-1"
                     }`}
                   >
-                    <div className="space-y-3.5">
-                      <div className="flex items-center justify-between pb-2.5 border-b border-slate-200 dark:border-outline-variant/30">
-                        <div className="flex items-center gap-2.5">
-                          <div className="relative w-9 h-9 rounded-lg bg-lime-500/15 dark:bg-secondary-fixed/15 border border-lime-500/40 flex items-center justify-center text-lime-600 dark:text-secondary-fixed">
-                            <span className="mic-ripple-1 absolute inset-0 rounded-lg bg-lime-400/25" />
-                            <span className="mic-ripple-2 absolute inset-0 rounded-lg bg-lime-400/20" />
-                            <span className="material-symbols-outlined text-[20px] relative z-10">
-                              mic
-                            </span>
-                          </div>
-                          <div>
-                            <div className="text-xs font-bold text-slate-900 dark:text-white font-['Space_Grotesk'] flex items-center gap-1.5">
-                              InterviewIQ Voice Sparring
-                              <span className="text-[9px] font-mono px-1.5 py-0.2 rounded bg-lime-500/20 text-lime-700 dark:text-secondary-fixed font-bold">
-                                FLAGSHIP AUDIO
-                              </span>
-                            </div>
-                            <div className="text-[10px] font-mono text-slate-500 dark:text-slate-400">
-                              Low-latency duplex voice sparring session
-                            </div>
-                          </div>
-                        </div>
-                        <span className="font-mono text-[10px] px-2 py-0.5 rounded bg-blue-100 dark:bg-primary-container/40 text-blue-700 dark:text-primary-fixed border border-blue-200 dark:border-primary/30 font-semibold flex items-center gap-1">
-                          <span className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse" /> &lt;180ms latency
+                    <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-200 dark:border-outline-variant/25">
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <span className="px-2.5 py-0.5 rounded-full bg-sky-500/15 border border-sky-400/40 text-sky-700 dark:text-sky-300 font-mono text-[10px] font-bold">
+                          Technical Round
+                        </span>
+                        <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+                          SDE · Systems
                         </span>
                       </div>
+                      <span className="px-2 py-0.5 rounded-full bg-lime-500/15 border border-lime-500/35 text-lime-700 dark:text-secondary-fixed font-mono text-[10px] font-bold flex items-center gap-1">
+                        <span className="w-1.5 h-1.5 rounded-full bg-lime-500 animate-ping" />
+                        Neerja Speaking
+                      </span>
+                    </div>
 
-                      {/* Active Speech Bubble */}
-                      <div className="p-3 rounded-lg bg-blue-50/70 dark:bg-surface-container-high/30 border border-blue-200 dark:border-primary/25 space-y-1">
-                        <div className="flex items-center justify-between text-[10px] font-mono text-blue-600 dark:text-primary font-semibold">
-                          <span className="flex items-center gap-1">
-                            <span className="material-symbols-outlined text-[13px]">smart_toy</span>
-                            Senior Staff Distributed Systems Interviewer
-                          </span>
-                          <span className="text-slate-400">Live Audio Transcribe</span>
-                        </div>
-                        <p className="text-xs text-slate-900 dark:text-slate-200 font-medium leading-relaxed m-0">
-                          "Simulating Senior Staff Distributed Systems interview: Explain Raft consensus partition tolerances."
-                        </p>
+                    {/* Centered AI Globe + Speech Prompt */}
+                    <div className="py-3 flex flex-col sm:flex-row items-center gap-4">
+                      <div className="landing-orb-preview shrink-0 is-speaking">
+                        <span className="landing-orb-waves" aria-hidden="true">
+                          <span className="landing-wave-ring wave-1" />
+                          <span className="landing-wave-ring wave-2" />
+                          <span className="landing-wave-ring wave-3" />
+                          <span className="landing-wave-ring wave-4" />
+                        </span>
+                        <NeonSphereOrb speaking={currentDeckIndex === 0} active compact />
                       </div>
 
-                      {/* Animated Equalizer Visualizer */}
-                      <div className="p-3.5 rounded-lg bg-slate-900 dark:bg-surface-container-lowest text-slate-100 border border-slate-800 dark:border-outline-variant/30 space-y-2">
-                        <div className="flex items-center justify-between text-[10px] font-mono pb-1 border-b border-slate-800">
-                          <span className="text-lime-400 dark:text-secondary-fixed flex items-center gap-1.5 font-semibold">
-                            <span className="w-2 h-2 rounded-full bg-lime-400 animate-ping" />
-                            Neural Vocoder: Active 48kHz Stream
-                          </span>
-                          <span className="text-slate-400">Jitter: &lt;3ms // SNR: 46dB</span>
+                      <div className="flex-1 min-w-0 space-y-2.5 text-center sm:text-left">
+                        <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-sky-500/10 border border-sky-400/30 font-mono text-[10px] font-bold text-sky-600 dark:text-sky-300">
+                          <span className="material-symbols-outlined text-[13px]">graphic_eq</span>
+                          REAL-TIME VOICE AGENT
                         </div>
-                        <div className="flex items-end justify-center gap-1.5 h-14 w-full py-1">
-                          <div className="eq-bar w-1.5 rounded-full bg-lime-400" />
-                          <div className="eq-bar w-1.5 rounded-full bg-lime-400" />
-                          <div className="eq-bar w-1.5 rounded-full bg-sky-400" />
-                          <div className="eq-bar w-1.5 rounded-full bg-blue-500" />
-                          <div className="eq-bar w-1.5 rounded-full bg-lime-400" />
-                          <div className="eq-bar w-1.5 rounded-full bg-lime-300" />
-                          <div className="eq-bar w-1.5 rounded-full bg-lime-400" />
-                          <div className="eq-bar w-1.5 rounded-full bg-sky-400" />
-                          <div className="eq-bar w-1.5 rounded-full bg-blue-400" />
-                          <div className="eq-bar w-1.5 rounded-full bg-lime-400" />
-                          <div className="eq-bar w-1.5 rounded-full bg-lime-500" />
-                          <div className="eq-bar w-1.5 rounded-full bg-sky-300" />
+                        <div className="p-3 rounded-xl bg-white dark:bg-[#0c1428] border border-sky-400/30 shadow-sm text-left">
+                          <p className="text-xs sm:text-[13px] font-semibold text-slate-900 dark:text-slate-100 leading-snug m-0">
+                            "Walk me through how Raft handles network partitions and prevents split-brain leader election."
+                          </p>
+                        </div>
+                        <div className="flex flex-wrap items-center justify-center sm:justify-start gap-1.5 font-mono text-[10px]">
+                          <span className="px-2 py-0.5 rounded-full bg-slate-200/80 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300">
+                            EN / HI / Hinglish
+                          </span>
+                          <span className="px-2 py-0.5 rounded-full bg-lime-500/15 text-lime-700 dark:text-secondary-fixed font-semibold">
+                            Mic Ready
+                          </span>
                         </div>
                       </div>
                     </div>
 
-                    <div className="pt-3 border-t border-slate-200 dark:border-outline-variant/20 flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono">
-                      <div className="flex flex-wrap gap-1.5">
-                        <span className="px-2 py-0.5 rounded bg-lime-500/15 dark:bg-secondary-fixed/15 text-lime-700 dark:text-secondary-fixed font-bold border border-lime-500/30">
-                          Precision: 96%
-                        </span>
-                        <span className="px-2 py-0.5 rounded bg-blue-50 dark:bg-primary-container/30 text-blue-700 dark:text-primary font-medium border border-blue-200 dark:border-primary/20">
-                          Pitch Modulated
-                        </span>
-                      </div>
+                    <div className="pt-2.5 border-t border-slate-200 dark:border-outline-variant/25 flex items-center justify-between gap-2 text-[10px] font-mono">
+                      <span className="text-slate-500 dark:text-slate-400">
+                        4-axis rubric + AI model answer
+                      </span>
                       <button
-                        className="lime-glow-btn px-2.5 py-1 rounded text-[10px] font-bold flex items-center gap-1 cursor-pointer"
+                        className="lime-glow-btn px-3 py-1.5 rounded-lg text-[10px] font-bold flex items-center gap-1 cursor-pointer"
                         onClick={() => onNavigate("InterviewIQ")}
                       >
-                        Try InterviewIQ
-                        <span className="material-symbols-outlined text-[12px]">arrow_forward</span>
+                        Launch InterviewIQ
+                        <span className="material-symbols-outlined text-[13px]">arrow_forward</span>
                       </button>
                     </div>
                   </div>
 
-                  {/* CARD 1: AI Engineering Master Class & Adaptive Syllabus */}
+                  {/* VIEW 1: Real Scholar AI Tutor Chatbot + Graduation Cap Orb */}
                   <div
-                    className={`deck-card absolute inset-x-4 md:inset-x-5 top-4 md:top-5 rounded-xl bg-white dark:bg-surface-container-lowest border border-blue-400/40 dark:border-primary/40 p-4 md:p-5 shadow-xl flex flex-col justify-between ${
+                    className={`deck-card absolute inset-3.5 sm:inset-4 rounded-2xl bg-white dark:bg-[#070d1c] border border-purple-400/45 dark:border-purple-500/40 p-4 sm:p-5 shadow-xl flex flex-col justify-between ${
                       currentDeckIndex === 1
                         ? "card-active"
                         : currentDeckIndex === 2
@@ -532,107 +528,70 @@ export function LandingPage({ dark, onToggleTheme, onNavigate }: LandingPageProp
                         : "card-submerged-1"
                     }`}
                   >
-                    <div className="space-y-3.5">
-                      <div className="flex items-center justify-between pb-2.5 border-b border-slate-200 dark:border-outline-variant/30">
-                        <div className="flex items-center gap-2.5">
-                          <div className="w-9 h-9 rounded-lg bg-blue-600/10 dark:bg-primary-container/30 border border-blue-500/30 flex items-center justify-center text-blue-600 dark:text-primary">
-                            <span className="material-symbols-outlined text-[20px]">
-                              account_tree
-                            </span>
-                          </div>
-                          <div>
-                            <div className="text-xs font-bold text-slate-900 dark:text-white font-['Space_Grotesk'] flex items-center gap-1.5">
-                              AI Engineering Master Class
-                              <span className="text-[9px] font-mono px-1.5 py-0.2 rounded bg-blue-500/20 text-blue-700 dark:text-primary-fixed font-bold">
-                                ADAPTIVE TRACK
-                              </span>
-                            </div>
-                            <div className="text-[10px] font-mono text-slate-500 dark:text-slate-400">
-                              Dynamic curriculum compiler & spaced recall engine
-                            </div>
-                          </div>
-                        </div>
-                        <span className="font-mono text-lime-700 dark:text-secondary-fixed text-[11px] font-bold px-2 py-0.5 rounded bg-lime-500/15 border border-lime-500/30">
-                          82% Mastery
-                        </span>
+                    {/* Header matching AITutorPage */}
+                    <div className="flex items-center gap-3 pb-2.5 border-b border-slate-200 dark:border-outline-variant/25">
+                      <div className="landing-tutor-mini-orb">
+                        <NeonSphereOrb
+                          variant="tutor"
+                          showGradCap
+                          speaking={currentDeckIndex === 1}
+                          compact
+                        />
                       </div>
-
-                      {/* Progress Bar */}
-                      <div className="p-3 rounded-lg bg-slate-50 dark:bg-surface-container-high/30 border border-slate-200 dark:border-outline-variant/30 space-y-1.5">
-                        <div className="flex items-center justify-between text-[11px] font-mono">
-                          <span className="text-slate-800 dark:text-slate-200 font-semibold flex items-center gap-1">
-                            <span className="material-symbols-outlined text-[14px] text-blue-600 dark:text-primary">
-                              trending_up
-                            </span>
-                            Syllabus Velocity
-                          </span>
-                          <span className="text-lime-700 dark:text-secondary-fixed font-bold">
-                            +89% Retention vs Baseline
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <strong className="text-xs sm:text-[13px] font-bold text-slate-900 dark:text-white font-['Space_Grotesk'] truncate">
+                            Scholar AI Tutor
+                          </strong>
+                          <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-700 dark:text-emerald-300 font-mono text-[10px] font-bold shrink-0">
+                            Voice ON
                           </span>
                         </div>
-                        <div className="w-full bg-slate-200 dark:bg-surface-container-high h-2.5 rounded-full overflow-hidden">
-                          <div className="bg-gradient-to-r from-blue-600 via-indigo-500 to-lime-400 h-full rounded-full w-[82%] relative" />
+                        <p className="text-[10px] font-mono text-slate-500 dark:text-slate-400 m-0 truncate">
+                          AI / ML & CS Core · Auto Neerja Readout
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Real Chat Bubbles */}
+                    <div className="py-3 space-y-2">
+                      <div className="flex justify-end">
+                        <div className="px-3 py-1.5 rounded-2xl rounded-br-sm bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-[11px] font-medium shadow">
+                          Explain bias-variance tradeoff with an exam tip!
                         </div>
                       </div>
-
-                      {/* 4 Module Breakdown */}
-                      <div className="space-y-1.5 font-mono text-[11px]">
-                        <div className="p-2 rounded bg-slate-50 dark:bg-surface-container-high/40 border border-slate-200 dark:border-outline-variant/20 flex items-center justify-between">
-                          <span className="text-slate-800 dark:text-slate-200 font-medium">
-                            M1: Foundations & LLM Architecture
+                      <div className="p-2.5 rounded-2xl rounded-tl-sm bg-white dark:bg-[#0d152a] border border-purple-400/30 text-[11px] text-slate-800 dark:text-slate-200 leading-relaxed space-y-1.5">
+                        <p className="m-0">
+                          Think of archery: high <strong>bias</strong> misses the bullseye consistently (underfitting), while high <strong>variance</strong> scatters arrows wildly (overfitting).
+                        </p>
+                        <div className="flex flex-wrap gap-1 pt-0.5">
+                          <span className="px-2 py-0.5 rounded-full bg-purple-500/10 border border-purple-400/25 text-purple-700 dark:text-purple-300 text-[9.5px] font-mono">
+                            Real-world analogy
                           </span>
-                          <span className="text-lime-600 dark:text-secondary-fixed text-[10px] font-semibold">
-                            Mastered ✓
-                          </span>
-                        </div>
-                        <div className="p-2 rounded bg-slate-50 dark:bg-surface-container-high/40 border border-slate-200 dark:border-outline-variant/20 flex items-center justify-between">
-                          <span className="text-slate-800 dark:text-slate-200 font-medium">
-                            M2: RAG & Vector DBs
-                          </span>
-                          <span className="text-lime-600 dark:text-secondary-fixed text-[10px] font-semibold">
-                            Mastered ✓
-                          </span>
-                        </div>
-                        <div className="p-2 rounded bg-lime-500/10 dark:bg-secondary-fixed/10 border border-lime-500/40 dark:border-secondary-fixed/40 flex items-center justify-between">
-                          <span className="text-lime-800 dark:text-secondary-fixed font-semibold flex items-center gap-1">
-                            <span className="w-1.5 h-1.5 rounded-full bg-lime-500 animate-pulse" />
-                            M3: Autonomous Agents & Tool Calling
-                          </span>
-                          <span className="text-blue-600 dark:text-primary text-[10px] font-semibold">
-                            In Progress ⚡
-                          </span>
-                        </div>
-                        <div className="p-2 rounded bg-slate-50 dark:bg-surface-container-high/40 border border-slate-200 dark:border-outline-variant/20 flex items-center justify-between">
-                          <span className="text-slate-600 dark:text-slate-400">
-                            M4: Production vLLM & KV Cache
-                          </span>
-                          <span className="text-slate-400 dark:text-outline text-[10px]">
-                            Queued
+                          <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-400/25 text-emerald-700 dark:text-emerald-300 text-[9.5px] font-mono">
+                            Listen 🔊
                           </span>
                         </div>
                       </div>
                     </div>
 
-                    <div className="pt-3 border-t border-slate-200 dark:border-outline-variant/20 flex items-center justify-between text-[10px] font-mono text-slate-600 dark:text-slate-300">
-                      <span className="flex items-center gap-1">
-                        <span className="material-symbols-outlined text-[13px] text-amber-500">
-                          alarm
-                        </span>
-                        Exam Countdown: <strong>3d 14h</strong>
+                    <div className="pt-2.5 border-t border-slate-200 dark:border-outline-variant/25 flex items-center justify-between gap-2 text-[10px] font-mono">
+                      <span className="text-slate-500 dark:text-slate-400 truncate">
+                        Tap orb to ask by voice
                       </span>
                       <button
-                        className="lime-glow-btn px-2.5 py-1 rounded text-[10px] font-bold flex items-center gap-1 cursor-pointer"
-                        onClick={() => onNavigate("My Syllabus")}
+                        className="lime-glow-btn px-3 py-1.5 rounded-lg text-[10px] font-bold flex items-center gap-1 cursor-pointer shrink-0"
+                        onClick={() => onNavigate("AI Tutor")}
                       >
-                        Open Syllabus
-                        <span className="material-symbols-outlined text-[12px]">arrow_forward</span>
+                        Open AI Tutor
+                        <span className="material-symbols-outlined text-[13px]">arrow_forward</span>
                       </button>
                     </div>
                   </div>
 
-                  {/* CARD 2: Cognitive Velocity & Mastery Analytics */}
+                  {/* VIEW 2: Real Workspace Overview & Syllabus Progress */}
                   <div
-                    className={`deck-card absolute inset-x-4 md:inset-x-5 top-4 md:top-5 rounded-xl bg-white dark:bg-surface-container-lowest border border-slate-300 dark:border-outline-variant/40 p-4 md:p-5 shadow-xl flex flex-col justify-between ${
+                    className={`deck-card absolute inset-3.5 sm:inset-4 rounded-2xl bg-white dark:bg-[#070d1c] border border-sky-400/45 dark:border-sky-400/35 p-4 sm:p-5 shadow-xl flex flex-col justify-between ${
                       currentDeckIndex === 2
                         ? "card-active"
                         : currentDeckIndex === 0
@@ -640,207 +599,129 @@ export function LandingPage({ dark, onToggleTheme, onNavigate }: LandingPageProp
                         : "card-submerged-1"
                     }`}
                   >
-                    <div className="space-y-3">
-                      <div className="flex items-center justify-between pb-2.5 border-b border-slate-200 dark:border-outline-variant/30">
-                        <div className="flex items-center gap-2.5">
-                          <div className="w-9 h-9 rounded-lg bg-blue-600/10 dark:bg-primary-container/30 border border-blue-500/30 flex items-center justify-center text-blue-600 dark:text-primary">
-                            <span className="material-symbols-outlined text-[20px]">insights</span>
-                          </div>
-                          <div>
-                            <div className="text-xs font-bold text-slate-900 dark:text-white font-['Space_Grotesk'] flex items-center gap-1.5">
-                              Cognitive Velocity & Mastery Analytics
-                            </div>
-                            <div className="text-[10px] font-mono text-slate-500 dark:text-slate-400">
-                              Adaptive spaced retention & weekly milestones
-                            </div>
-                          </div>
+                    <div className="flex items-center justify-between pb-2.5 border-b border-slate-200 dark:border-outline-variant/25">
+                      <div>
+                        <div className="text-xs sm:text-[13px] font-bold text-slate-900 dark:text-white font-['Space_Grotesk']">
+                          Workspace Overview & Syllabus
                         </div>
-                        <span className="font-mono text-lime-700 dark:text-secondary-fixed text-[10px] font-semibold flex items-center gap-1 px-2 py-0.5 rounded bg-lime-500/15 dark:bg-secondary-fixed/15 border border-lime-500/30 dark:border-secondary-fixed/30">
-                          <span className="w-1.5 h-1.5 rounded-full bg-lime-500 animate-pulse" />
-                          94.8% Sync
-                        </span>
-                      </div>
-
-                      {/* Donut Chart + Weekly Bar Chart */}
-                      <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-stretch">
-                        <div className="md:col-span-5 p-2.5 rounded-lg bg-slate-50 dark:bg-surface-container-high/30 border border-slate-200 dark:border-outline-variant/30 flex flex-col justify-between">
-                          <div className="text-[10px] font-mono text-slate-500 dark:text-slate-400 font-semibold mb-1 flex items-center justify-between">
-                            <span>Mastery Breakdown</span>
-                            <span className="text-blue-600 dark:text-primary font-bold">Active</span>
-                          </div>
-                          <div className="flex items-center gap-2.5 my-auto">
-                            <div className="relative w-16 h-16 shrink-0 flex items-center justify-center">
-                              <svg className="w-16 h-16 -rotate-90" viewBox="0 0 36 36">
-                                <path
-                                  className="text-slate-200 dark:text-slate-800"
-                                  d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-                                  fill="none"
-                                  stroke="currentColor"
-                                  strokeWidth="4"
-                                />
-                                <path
-                                  className="text-lime-500 dark:text-secondary-fixed"
-                                  d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-                                  fill="none"
-                                  stroke="currentColor"
-                                  strokeDasharray="42, 100"
-                                  strokeLinecap="round"
-                                  strokeWidth="4"
-                                />
-                                <path
-                                  className="text-blue-600 dark:text-primary"
-                                  d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-                                  fill="none"
-                                  stroke="currentColor"
-                                  strokeDasharray="33, 100"
-                                  strokeDashoffset="-42"
-                                  strokeLinecap="round"
-                                  strokeWidth="4"
-                                />
-                                <path
-                                  className="text-sky-400"
-                                  d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-                                  fill="none"
-                                  stroke="currentColor"
-                                  strokeDasharray="25, 100"
-                                  strokeDashoffset="-75"
-                                  strokeLinecap="round"
-                                  strokeWidth="4"
-                                />
-                              </svg>
-                              <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                                <span className="text-[11px] font-bold font-mono text-slate-950 dark:text-white leading-none">
-                                  88%
-                                </span>
-                                <span className="text-[7px] font-mono text-slate-500 dark:text-slate-400 uppercase leading-none mt-0.5">
-                                  Total
-                                </span>
-                              </div>
-                            </div>
-                            <div className="space-y-1 font-mono text-[9px] min-w-0 flex-1">
-                              <div className="flex items-center justify-between text-slate-700 dark:text-slate-300">
-                                <span className="flex items-center gap-1 truncate">
-                                  <span className="w-1.5 h-1.5 rounded-full bg-lime-500 shrink-0" />
-                                  LLM Kernels
-                                </span>
-                                <span className="font-bold text-lime-700 dark:text-secondary-fixed ml-1">
-                                  42%
-                                </span>
-                              </div>
-                              <div className="flex items-center justify-between text-slate-700 dark:text-slate-300">
-                                <span className="flex items-center gap-1 truncate">
-                                  <span className="w-1.5 h-1.5 rounded-full bg-blue-600 dark:bg-primary shrink-0" />
-                                  Sys Design
-                                </span>
-                                <span className="font-bold text-blue-600 dark:text-primary ml-1">
-                                  33%
-                                </span>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="md:col-span-7 p-2.5 rounded-lg bg-slate-50 dark:bg-surface-container-high/30 border border-slate-200 dark:border-outline-variant/30 flex flex-col justify-between">
-                          <div className="flex items-center justify-between text-[10px] font-mono mb-1">
-                            <span className="text-slate-600 dark:text-slate-300 font-semibold flex items-center gap-1">
-                              <span className="material-symbols-outlined text-[12px] text-lime-600 dark:text-secondary-fixed">
-                                bar_chart
-                              </span>
-                              Weekly Study Velocity
-                            </span>
-                            <span className="text-lime-700 dark:text-secondary-fixed font-bold">
-                              +3.8 hrs/day
-                            </span>
-                          </div>
-                          <div className="flex items-end justify-between gap-1.5 h-16 pt-2 pb-1 px-1 border-b border-slate-200 dark:border-outline-variant/20">
-                            {[
-                              { day: "M", h: "45%" },
-                              { day: "T", h: "65%" },
-                              { day: "W", h: "75%" },
-                              { day: "T", h: "55%" },
-                              { day: "F", h: "88%", active: true },
-                              { day: "S", h: "95%", active: true },
-                              { day: "S", h: "82%" },
-                            ].map((bar, idx) => (
-                              <div key={idx} className="flex flex-col items-center gap-1 flex-1 h-full justify-end">
-                                <div
-                                  className={`w-full rounded-t ${
-                                    bar.active
-                                      ? "bg-lime-400 dark:bg-secondary-fixed shadow-sm"
-                                      : "bg-blue-600 dark:bg-primary"
-                                  }`}
-                                  style={{ height: bar.h }}
-                                />
-                                <span className="text-[8px] font-mono text-slate-400">{bar.day}</span>
-                              </div>
-                            ))}
-                          </div>
-                          <div className="flex items-center justify-between text-[9px] font-mono text-slate-500 dark:text-slate-400 pt-1">
-                            <span>Milestone Pace: Optimal</span>
-                            <span className="text-lime-700 dark:text-secondary-fixed font-semibold">
-                              26.6 hrs logged
-                            </span>
-                          </div>
+                        <div className="text-[10px] font-mono text-slate-500 dark:text-slate-400">
+                          Study progress, achievements & career roadmap synced
                         </div>
                       </div>
+                      <span className="px-2 py-0.5 rounded-full bg-sky-500/15 border border-sky-400/35 text-sky-700 dark:text-sky-300 font-mono text-[10px] font-bold">
+                        Level 4 · Scholar
+                      </span>
+                    </div>
 
-                      {/* Stat chips */}
-                      <div className="p-2 rounded-lg bg-slate-50 dark:bg-surface-container-high/30 border border-slate-200 dark:border-outline-variant/30 text-[10px] font-mono grid grid-cols-3 gap-2 text-center">
-                        <div className="p-1.5 rounded bg-white dark:bg-surface-container-lowest border border-slate-200 dark:border-outline-variant/20">
-                          <div className="text-slate-500 dark:text-slate-400 text-[9px]">Study Streak</div>
-                          <div className="font-bold text-lime-700 dark:text-secondary-fixed text-xs flex items-center justify-center gap-1">
-                            <span className="material-symbols-outlined text-[13px] text-amber-500">
-                              local_fire_department
-                            </span>
-                            19 Days
-                          </div>
-                        </div>
-                        <div className="p-1.5 rounded bg-white dark:bg-surface-container-lowest border border-slate-200 dark:border-outline-variant/20">
-                          <div className="text-slate-500 dark:text-slate-400 text-[9px]">Concepts Retained</div>
-                          <div className="font-bold text-blue-600 dark:text-primary text-xs flex items-center justify-center gap-1">
-                            <span className="material-symbols-outlined text-[13px]">check_circle</span>
-                            142/160
-                          </div>
-                        </div>
-                        <div className="p-1.5 rounded bg-white dark:bg-surface-container-lowest border border-slate-200 dark:border-outline-variant/20">
-                          <div className="text-slate-500 dark:text-slate-400 text-[9px]">Avg Recall Speed</div>
-                          <div className="font-bold text-slate-900 dark:text-white text-xs flex items-center justify-center gap-1">
-                            <span className="material-symbols-outlined text-[13px] text-lime-500">bolt</span>
-                            1.2s
-                          </div>
-                        </div>
+                    {/* Mini App KPI Grid */}
+                    <div className="grid grid-cols-3 gap-2 py-2.5 text-center font-mono">
+                      <div className="p-2 rounded-xl bg-white dark:bg-[#0c1428] border border-slate-200 dark:border-outline-variant/25">
+                        <div className="text-[9px] text-slate-500 dark:text-slate-400">Syllabus</div>
+                        <div className="text-sm font-bold text-emerald-600 dark:text-emerald-400">78%</div>
+                      </div>
+                      <div className="p-2 rounded-xl bg-white dark:bg-[#0c1428] border border-slate-200 dark:border-outline-variant/25">
+                        <div className="text-[9px] text-slate-500 dark:text-slate-400">Avg IQ Score</div>
+                        <div className="text-sm font-bold text-lime-700 dark:text-secondary-fixed">88/100</div>
+                      </div>
+                      <div className="p-2 rounded-xl bg-white dark:bg-[#0c1428] border border-slate-200 dark:border-outline-variant/25">
+                        <div className="text-[9px] text-slate-500 dark:text-slate-400">Badges</div>
+                        <div className="text-sm font-bold text-amber-600 dark:text-amber-400">4 Earned</div>
                       </div>
                     </div>
 
-                    <div className="pt-3 border-t border-slate-200 dark:border-outline-variant/20 flex justify-end">
+                    {/* Subject Mastery Bars */}
+                    <div className="space-y-2 pb-2 font-mono text-[10.5px]">
+                      {[
+                        { code: "CS201", title: "Data Structures & Algorithms", pct: 84, color: "from-sky-400 to-blue-500" },
+                        { code: "CS302", title: "Operating Systems", pct: 68, color: "from-purple-400 to-fuchsia-500" },
+                        { code: "CS304", title: "Database Management Systems", pct: 91, color: "from-emerald-400 to-lime-400" },
+                      ].map((subj) => (
+                        <div
+                          key={subj.code}
+                          className="p-2 rounded-xl bg-white dark:bg-[#0c1428] border border-slate-200 dark:border-outline-variant/25 space-y-1"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="truncate font-semibold text-slate-800 dark:text-slate-200">
+                              <span className="text-sky-600 dark:text-sky-400 mr-1.5">{subj.code}</span>
+                              {subj.title}
+                            </span>
+                            <span className="font-bold text-slate-700 dark:text-white shrink-0">
+                              {subj.pct}%
+                            </span>
+                          </div>
+                          <div className="w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                            <div
+                              className={`h-full rounded-full bg-gradient-to-r ${subj.color}`}
+                              style={{ width: `${subj.pct}%` }}
+                            />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="pt-2.5 border-t border-slate-200 dark:border-outline-variant/25 flex items-center justify-between text-[10px] font-mono">
+                      <span className="text-slate-500 dark:text-slate-400">
+                        YouTube lectures + AI topic breakdown
+                      </span>
                       <button
-                        className="lime-glow-btn px-2.5 py-1 rounded text-[10px] font-bold flex items-center gap-1 cursor-pointer"
+                        className="lime-glow-btn px-3 py-1.5 rounded-lg text-[10px] font-bold flex items-center gap-1 cursor-pointer"
                         onClick={() => onNavigate("Overview")}
                       >
-                        Open Dashboard
-                        <span className="material-symbols-outlined text-[12px]">arrow_forward</span>
+                        Open Workspace
+                        <span className="material-symbols-outlined text-[13px]">arrow_forward</span>
                       </button>
                     </div>
                   </div>
                 </div>
 
-                {/* Bottom Dots Indicator */}
-                <div className="px-3 sm:px-4 py-2 border-t border-slate-200 dark:border-outline-variant/30 bg-slate-100/60 dark:bg-surface-container-high/40 flex items-center justify-between text-[10px] font-mono text-slate-500 dark:text-slate-400 gap-2">
-                  <div className="flex items-center gap-1.5">
-                    {[0, 1, 2].map((idx) => (
-                      <button
-                        key={idx}
-                        aria-label={`Slide ${idx + 1}`}
-                        className={`h-1.5 rounded-full transition-all duration-300 border-none cursor-pointer ${
-                          currentDeckIndex === idx
-                            ? "w-6 bg-blue-600 dark:bg-primary"
-                            : "w-2 bg-slate-300 dark:bg-surface-variant"
-                        }`}
-                        onClick={() => setCurrentDeckIndex(idx)}
-                      />
-                    ))}
+                {/* Mirror of the Real Floating Capsule Bottom Navigation Dock */}
+                <div className="px-3 pb-3 pt-1 flex flex-col items-center gap-1.5">
+                  <div className="w-full max-w-md rounded-full border border-slate-200 dark:border-outline-variant/30 bg-white/90 dark:bg-[#081020]/95 px-2 py-1.5 shadow-lg grid grid-cols-4 gap-1 text-[10px] font-semibold">
+                    <button
+                      type="button"
+                      onClick={() => setCurrentDeckIndex(2)}
+                      className={`py-1.5 px-2 rounded-full flex items-center justify-center gap-1 transition-all border cursor-pointer ${
+                        currentDeckIndex === 2
+                          ? "bg-sky-500/15 border-sky-400/50 text-sky-700 dark:text-sky-300 shadow-sm"
+                          : "bg-transparent border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                      }`}
+                    >
+                      <span className="material-symbols-outlined text-[14px]">dashboard</span>
+                      <span className="truncate">Overview</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setCurrentDeckIndex(2)}
+                      className="py-1.5 px-2 rounded-full flex items-center justify-center gap-1 transition-all border border-transparent bg-transparent text-slate-500 dark:text-slate-400 hover:text-emerald-500 cursor-pointer"
+                    >
+                      <span className="material-symbols-outlined text-[14px]">menu_book</span>
+                      <span className="truncate">Syllabus</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setCurrentDeckIndex(1)}
+                      className={`py-1.5 px-2 rounded-full flex items-center justify-center gap-1 transition-all border cursor-pointer ${
+                        currentDeckIndex === 1
+                          ? "bg-purple-500/18 border-purple-400/55 text-purple-700 dark:text-purple-300 shadow-sm"
+                          : "bg-transparent border-transparent text-slate-500 dark:text-slate-400 hover:text-purple-400"
+                      }`}
+                    >
+                      <span className="material-symbols-outlined text-[14px]">psychology</span>
+                      <span className="truncate">AI Tutor</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setCurrentDeckIndex(0)}
+                      className={`py-1.5 px-2 rounded-full flex items-center justify-center gap-1 transition-all border cursor-pointer ${
+                        currentDeckIndex === 0
+                          ? "bg-lime-500/20 border-lime-500/60 text-lime-800 dark:text-secondary-fixed shadow-[0_0_16px_rgba(212,255,36,0.28)]"
+                          : "bg-lime-500/10 border-lime-500/30 text-lime-700 dark:text-secondary-fixed/90 hover:bg-lime-500/20"
+                      }`}
+                    >
+                      <span className="material-symbols-outlined text-[14px]">mic</span>
+                      <span className="truncate">InterviewIQ</span>
+                    </button>
                   </div>
-                  <span className="truncate">Tap tabs to switch modules</span>
                 </div>
               </div>
             </div>
@@ -848,8 +729,11 @@ export function LandingPage({ dark, onToggleTheme, onNavigate }: LandingPageProp
         </section>
 
         {/* PROBLEM VS SOLUTION COMPARISON */}
-        <section className="py-12 sm:py-16 md:py-20 px-4 sm:px-6 md:px-12 max-w-7xl mx-auto border-t border-slate-200 dark:border-outline-variant/20">
-          <div className="text-center max-w-3xl mx-auto mb-16">
+        <section
+          id="why-learnos"
+          className="landing-screen-section border-t border-slate-200 dark:border-outline-variant/20 py-12 sm:py-16 md:py-20 px-4 sm:px-6 md:px-12 max-w-[1360px] mx-auto w-full"
+        >
+          <div data-reveal="up" className="text-center max-w-3xl mx-auto mb-12 md:mb-14">
             <span className="font-mono text-xs text-lime-700 dark:text-secondary-fixed tracking-widest uppercase font-semibold">
               WHY STUDYING IS HARD
             </span>
@@ -864,7 +748,10 @@ export function LandingPage({ dark, onToggleTheme, onNavigate }: LandingPageProp
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-stretch">
             {/* Traditional (Before) */}
-            <div className="rounded-2xl glass-panel p-8 border border-rose-300 dark:border-error/30 relative flex flex-col justify-between bg-white dark:bg-surface-container-lowest/80 shadow-lg">
+            <div
+              data-reveal="sweep-left"
+              className="rounded-2xl glass-panel p-8 border border-rose-300 dark:border-error/30 relative flex flex-col justify-between bg-white dark:bg-surface-container-lowest/80 shadow-lg"
+            >
               <div>
                 <div className="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-outline-variant/20 mb-6">
                   <span className="font-mono text-xs text-rose-600 dark:text-error font-bold flex items-center gap-2">
@@ -921,7 +808,11 @@ export function LandingPage({ dark, onToggleTheme, onNavigate }: LandingPageProp
             </div>
 
             {/* The Connected Standard (After) */}
-            <div className="rounded-2xl glass-panel p-8 border border-lime-500/50 dark:border-secondary-fixed/40 relative flex flex-col justify-between cobalt-glow bg-white dark:bg-surface-container-lowest/80 shadow-2xl">
+            <div
+              data-reveal="sweep-right"
+              style={{ "--reveal-delay": "120ms" } as CSSProperties}
+              className="sweep-sheen rounded-2xl glass-panel p-8 border border-lime-500/50 dark:border-secondary-fixed/40 relative flex flex-col justify-between cobalt-glow bg-white dark:bg-surface-container-lowest/80 shadow-2xl"
+            >
               <div className="absolute -top-3 right-6 px-3 py-0.5 rounded-full bg-lime-500 dark:bg-secondary-fixed text-slate-950 font-mono text-[11px] font-bold shadow-sm">
                 THE CONNECTED STANDARD
               </div>
@@ -987,10 +878,10 @@ export function LandingPage({ dark, onToggleTheme, onNavigate }: LandingPageProp
 
         {/* 6 CORE MODULAR ENGINES */}
         <section
-          className="py-12 sm:py-16 md:py-20 px-4 sm:px-6 md:px-12 max-w-7xl mx-auto border-t border-slate-200 dark:border-outline-variant/20"
+          className="landing-screen-section border-t border-slate-200 dark:border-outline-variant/20 py-12 sm:py-16 md:py-20 px-4 sm:px-6 md:px-12 max-w-[1360px] mx-auto w-full"
           id="features"
         >
-          <div className="text-center max-w-3xl mx-auto mb-16">
+          <div data-reveal="up" className="text-center max-w-3xl mx-auto mb-12 md:mb-14">
             <span className="font-mono text-xs text-blue-600 dark:text-primary tracking-widest uppercase font-semibold">
               System Architecture
             </span>
@@ -1006,6 +897,8 @@ export function LandingPage({ dark, onToggleTheme, onNavigate }: LandingPageProp
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {/* Engine 01: Cognitive Overview */}
             <div
+              data-reveal="up"
+              style={{ "--reveal-delay": "0ms" } as CSSProperties}
               className="rounded-2xl glass-panel p-6 glass-panel-hover flex flex-col justify-between cursor-pointer"
               onClick={() => onNavigate("Overview")}
             >
@@ -1034,6 +927,8 @@ export function LandingPage({ dark, onToggleTheme, onNavigate }: LandingPageProp
 
             {/* Engine 02: My Syllabus Compiler */}
             <div
+              data-reveal="up"
+              style={{ "--reveal-delay": "70ms" } as CSSProperties}
               className="rounded-2xl glass-panel p-6 glass-panel-hover flex flex-col justify-between cursor-pointer"
               onClick={() => onNavigate("My Syllabus")}
             >
@@ -1062,6 +957,8 @@ export function LandingPage({ dark, onToggleTheme, onNavigate }: LandingPageProp
 
             {/* Engine 03: AI Tutor Co-Pilot */}
             <div
+              data-reveal="up"
+              style={{ "--reveal-delay": "140ms" } as CSSProperties}
               className="rounded-2xl glass-panel p-6 glass-panel-hover flex flex-col justify-between cursor-pointer"
               onClick={() => onNavigate("AI Tutor")}
             >
@@ -1090,7 +987,9 @@ export function LandingPage({ dark, onToggleTheme, onNavigate }: LandingPageProp
 
             {/* Engine 04: InterviewIQ Voice Sparring (Flagship) */}
             <div
-              className="rounded-2xl glass-panel p-6 border-lime-500/50 dark:border-secondary-fixed/50 relative overflow-hidden flex flex-col justify-between cobalt-glow cursor-pointer"
+              data-reveal="up"
+              style={{ "--reveal-delay": "210ms" } as CSSProperties}
+              className="sweep-sheen rounded-2xl glass-panel p-6 border-lime-500/50 dark:border-secondary-fixed/50 relative overflow-hidden flex flex-col justify-between cobalt-glow cursor-pointer"
               onClick={() => onNavigate("InterviewIQ")}
             >
               <div className="absolute top-0 right-0 bg-lime-500 dark:bg-secondary-fixed text-slate-950 font-mono text-[11px] px-3 py-1 rounded-bl-lg font-bold shadow-sm">
@@ -1125,6 +1024,8 @@ export function LandingPage({ dark, onToggleTheme, onNavigate }: LandingPageProp
 
             {/* Engine 05: Career Roadmap Engine */}
             <div
+              data-reveal="up"
+              style={{ "--reveal-delay": "280ms" } as CSSProperties}
               className="rounded-2xl glass-panel p-6 glass-panel-hover flex flex-col justify-between cursor-pointer"
               onClick={() => onNavigate("Career Roadmap")}
             >
@@ -1153,6 +1054,8 @@ export function LandingPage({ dark, onToggleTheme, onNavigate }: LandingPageProp
 
             {/* Engine 06: Verifiable Proofs / Achievements */}
             <div
+              data-reveal="up"
+              style={{ "--reveal-delay": "350ms" } as CSSProperties}
               className="rounded-2xl glass-panel p-6 glass-panel-hover flex flex-col justify-between cursor-pointer"
               onClick={() => onNavigate("Achievements")}
             >
@@ -1183,22 +1086,24 @@ export function LandingPage({ dark, onToggleTheme, onNavigate }: LandingPageProp
 
         {/* FLAGSHIP INTERVIEWIQ STUDIO (LIVE 2-QUESTION GUEST DEMO) */}
         <section
-          className="py-8 md:py-10 px-4 sm:px-6 md:px-12 max-w-7xl mx-auto border-t border-slate-200 dark:border-outline-variant/20"
+          className="landing-screen-section border-t border-slate-200 dark:border-outline-variant/20 py-10 md:py-12 px-4 sm:px-6 md:px-12 max-w-[1360px] mx-auto w-full"
           id="interviewiq"
         >
-          <LandingInterviewDemo
-            isLoggedIn={Boolean(user)}
-            onOpenAuthModal={(mode = "signup") => openAuthModal(mode)}
-            onNavigateToFullStudio={() => onNavigate("InterviewIQ")}
-          />
+          <div data-reveal="zoom" className="w-full">
+            <LandingInterviewDemo
+              isLoggedIn={Boolean(user)}
+              onOpenAuthModal={(mode = "signup") => openAuthModal(mode)}
+              onNavigateToFullStudio={() => onNavigate("InterviewIQ")}
+            />
+          </div>
         </section>
 
         {/* 3-STEP WORKFLOW */}
         <section
-          className="py-12 sm:py-16 md:py-20 px-4 sm:px-6 md:px-12 max-w-7xl mx-auto border-t border-slate-200 dark:border-outline-variant/20"
+          className="landing-screen-section border-t border-slate-200 dark:border-outline-variant/20 py-12 sm:py-16 md:py-20 px-4 sm:px-6 md:px-12 max-w-[1360px] mx-auto w-full"
           id="how-it-works"
         >
-          <div className="text-center max-w-3xl mx-auto mb-16">
+          <div data-reveal="up" className="text-center max-w-3xl mx-auto mb-12 md:mb-14">
             <span className="font-mono text-xs text-lime-700 dark:text-secondary-fixed tracking-widest uppercase font-semibold">
               HOW IT WORKS
             </span>
@@ -1212,7 +1117,11 @@ export function LandingPage({ dark, onToggleTheme, onNavigate }: LandingPageProp
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {/* Step 01 */}
-            <div className="rounded-2xl glass-panel p-6 border border-slate-200 dark:border-outline-variant/30 flex flex-col justify-between glass-panel-hover">
+            <div
+              data-reveal="sweep-left"
+              style={{ "--reveal-delay": "0ms" } as CSSProperties}
+              className="rounded-2xl glass-panel p-6 border border-slate-200 dark:border-outline-variant/30 flex flex-col justify-between glass-panel-hover"
+            >
               <div>
                 <div className="flex items-center justify-between mb-6">
                   <span className="text-4xl md:text-5xl font-bold font-['Space_Grotesk'] text-lime-600 dark:text-secondary-fixed leading-none">
@@ -1236,7 +1145,11 @@ export function LandingPage({ dark, onToggleTheme, onNavigate }: LandingPageProp
             </div>
 
             {/* Step 02 */}
-            <div className="rounded-2xl glass-panel p-6 border border-blue-300 dark:border-primary/40 flex flex-col justify-between glass-panel-hover">
+            <div
+              data-reveal="up"
+              style={{ "--reveal-delay": "110ms" } as CSSProperties}
+              className="rounded-2xl glass-panel p-6 border border-blue-300 dark:border-primary/40 flex flex-col justify-between glass-panel-hover"
+            >
               <div>
                 <div className="flex items-center justify-between mb-6">
                   <span className="text-4xl md:text-5xl font-bold font-['Space_Grotesk'] text-blue-600 dark:text-primary leading-none">
@@ -1260,7 +1173,11 @@ export function LandingPage({ dark, onToggleTheme, onNavigate }: LandingPageProp
             </div>
 
             {/* Step 03 */}
-            <div className="rounded-2xl glass-panel p-6 border border-lime-500/50 dark:border-secondary-fixed/40 flex flex-col justify-between cobalt-glow glass-panel-hover">
+            <div
+              data-reveal="sweep-right"
+              style={{ "--reveal-delay": "220ms" } as CSSProperties}
+              className="sweep-sheen rounded-2xl glass-panel p-6 border border-lime-500/50 dark:border-secondary-fixed/40 flex flex-col justify-between cobalt-glow glass-panel-hover"
+            >
               <div>
                 <div className="flex items-center justify-between mb-6">
                   <span className="text-4xl md:text-5xl font-bold font-['Space_Grotesk'] text-lime-600 dark:text-secondary-fixed leading-none">
@@ -1287,10 +1204,10 @@ export function LandingPage({ dark, onToggleTheme, onNavigate }: LandingPageProp
 
         {/* TARGET PROFILES */}
         <section
-          className="py-12 sm:py-16 md:py-20 px-4 sm:px-6 md:px-12 max-w-7xl mx-auto border-t border-slate-200 dark:border-outline-variant/20"
+          className="landing-screen-section border-t border-slate-200 dark:border-outline-variant/20 py-12 sm:py-16 md:py-20 px-4 sm:px-6 md:px-12 max-w-[1360px] mx-auto w-full"
           id="for-students"
         >
-          <div className="text-center max-w-3xl mx-auto mb-16">
+          <div data-reveal="up" className="text-center max-w-3xl mx-auto mb-12 md:mb-14">
             <span className="font-mono text-xs text-blue-600 dark:text-primary tracking-widest uppercase font-semibold">
               Ecosystem Tailoring
             </span>
@@ -1305,7 +1222,11 @@ export function LandingPage({ dark, onToggleTheme, onNavigate }: LandingPageProp
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {/* Profile 1 */}
-            <div className="rounded-2xl glass-panel p-8 flex flex-col justify-between glass-panel-hover">
+            <div
+              data-reveal="sweep-left"
+              style={{ "--reveal-delay": "0ms" } as CSSProperties}
+              className="rounded-2xl glass-panel p-8 flex flex-col justify-between glass-panel-hover"
+            >
               <div>
                 <div className="w-12 h-12 rounded-lg bg-blue-50 dark:bg-surface-container-high border border-blue-200 dark:border-outline-variant/30 flex items-center justify-center text-blue-600 dark:text-primary mb-6">
                   <span className="material-symbols-outlined text-[26px]">school</span>
@@ -1341,7 +1262,11 @@ export function LandingPage({ dark, onToggleTheme, onNavigate }: LandingPageProp
             </div>
 
             {/* Profile 2 */}
-            <div className="rounded-2xl glass-panel p-8 flex flex-col justify-between border-lime-500/50 dark:border-secondary-fixed/40 cobalt-glow glass-panel-hover">
+            <div
+              data-reveal="up"
+              style={{ "--reveal-delay": "110ms" } as CSSProperties}
+              className="sweep-sheen rounded-2xl glass-panel p-8 flex flex-col justify-between border-lime-500/50 dark:border-secondary-fixed/40 cobalt-glow glass-panel-hover"
+            >
               <div>
                 <div className="w-12 h-12 rounded-lg bg-lime-500/20 border border-lime-500/40 flex items-center justify-center text-lime-700 dark:text-secondary-fixed mb-6">
                   <span className="material-symbols-outlined text-[26px]">terminal</span>
@@ -1377,7 +1302,11 @@ export function LandingPage({ dark, onToggleTheme, onNavigate }: LandingPageProp
             </div>
 
             {/* Profile 3 */}
-            <div className="rounded-2xl glass-panel p-8 flex flex-col justify-between glass-panel-hover">
+            <div
+              data-reveal="sweep-right"
+              style={{ "--reveal-delay": "220ms" } as CSSProperties}
+              className="rounded-2xl glass-panel p-8 flex flex-col justify-between glass-panel-hover"
+            >
               <div>
                 <div className="w-12 h-12 rounded-lg bg-blue-50 dark:bg-surface-container-high border border-blue-200 dark:border-outline-variant/30 flex items-center justify-center text-blue-600 dark:text-primary mb-6">
                   <span className="material-symbols-outlined text-[26px]">explore</span>
@@ -1416,10 +1345,10 @@ export function LandingPage({ dark, onToggleTheme, onNavigate }: LandingPageProp
 
         {/* FAQS SECTION */}
         <section
-          className="py-12 sm:py-16 md:py-20 px-4 sm:px-6 md:px-12 max-w-4xl mx-auto border-t border-slate-200 dark:border-outline-variant/20"
+          className="landing-screen-section border-t border-slate-200 dark:border-outline-variant/20 py-12 sm:py-16 md:py-20 px-4 sm:px-6 md:px-12 max-w-5xl mx-auto w-full"
           id="faq"
         >
-          <div className="text-center mb-16">
+          <div data-reveal="up" className="text-center mb-12">
             <span className="font-mono text-xs text-lime-700 dark:text-secondary-fixed tracking-widest uppercase font-semibold">
               Answers & Clarifications
             </span>
@@ -1431,134 +1360,52 @@ export function LandingPage({ dark, onToggleTheme, onNavigate }: LandingPageProp
             </p>
           </div>
 
-          <div className="space-y-4">
-            {/* FAQ 1 */}
-            <div className="rounded-2xl glass-panel border border-slate-200 dark:border-outline-variant/30 overflow-hidden shadow-sm">
-              <button
-                className="w-full p-6 text-left flex justify-between items-center text-lg font-bold font-['Space_Grotesk'] text-slate-950 dark:text-white hover:text-blue-600 dark:hover:text-primary transition-colors bg-transparent border-none cursor-pointer"
-                onClick={() => toggleFaq(1)}
-              >
-                <span>How does LearnOS differ from ChatGPT or standard flashcard apps?</span>
-                <span
-                  className="material-symbols-outlined text-slate-400 dark:text-outline transition-transform duration-200"
-                  style={{ transform: openFaq === 1 ? "rotate(180deg)" : "rotate(0deg)" }}
+          <div data-reveal="up" style={{ "--reveal-delay": "80ms" } as CSSProperties} className="space-y-3.5">
+            {FAQ_ITEMS.map((item, idx) => {
+              const isOpen = openFaq === idx;
+              return (
+                <div
+                  key={item.q}
+                  className={`rounded-2xl glass-panel border overflow-hidden shadow-sm transition-colors ${
+                    isOpen
+                      ? "border-sky-400/50 dark:border-secondary-fixed/40"
+                      : "border-slate-200 dark:border-outline-variant/30"
+                  }`}
                 >
-                  expand_more
-                </span>
-              </button>
-              {openFaq === 1 && (
-                <div className="px-6 pb-6 text-sm text-slate-600 dark:text-slate-300 border-t border-slate-100 dark:border-outline-variant/10 pt-4 leading-relaxed">
-                  General AI chatbots provide direct answers without reinforcing long-term memory, leading to false
-                  confidence. LearnOS is a full cognitive operating system: it turns your raw course materials into
-                  structured spaced-retrieval schedules, challenges your mental model through Socratic sparring, and
-                  simulates real vocal interviews.
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    className="w-full p-5 sm:p-6 text-left flex justify-between items-center gap-4 text-base sm:text-lg font-bold font-['Space_Grotesk'] text-slate-950 dark:text-white hover:text-blue-600 dark:hover:text-primary transition-colors bg-transparent border-none cursor-pointer"
+                    onClick={() => toggleFaq(idx)}
+                  >
+                    <span>{item.q}</span>
+                    <span
+                      className="material-symbols-outlined text-slate-400 dark:text-outline transition-transform duration-200 shrink-0"
+                      style={{ transform: isOpen ? "rotate(180deg)" : "rotate(0deg)" }}
+                    >
+                      expand_more
+                    </span>
+                  </button>
+                  {isOpen && (
+                    <div className="px-5 sm:px-6 pb-5 sm:pb-6 text-sm text-slate-600 dark:text-slate-300 border-t border-slate-100 dark:border-outline-variant/10 pt-4 leading-relaxed">
+                      {item.a}
+                    </div>
+                  )}
                 </div>
-              )}
-            </div>
-
-            {/* FAQ 2 Interactive Code */}
-            <div className="rounded-2xl glass-panel border border-slate-200 dark:border-outline-variant/30 overflow-hidden shadow-sm p-6 border-lime-500/30">
-              <div className="flex items-center justify-between pb-2">
-                <div className="flex items-center gap-2">
-                  <span className="material-symbols-outlined text-lime-600 dark:text-secondary-fixed text-[18px]">
-                    neurology
-                  </span>
-                  <span className="font-mono text-slate-900 dark:text-white font-semibold text-xs">
-                    AI Socratic Synthesis Engine
-                  </span>
-                </div>
-                <button
-                  className="font-mono text-lime-700 dark:text-secondary-fixed hover:underline text-[11px] flex items-center gap-1 bg-transparent border-none cursor-pointer"
-                  onClick={copySnippet}
-                >
-                  <span className="material-symbols-outlined text-[13px]">
-                    {copiedCode ? "check" : "content_copy"}
-                  </span>
-                  <span>{copiedCode ? "Copied!" : "Copy Snippet"}</span>
-                </button>
-              </div>
-              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1 mb-2">
-                "Notice how semantic retrieval reranks dense vectors before prompt synthesis. Here is the active hybrid
-                search pipeline in Python:"
-              </p>
-              <div className="p-3 rounded bg-slate-900 dark:bg-surface-container-lowest text-slate-100 border border-slate-800 dark:border-outline-variant/30 font-mono text-[12px] leading-relaxed shadow-inner">
-                <div className="flex justify-between items-center text-slate-400 mb-1 text-[10px]">
-                  <span>rag_retrieval_pipeline.py</span>
-                  <span className="text-lime-400 font-semibold flex items-center gap-1">
-                    <span className="w-1.5 h-1.5 rounded-full bg-lime-400 animate-pulse" />
-                    Pipeline Active
-                  </span>
-                </div>
-                <p className="m-0">
-                  <span className="text-blue-400 font-semibold">async def</span>{" "}
-                  <span className="text-sky-300">hybrid_retrieve</span>(query:{" "}
-                  <span className="text-indigo-300">str</span>, top_k:{" "}
-                  <span className="text-indigo-300">int</span> = 5):
-                </p>
-                <p className="pl-4 text-slate-300 m-0">
-                  dense_vec = <span className="text-purple-300">await</span> embed_model.aencode(query)
-                </p>
-                <p className="pl-4 text-slate-300 m-0">
-                  docs = <span className="text-purple-300">await</span> vector_store.similarity_search(dense_vec, k=top_k)
-                </p>
-                <p className="pl-4 text-lime-300 m-0">
-                  <span className="text-blue-400 font-semibold">return</span> reranker.rank(query=query, documents=docs)
-                  <span className="terminal-cursor text-lime-400 ml-1">_</span>
-                </p>
-              </div>
-            </div>
-
-            {/* FAQ 3 */}
-            <div className="rounded-2xl glass-panel border border-slate-200 dark:border-outline-variant/30 overflow-hidden shadow-sm">
-              <button
-                className="w-full p-6 text-left flex justify-between items-center text-lg font-bold font-['Space_Grotesk'] text-slate-950 dark:text-white hover:text-blue-600 dark:hover:text-primary transition-colors bg-transparent border-none cursor-pointer"
-                onClick={() => toggleFaq(3)}
-              >
-                <span>Can I upload unstructured course syllabi and lecture slides?</span>
-                <span
-                  className="material-symbols-outlined text-slate-400 dark:text-outline transition-transform duration-200"
-                  style={{ transform: openFaq === 3 ? "rotate(180deg)" : "rotate(0deg)" }}
-                >
-                  expand_more
-                </span>
-              </button>
-              {openFaq === 3 && (
-                <div className="px-6 pb-6 text-sm text-slate-600 dark:text-slate-300 border-t border-slate-100 dark:border-outline-variant/10 pt-4 leading-relaxed">
-                  Yes. The Syllabus Compiler accepts messy PDFs, Word documents, slide decks, and Canvas exports. It
-                  automatically maps out lecture sequences, assignment due dates, and essential concepts, synthesizing
-                  them into actionable daily milestones.
-                </div>
-              )}
-            </div>
-
-            {/* FAQ 4 */}
-            <div className="rounded-2xl glass-panel border border-slate-200 dark:border-outline-variant/30 overflow-hidden shadow-sm">
-              <button
-                className="w-full p-6 text-left flex justify-between items-center text-lg font-bold font-['Space_Grotesk'] text-slate-950 dark:text-white hover:text-blue-600 dark:hover:text-primary transition-colors bg-transparent border-none cursor-pointer"
-                onClick={() => toggleFaq(4)}
-              >
-                <span>Is there a free tier for university students?</span>
-                <span
-                  className="material-symbols-outlined text-slate-400 dark:text-outline transition-transform duration-200"
-                  style={{ transform: openFaq === 4 ? "rotate(180deg)" : "rotate(0deg)" }}
-                >
-                  expand_more
-                </span>
-              </button>
-              {openFaq === 4 && (
-                <div className="px-6 pb-6 text-sm text-slate-600 dark:text-slate-300 border-t border-slate-100 dark:border-outline-variant/10 pt-4 leading-relaxed">
-                  Yes. Students can use LearnOS for free with up to 3 active semester syllabi, full Socratic text mentor
-                  access, and 5 weekly InterviewIQ voice sparring sessions. Academic verification via .edu email is
-                  supported.
-                </div>
-              )}
-            </div>
+              );
+            })}
           </div>
         </section>
 
         {/* BOTTOM CALL TO ACTION BANNER */}
-        <section className="py-12 sm:py-20 md:py-24 px-4 sm:px-6 md:px-12 max-w-7xl mx-auto" id="deploy">
-          <div className="relative rounded-3xl glass-panel p-6 sm:p-10 md:p-16 border border-lime-500/50 dark:border-secondary-fixed/40 cobalt-glow text-center overflow-hidden bg-white/95 dark:bg-surface-container-lowest/80">
+        <section
+          className="landing-screen-section border-t border-slate-200 dark:border-outline-variant/20 py-12 sm:py-20 md:py-24 px-4 sm:px-6 md:px-12 max-w-[1360px] mx-auto w-full"
+          id="deploy"
+        >
+          <div
+            data-reveal="zoom"
+            className="sweep-sheen relative rounded-3xl glass-panel p-6 sm:p-10 md:p-16 border border-lime-500/50 dark:border-secondary-fixed/40 cobalt-glow text-center overflow-hidden bg-white/95 dark:bg-surface-container-lowest/80"
+          >
             <div className="ambient-orb-blue absolute -bottom-20 -right-20 w-72 h-72 rounded-full pointer-events-none" />
             <div className="ambient-orb-lime absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 rounded-full opacity-50 pointer-events-none" />
             <div className="relative z-10 max-w-3xl mx-auto space-y-6">
@@ -1603,7 +1450,7 @@ export function LandingPage({ dark, onToggleTheme, onNavigate }: LandingPageProp
 
       {/* FOOTER */}
       <footer className="bg-slate-100 dark:bg-surface-container-lowest border-t border-slate-200 dark:border-outline-variant/20 transition-colors duration-200">
-        <div className="w-full max-w-7xl mx-auto px-6 md:px-12 py-12 flex flex-col md:flex-row justify-between items-center gap-6">
+        <div className="w-full max-w-7xl mx-auto px-6 md:px-12 py-10 flex flex-col md:flex-row justify-center items-center gap-4">
           <div className="flex flex-col md:flex-row items-center gap-4 text-center md:text-left">
             <div className="flex items-center gap-2.5">
               <div className="relative h-9 flex items-center justify-center p-0.5">
@@ -1621,13 +1468,6 @@ export function LandingPage({ dark, onToggleTheme, onNavigate }: LandingPageProp
             <p className="text-xs text-slate-500 dark:text-slate-400 m-0">
               © 2026 LearnOS Cognitive Systems Inc. All rights reserved.
             </p>
-          </div>
-          <div className="flex items-center gap-2 font-mono text-xs text-slate-600 dark:text-slate-300 bg-white dark:bg-surface-container-high/60 px-3 py-1.5 rounded-full border border-slate-200 dark:border-outline-variant/30 shadow-sm">
-            <span className="relative flex h-2 w-2">
-              <span className="radar-ring absolute inline-flex h-full w-full rounded-full bg-lime-400 opacity-75" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-lime-500 dark:bg-secondary-fixed" />
-            </span>
-            <span>All Systems Operational (99.98%)</span>
           </div>
         </div>
       </footer>

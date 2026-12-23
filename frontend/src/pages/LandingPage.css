@@ -8,7 +8,7 @@
   min-height: 100dvh;
   width: 100%;
   position: relative;
-  overflow-x: hidden;
+  overflow-x: clip;
   transition: background-color 0.25s ease, color 0.25s ease;
 }
 
@@ -263,34 +263,32 @@
   animation: cursor-blink 0.9s infinite;
 }
 
-/* 3D Stack Depth Carousel Styles */
+/* Full-Format Card Switcher with Minimal Reveal Animation */
 .learnos-landing .deck-viewport {
-  perspective: 1200px;
+  perspective: none;
 }
 
 .learnos-landing .deck-card {
-  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-              opacity 0.45s ease;
+  transition:
+    transform 420ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 340ms ease,
+    visibility 340ms ease;
   will-change: transform, opacity;
 }
 
 .learnos-landing .deck-card.card-active {
   transform: translate3d(0, 0, 0) scale(1);
   opacity: 1;
+  visibility: visible;
   z-index: 30;
   pointer-events: auto;
 }
 
-.learnos-landing .deck-card.card-submerged-1 {
-  transform: translate3d(0, 18px, -45px) scale(0.95);
-  opacity: 0.42;
-  z-index: 20;
-  pointer-events: none;
-}
-
+.learnos-landing .deck-card.card-submerged-1,
 .learnos-landing .deck-card.card-submerged-2 {
-  transform: translate3d(0, 32px, -90px) scale(0.90);
-  opacity: 0.14;
+  transform: translate3d(0, 10px, 0) scale(0.985);
+  opacity: 0;
+  visibility: hidden;
   z-index: 10;
   pointer-events: none;
 }
@@ -355,4 +353,402 @@
   .learnos-landing .typing-caret {
     animation: none !important;
   }
+
+  .learnos-landing [data-reveal],
+  .learnos-landing .hero-sweep-left,
+  .learnos-landing .hero-sweep-right {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* ========================================================
+   FULL-SCREEN SECTIONS + CONTINUOUS FADE & SWEEP REVEALS
+   ======================================================== */
+
+.learnos-landing .landing-screen-section {
+  position: relative;
+}
+
+.learnos-landing .landing-hero-screen {
+  min-height: calc(100dvh - 56px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+@media (min-width: 640px) {
+  .learnos-landing .landing-hero-screen {
+    min-height: calc(100dvh - 64px);
+  }
+}
+
+@media (min-width: 768px) {
+  .learnos-landing .landing-screen-section {
+    min-height: calc(100dvh - 64px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+}
+
+/* GPU-composited Fade & Sweep scroll reveal primitives (continuous on scroll) */
+.learnos-landing [data-reveal] {
+  opacity: 0;
+  will-change: opacity, transform;
+  transition:
+    opacity 360ms ease 0ms,
+    transform 420ms cubic-bezier(0.22, 1, 0.36, 1) 0ms;
+}
+
+.learnos-landing [data-reveal="up"] {
+  transform: translate3d(0, 36px, 0);
+}
+
+.learnos-landing [data-reveal="sweep-left"] {
+  transform: translate3d(-40px, 12px, 0);
+}
+
+.learnos-landing [data-reveal="sweep-right"] {
+  transform: translate3d(40px, 12px, 0);
+}
+
+.learnos-landing [data-reveal="zoom"] {
+  transform: translate3d(0, 24px, 0) scale(0.95);
+}
+
+@media (max-width: 767px) {
+  .learnos-landing [data-reveal="up"] {
+    transform: translate3d(0, 22px, 0);
+  }
+  .learnos-landing [data-reveal="sweep-left"] {
+    transform: translate3d(-18px, 10px, 0);
+  }
+  .learnos-landing [data-reveal="sweep-right"] {
+    transform: translate3d(18px, 10px, 0);
+  }
+}
+
+.learnos-landing [data-reveal][data-revealed="true"] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition:
+    opacity 760ms cubic-bezier(0.16, 1, 0.3, 1) var(--reveal-delay, 0ms),
+    transform 820ms cubic-bezier(0.16, 1, 0.3, 1) var(--reveal-delay, 0ms);
+}
+
+/* Diagonal Luminous Sweep Sheen across flagship panels on every reveal */
+.learnos-landing .sweep-sheen {
+  position: relative;
+  overflow: hidden;
+}
+
+.learnos-landing .sweep-sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 55%;
+  background: linear-gradient(
+    110deg,
+    transparent 0%,
+    rgba(56, 189, 248, 0.1) 42%,
+    rgba(212, 255, 36, 0.14) 55%,
+    transparent 100%
+  );
+  transform: translate3d(-140%, 0, 0) skewX(-16deg);
+  pointer-events: none;
+}
+
+.learnos-landing .sweep-sheen[data-revealed="true"]::after {
+  animation: card-light-sweep 1150ms cubic-bezier(0.16, 1, 0.3, 1) 140ms forwards;
+}
+
+@keyframes card-light-sweep {
+  from {
+    transform: translate3d(-140%, 0, 0) skewX(-16deg);
+  }
+  to {
+    transform: translate3d(260%, 0, 0) skewX(-16deg);
+  }
+}
+
+/* ========================================================
+   HERO SHOWCASE APP PREVIEW + MINI AI GLOBE SIZING
+   ======================================================== */
+
+.learnos-landing .landing-orb-preview {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  --wave-size: 108px;
+}
+
+.learnos-landing .landing-orb-preview .neon-sphere-orb.is-compact {
+  position: relative;
+  z-index: 2;
+  width: 108px;
+  height: 108px;
+}
+
+/* Concentric Cyan & Lime Neon Waves Around Landing AI Globes */
+.learnos-landing .landing-demo-orb-stage {
+  --wave-size: 184px;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 26px 34px;
+  margin-bottom: 10px;
+}
+
+.learnos-landing .landing-demo-orb-stage.is-compact {
+  --wave-size: 152px;
+  padding: 20px 28px;
+  margin-bottom: 8px;
+}
+
+.learnos-landing .landing-demo-orb-stage .neon-sphere-orb {
+  position: relative;
+  z-index: 2;
+}
+
+.learnos-landing .landing-orb-waves {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+@keyframes landing-ring-expand {
+  0% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0.78;
+  }
+  70% {
+    opacity: 0.24;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1.66);
+    opacity: 0;
+  }
+}
+
+.learnos-landing .landing-wave-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--wave-size);
+  height: var(--wave-size);
+  transform: translate(-50%, -50%) scale(1);
+  border: 1.5px solid rgba(0, 229, 255, 0.56);
+  border-radius: 50%;
+  box-shadow: 0 0 16px rgba(0, 229, 255, 0.24);
+  opacity: 0;
+  animation: landing-ring-expand 3.6s linear infinite;
+}
+
+.learnos-landing .landing-wave-ring.wave-1 {
+  animation-delay: 0s;
+}
+
+.learnos-landing .landing-wave-ring.wave-2 {
+  border-color: rgba(200, 255, 26, 0.45);
+  box-shadow: 0 0 14px rgba(200, 255, 26, 0.2);
+  animation-delay: -1s;
+}
+
+.learnos-landing .landing-wave-ring.wave-3 {
+  animation-delay: -2s;
+}
+
+.learnos-landing .landing-wave-ring.wave-4 {
+  border-color: rgba(200, 255, 26, 0.45);
+  box-shadow: 0 0 14px rgba(200, 255, 26, 0.2);
+  animation-delay: -3s;
+}
+
+.learnos-landing .is-speaking .landing-wave-ring {
+  animation-duration: 2.4s;
+}
+
+@media (max-width: 640px) {
+  .learnos-landing .landing-orb-preview {
+    --wave-size: 94px;
+    padding: 18px;
+  }
+
+  .learnos-landing .landing-orb-preview .neon-sphere-orb.is-compact {
+    width: 94px;
+    height: 94px;
+  }
+
+  .learnos-landing .landing-demo-orb-stage {
+    --wave-size: 146px;
+    padding: 36px;
+  }
+
+  .learnos-landing .landing-demo-orb-stage.is-compact {
+    --wave-size: 124px;
+    padding: 28px;
+  }
+}
+
+/* ========================================================
+   INTERACTIVE HEADER BUTTON GLOWS
+   ======================================================== */
+
+.learnos-landing .landing-nav-pill {
+  position: relative;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  transition:
+    color 200ms ease,
+    background-color 200ms ease,
+    border-color 200ms ease,
+    box-shadow 220ms ease,
+    transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.learnos-landing .landing-nav-pill:hover,
+.learnos-landing .landing-nav-pill:focus-visible {
+  transform: translateY(-1.5px);
+  color: #0284c7;
+  background: rgba(56, 189, 248, 0.1);
+  border-color: rgba(56, 189, 248, 0.45);
+  box-shadow:
+    0 0 16px rgba(56, 189, 248, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  outline: none;
+}
+
+.learnos-landing.dark .landing-nav-pill:hover,
+.learnos-landing.dark .landing-nav-pill:focus-visible {
+  color: #f8fafc;
+  background: rgba(56, 189, 248, 0.14);
+  border-color: rgba(56, 189, 248, 0.55);
+  box-shadow:
+    0 0 20px rgba(56, 189, 248, 0.34),
+    0 0 8px rgba(212, 255, 36, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.learnos-landing .landing-nav-pill:active {
+  transform: translateY(0) scale(0.97);
+}
+
+.learnos-landing .landing-header-btn {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 200ms ease,
+    border-color 200ms ease,
+    color 200ms ease,
+    box-shadow 220ms ease;
+}
+
+.learnos-landing .landing-header-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 60%;
+  background: linear-gradient(
+    110deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.28) 50%,
+    transparent 100%
+  );
+  transform: translate3d(-150%, 0, 0) skewX(-18deg);
+  pointer-events: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .learnos-landing .landing-header-btn:hover {
+    transform: translateY(-1.5px);
+    border-color: rgba(56, 189, 248, 0.65);
+    box-shadow:
+      0 0 18px rgba(56, 189, 248, 0.34),
+      inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  }
+
+  .learnos-landing.dark .landing-header-btn:hover {
+    border-color: rgba(56, 189, 248, 0.72);
+    box-shadow:
+      0 0 22px rgba(56, 189, 248, 0.44),
+      0 0 10px rgba(212, 255, 36, 0.16),
+      inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  }
+
+  .learnos-landing .landing-header-btn:hover::after {
+    transition: transform 520ms cubic-bezier(0.16, 1, 0.3, 1);
+    transform: translate3d(240%, 0, 0) skewX(-18deg);
+  }
+
+  .learnos-landing .landing-header-btn.is-logout:hover {
+    border-color: rgba(244, 63, 94, 0.65);
+    box-shadow: 0 0 18px rgba(244, 63, 94, 0.38);
+  }
+
+  .learnos-landing header .lime-glow-btn:hover {
+    box-shadow:
+      0 0 26px rgba(212, 255, 36, 0.72),
+      0 0 12px rgba(56, 189, 248, 0.35);
+    transform: translateY(-1.5px);
+  }
+}
+
+.learnos-landing .landing-header-btn:active {
+  transform: translateY(0) scale(0.96);
+}
+
+.learnos-landing .landing-orb-preview .sphere-voice-waves .voice-wave {
+  border-width: 1.5px;
+}
+
+.learnos-landing .landing-tutor-mini-orb {
+  position: relative;
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+  margin-top: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.learnos-landing .landing-tutor-mini-orb .neon-sphere-orb.is-compact {
+  width: 46px;
+  height: 46px;
+}
+
+.learnos-landing .landing-tutor-mini-orb .sphere-backlight-outer {
+  inset: -12px;
+  filter: blur(12px);
+}
+
+.learnos-landing .landing-tutor-mini-orb .sphere-backlight-inner {
+  inset: -5px;
+  filter: blur(7px);
+}
+
+.learnos-landing .landing-tutor-mini-orb .sphere-orbit {
+  inset: -4px;
+}
+
+.learnos-landing .landing-tutor-mini-orb .sphere-orbit-2 {
+  inset: -7px;
+}
+
+.learnos-landing .landing-tutor-mini-orb .sphere-voice-core {
+  gap: 2px;
+  height: 16px;
+}
+
+.learnos-landing .landing-tutor-mini-orb .sphere-voice-core .voice-bar {
+  width: 2px;
 }
