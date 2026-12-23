@@ -693,7 +693,7 @@ export function LandingInterviewDemo({
                 value={displayAnswer}
                 onChange={(e) => setAnswerText(e.target.value)}
                 placeholder="Click 'Speak Answer' to use your mic, or type your response right here..."
-                className="w-full rounded-lg border border-slate-200 dark:border-outline-variant/30 bg-slate-50 dark:bg-surface-container-high/50 px-2.5 py-2 text-sm sm:text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 dark:focus:border-secondary-fixed resize-none"
+                className="w-full rounded-lg border border-slate-200 dark:border-outline-variant/30 bg-slate-50 dark:bg-surface-container-high/50 px-2.5 py-2 text-base sm:text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 dark:focus:border-secondary-fixed resize-none"
               />
 
               {statusError && (
@@ -701,12 +701,12 @@ export function LandingInterviewDemo({
               )}
 
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-1.5">
+                <div className="flex items-center gap-1.5 w-full sm:w-auto">
                   <button
                     type="button"
                     disabled={sessionPhase === "evaluating"}
                     onClick={handleToggleMic}
-                    className={`px-2.5 py-1.5 rounded-lg font-mono text-[11px] font-semibold flex items-center gap-1 cursor-pointer border transition-all ${
+                    className={`flex-1 sm:flex-initial justify-center min-h-[38px] sm:min-h-0 px-3 py-1.5 rounded-lg font-mono text-[11px] font-semibold flex items-center gap-1 cursor-pointer border transition-all ${
                       isListening
                         ? "bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/50 animate-pulse"
                         : "bg-slate-100 dark:bg-surface-container-high text-slate-700 dark:text-slate-200 border-slate-200 dark:border-outline-variant/40 hover:border-blue-400"
@@ -722,7 +722,7 @@ export function LandingInterviewDemo({
                     type="button"
                     disabled={sessionPhase === "evaluating"}
                     onClick={() => handleStartQuestion()}
-                    className="px-2.5 py-1.5 rounded-lg font-mono text-[11px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white bg-transparent border border-slate-200 dark:border-outline-variant/30 cursor-pointer"
+                    className="min-h-[38px] sm:min-h-0 px-3 py-1.5 rounded-lg font-mono text-[11px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white bg-transparent border border-slate-200 dark:border-outline-variant/30 cursor-pointer"
                     title="Swap for a different question"
                   >
                     Swap Q
@@ -733,7 +733,7 @@ export function LandingInterviewDemo({
                   type="button"
                   disabled={sessionPhase === "evaluating"}
                   onClick={handleSubmitAnswer}
-                  className="lime-glow-btn font-mono text-[11px] font-bold px-3.5 py-1.5 rounded-lg flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+                  className="lime-glow-btn w-full sm:w-auto justify-center min-h-[40px] sm:min-h-0 font-mono text-[11px] font-bold px-3.5 py-1.5 rounded-lg flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
                 >
                   <span className="material-symbols-outlined text-[14px]">
                     {sessionPhase === "evaluating" ? "hourglass_top" : "send"}

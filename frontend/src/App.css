@@ -6412,19 +6412,33 @@ footer > span {
 }
 
 @media (max-width: 640px) {
+  /* Native App Edge-to-Edge Bottom Navigation Bar with Safe-Area Support */
   .bottom-dock-nav {
-    left: 8px;
-    right: 8px;
-    bottom: 8px;
+    left: 0;
+    right: 0;
+    bottom: 0;
     transform: none;
     max-width: none;
     display: grid;
     grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 2px;
-    padding: 5px 6px;
-    border-radius: 20px;
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+    border-radius: 20px 20px 0 0;
+    border-bottom: none;
+    border-left: none;
+    border-right: none;
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
+  }
+
+  .app.dark .bottom-dock-nav {
+    background: rgba(8, 13, 24, 0.96);
+    box-shadow: 0 -10px 30px rgba(2, 6, 23, 0.68);
+  }
+
+  .app:not(.dark) .bottom-dock-nav {
+    background: rgba(255, 255, 255, 0.96);
+    box-shadow: 0 -8px 24px rgba(15, 23, 42, 0.1);
   }
 
   .dock-item,
@@ -6455,24 +6469,274 @@ footer > span {
     font-size: 9px;
   }
 
+  /* Compact Sticky Mobile Top App Header */
+  .topbar {
+    min-height: 54px;
+    padding: 0 12px;
+  }
+
+  .topbar-brand {
+    gap: 7px;
+    padding: 3px 6px 3px 2px;
+  }
+
+  .topbar-brand-logo {
+    width: 28px;
+    height: 28px;
+  }
+
+  .topbar-brand-name {
+    font-size: 15px;
+  }
+
   .topbar-divider,
   .breadcrumb span,
   .breadcrumb-separator {
     display: none;
   }
+
+  .breadcrumb strong {
+    font-size: 12px;
+    max-width: 106px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    display: inline-block;
+    vertical-align: bottom;
+  }
+
+  .content {
+    padding: 14px 14px calc(92px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .page-content {
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  /* Smooth GPU Scrolling on Mobile (avoid heavy blur passes behind scrolling tiles) */
+  .app:not(.dark) .dashboard-hero::before,
+  .app:not(.dark) .activity-card::before,
+  .app:not(.dark) .stat-card::before,
+  .app:not(.dark) .panel::before,
+  .app:not(.dark) .placeholder-card::before,
+  .app:not(.dark) .interview-hero::before,
+  .app:not(.dark) .interview-option::before,
+  .app:not(.dark) .interview-practice::before,
+  .app:not(.dark) .practice-stat::before,
+  .app:not(.dark) .evaluation-feedback-card::before,
+  .app:not(.dark) .model-answer-card::before,
+  .app:not(.dark) .interview-tip::before {
+    display: none;
+  }
+
+  /* Prevent iOS Safari zoom on inputs & enforce touch targets */
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+
+  /* Overview Mobile Restructuring (zero absolute overlap) */
+  .welcome {
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .welcome h1 {
+    font-size: 24px;
+    line-height: 1.2;
+  }
+
+  .dashboard-hero {
+    min-height: auto;
+    padding: 18px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    border-radius: 18px;
+  }
+
+  .dashboard-hero h2 {
+    font-size: 23px;
+    line-height: 1.25;
+  }
+
+  .hero-brand-art {
+    position: static;
+    width: 78px;
+    height: 74px;
+    align-self: flex-end;
+    margin-top: -6px;
+  }
+
+  .hero-footer {
+    position: static;
+    margin-top: 4px;
+    padding-top: 12px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  /* InterviewIQ Idle Sphere Bot — Mobile Full-Screen Voice App Feel */
+  .interview-page-one-screen {
+    gap: 10px;
+  }
+
+  .interview-page-one-screen .ai-hero {
+    height: auto;
+    min-height: calc(100dvh - 156px - env(safe-area-inset-bottom, 0px));
+    padding: 18px 14px 20px;
+    border-radius: 20px;
+    justify-content: space-between;
+  }
+
+  .ai-hero .interview-hero-copy h2 {
+    font-size: 22px;
+    line-height: 1.2;
+    margin: 10px 0 6px;
+  }
+
+  .ai-hero .interview-hero-copy p {
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  .ai-hero .ai-orb-stage {
+    --sphere-size: 126px;
+    min-height: 218px;
+    height: auto;
+    flex: 1 1 auto;
+  }
+
+  .ai-hero .ai-thought {
+    max-width: 136px;
+    min-height: 30px;
+    padding: 6px 9px;
+    font-size: 9.5px;
+    border-radius: 13px;
+  }
+
+  .ai-hero .thought-one {
+    top: 4%;
+    left: 3%;
+    --thought-x: -10px;
+    --thought-y: -12px;
+  }
+
+  .ai-hero .thought-two {
+    top: 4%;
+    right: 3%;
+    --thought-x: 10px;
+    --thought-y: -12px;
+  }
+
+  .ai-hero .thought-three {
+    bottom: 8%;
+    left: 3%;
+    top: auto;
+    --thought-x: -10px;
+    --thought-y: 12px;
+  }
+
+  .ai-hero .thought-four {
+    bottom: 8%;
+    right: 3%;
+    top: auto;
+    --thought-x: 10px;
+    --thought-y: 12px;
+  }
+
+  .ai-hero .thought-five,
+  .ai-hero .thought-six,
+  .ai-hero .thought-seven,
+  .ai-hero .thought-eight {
+    display: none;
+  }
+
+  /* InterviewIQ Active Sphere Session — Dynamic Mobile Bot Restructuring */
+  .sphere-interview-stage {
+    padding: 14px 12px 18px;
+    gap: 14px;
+    border-radius: 20px;
+  }
+
+  .sphere-stage-topbar {
+    gap: 8px;
+  }
+
+  .sphere-change-setup-btn {
+    width: 100%;
+    justify-content: center;
+    min-height: 38px;
+  }
+
+  .sphere-interview-stage .neon-sphere-orb {
+    width: 116px;
+    height: 116px;
+  }
+
+  .practice-summary {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    width: 100%;
+  }
+
+  .practice-stat {
+    padding: 8px 6px;
+    border-radius: 12px;
+  }
+
+  .practice-stat span {
+    font-size: 9.5px;
+  }
+
+  .practice-stat strong {
+    font-size: 11.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .sphere-question-prompt {
+    padding: 13px;
+    border-radius: 16px;
+  }
+
+  .sphere-question-prompt h3 {
+    font-size: 16px;
+    line-height: 1.4;
+  }
+
+  .sphere-answer-card {
+    padding: 13px;
+    border-radius: 16px;
+  }
+
+  .sphere-answer-actions {
+    gap: 8px;
+  }
+
+  .sphere-answer-actions > button {
+    flex: 1 1 auto;
+    min-height: 42px;
+    justify-content: center;
+  }
+
+  .sphere-listening-gate > button {
+    width: 100%;
+    min-height: 40px;
+  }
+
+  .evaluation-panel {
+    padding: 16px 14px;
+    border-radius: 18px;
+  }
 }
 
 @media (max-width: 520px) {
   .content {
-    padding: 16px 14px 94px;
-  }
-
-  .spark-popover-card {
-    position: fixed;
-    top: 64px;
-    left: 12px;
-    right: 12px;
-    width: auto;
+    padding: 12px 12px calc(90px + env(safe-area-inset-bottom, 0px));
   }
 }
 

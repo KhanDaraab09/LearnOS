@@ -675,20 +675,125 @@
 }
 
 @media (max-width: 640px) {
+  .ai-tutor-page {
+    gap: 8px;
+  }
+
+  .tutor-top-strip {
+    gap: 8px;
+  }
+
+  .tutor-title-group {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .tutor-title-group h1 {
+    font-size: 20px;
+  }
+
+  .tutor-compact-controls {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 2px;
+    gap: 6px;
+  }
+
+  .tutor-compact-controls::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tutor-pill-control,
+  .toggle-voice-btn,
+  .clear-tutor-chat-btn {
+    flex-shrink: 0;
+    min-height: 36px;
+  }
+
   .tutor-pill-control input {
-    width: 110px;
+    width: 112px;
+    font-size: 13px;
   }
 
   .tutor-chatbot-panel {
-    height: calc(100dvh - 210px);
-    min-height: 420px;
+    height: calc(100dvh - 224px - env(safe-area-inset-bottom, 0px));
+    min-height: 360px;
+    border-radius: 18px;
+  }
+
+  .tutor-chatbot-header {
+    padding: 10px 12px;
+    gap: 10px;
+  }
+
+  .tutor-inline-orb-btn {
+    width: 48px;
+    height: 48px;
+    margin-top: 4px;
+  }
+
+  .tutor-inline-orb-btn .neon-sphere-orb,
+  .tutor-inline-orb-btn .neon-sphere-orb.is-compact {
+    width: 42px;
+    height: 42px;
+  }
+
+  .tutor-agent-name-row {
+    gap: 6px;
+  }
+
+  .tutor-agent-name-row strong {
+    font-size: 13px;
+  }
+
+  .tutor-agent-status-pill {
+    font-size: 10px;
+    padding: 2px 8px;
+  }
+
+  .tutor-agent-subtext {
+    font-size: 11px;
+    line-height: 1.35;
   }
 
   .messages-stream {
-    padding: 14px;
+    padding: 12px;
+    gap: 10px;
   }
 
   .message-bubble-wrapper {
-    max-width: 94%;
+    max-width: 92%;
+  }
+
+  .message-bubble {
+    padding: 10px 13px;
+    font-size: 13.5px;
+    border-radius: 15px;
+  }
+
+  .suggested-chips-tray {
+    padding: 7px 10px;
+  }
+
+  .tutor-input-bar {
+    padding: 9px 10px;
+  }
+
+  .input-form-row {
+    gap: 7px;
+  }
+
+  .mic-button,
+  .tutor-send-btn {
+    width: 42px;
+    height: 42px;
+  }
+
+  .tutor-input-bar .input-form-row input {
+    font-size: 15px;
+    padding: 9px 12px;
   }
 }

@@ -640,17 +640,35 @@
 }
 
 @media (max-width: 560px) {
+  .sphere-setup-backdrop {
+    padding: 10px;
+  }
+
   .sphere-setup-card {
-    padding: 1.15rem;
+    padding: 1rem;
+    border-radius: 20px;
+    max-height: calc(100dvh - 20px);
+    overflow-y: auto;
   }
 
   .sphere-dialog-agent {
-    flex-direction: column;
-    align-items: flex-start;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
   }
 
-  .sphere-level-grid,
+  .sphere-level-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
   .sphere-lang-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .sphere-option-card,
+  .sphere-chip-btn {
+    min-height: 42px;
   }
 }
