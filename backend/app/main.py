@@ -111,6 +111,12 @@ _allowed_origins = [
 _render_url = os.getenv("RENDER_EXTERNAL_URL", "").strip().rstrip("/")
 if _render_url:
     _allowed_origins.append(_render_url)
+for _vercel_env in ("VERCEL_URL", "VERCEL_BRANCH_URL", "VERCEL_PROJECT_PRODUCTION_URL"):
+    _vercel_host = os.getenv(_vercel_env, "").strip().removeprefix("https://").removeprefix("http://").rstrip("/")
+    if _vercel_host:
+        _vercel_origin = f"https://{_vercel_host}"
+        if _vercel_origin not in _allowed_origins:
+            _allowed_origins.append(_vercel_origin)
 _extra_origins = os.getenv("ALLOWED_ORIGINS", "")
 for _origin in _extra_origins.split(","):
     _clean_origin = _origin.strip().rstrip("/")

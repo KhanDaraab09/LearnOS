@@ -2,7 +2,7 @@ export const API_BASE_URL: string =
   import.meta.env.VITE_API_BASE_URL?.trim() ||
   (typeof window !== "undefined" &&
   (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1") &&
-  window.location.port !== "8000"
+  window.location.port === "5173"
     ? "http://localhost:8000"
     : "");
 
